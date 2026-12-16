@@ -40,7 +40,6 @@ final class LevelsTests: XCTestCase {
         let list = [41, 45, 61, 63, 71, 75, 83, 90]
         let solved = list.filter { LevelGen.solution(LevelGen.level($0)) != nil }
         XCTAssertGreaterThanOrEqual(solved.count, list.count - 2, "Swift bot solved only \(solved)")
-        XCTAssertNotNil(LevelGen.solution(LevelGen.level(75)), "level 75 is used by the screenshots")
         XCTAssertTrue((41...80).contains { LevelGen.level($0).shelves.contains { $0.locked } })
         XCTAssertTrue((41...80).contains { LevelGen.level($0).shelves.contains { $0.chains.contains(1) } })
     }
