@@ -370,7 +370,7 @@ struct ChaptersPopup: View {
                     }
                 }
             }
-            GameText(L("chapters_sub"), size: 13, color: Theme.ink, outline: Theme.cream)
+            GameText(L("chapters_sub"), size: 13, color: Theme.ink, outline: Theme.cream, lines: 2)
                 .frame(width: w)
         }
     }
