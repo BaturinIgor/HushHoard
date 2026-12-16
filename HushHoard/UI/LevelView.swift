@@ -90,7 +90,7 @@ struct LevelView: View {
 
     @State private var selected: Slot?
     @State private var dragging: Slot?
-    @StateObject private var drag = DragPoint()
+    @State private var drag = DragPoint()   // not observed here: only DraggedItem redraws
     @State private var flies: [Fly] = []
     @State private var bursts: [Burst] = []
     @State private var comboText: String?
@@ -206,13 +206,16 @@ struct LevelView: View {
                 dragonHappy = true
                 let stars = session.stars
                 let coins = Player.winCoins(level: level, stars: stars) * (def.isBoss ? 2 : 1)
+                let isNew = level == Player.shared.save.level
+                let piggyBefore = Player.shared.save.piggy
                 let r = Player.shared.win(level: level, coins: coins, stars: stars)
                 GC.report()
-                Player.shared.addEventPoints(stars)
+                Player.shared.addEventPoints(isNew ? stars : r.stars)   // replays only count new stars
                 if def.isBoss { Track.log("chapter_done", ["chapter": def.chapter, "level": level]) }
                 if def.isBoss { Review.happy("boss") } else if Player.shared.save.streak == 5 { Review.happy("streak5") }
                 winResult = WinResult(coins: coins, stars: stars, gained: r.stars, streak: Player.shared.save.streak,
-                                   streakCoins: r.streakReward?.coins ?? 0, streakBoosters: r.streakReward?.boosters ?? [:])
+                                   streakCoins: r.streakReward?.coins ?? 0, streakBoosters: r.streakReward?.boosters ?? [:],
+                                   gainedPiggy: Player.shared.save.piggy > piggyBefore)
                 Track.earn("coins", coins, from: "level_win")
                 Track.log("level_stars", ["level": level, "stars": stars, "streak": Player.shared.save.streak])
                 Haptic.win()
@@ -537,6 +540,7 @@ struct LevelView: View {
     private func useBooster(_ id: String, price: Int, _ apply: () -> Void) {
         guard session.state == .playing else { return }
         if id == "undo" && !session.canUndo { return }
+        if id == "lullaby" && session.noise == 0 { return }   // nothing to calm: don't spend it
         if Player.shared.useBooster(id) || Player.shared.buyBooster(id, price: price) && Player.shared.useBooster(id) {
             apply()
             boostersUsed += 1
@@ -582,8 +586,7 @@ struct LevelView: View {
                                   icon: "act_video", width: width * 0.73 - 24, height: 64, enabled: Ads.shared.rewardedReady) {
                             Ads.shared.showRewarded(placement: woke ? "rescue_woke" : "rescue_stuck") { ok in
                                 guard ok else { return }
-                                adRescueUsed = true
-                                doRescue()
+                                if doRescue() { adRescueUsed = true }
                             }
                         }
                         .opacity(Ads.shared.rewardedReady ? 1 : 0.55)
@@ -624,14 +627,14 @@ struct LevelView: View {
         }
     }
 
-    private func doRescue(refund: Int = 0) {
+    @discardableResult
+    private func doRescue(refund: Int = 0) -> Bool {
         withAnimation(.easeOut(duration: 0.2)) { showEnd = false }
-        let before = session.state
         let taken = session.rescue()
-        if refund > 0, session.state == before, taken.isEmpty {
-            // Nothing could be helped: the coins go back and the try does not count.
-            Player.shared.update { $0.coins += refund }
-            session.continues -= 1
+        let helped = session.state != .stuck
+        if !helped {
+            // Nothing could be helped: coins go back, and the free/ad try is not used up.
+            if refund > 0 { Player.shared.update { $0.coins += refund }; session.continues -= 1 }
             Router.shared.say(L("rescue_none"))
         }
         Track.log("rescue_use", ["level": level, "paid": session.continues])
@@ -650,6 +653,7 @@ struct LevelView: View {
         if session.state != .playing {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { withAnimation { showEnd = true } }
         }
+        return helped
     }
 }
 
@@ -660,6 +664,7 @@ struct WinResult: Equatable {
     let streak: Int
     let streakCoins: Int
     let streakBoosters: [String: Int]
+    var gainedPiggy = false
 }
 
 struct WinPopup: View {
@@ -717,11 +722,14 @@ struct WinPopup: View {
             HStack(spacing: 18) {
                 HStack(spacing: 4) { Sprite("ico_gold").frame(width: 32, height: 32); GameText("+\(result.coins * (doubled ? 2 : 1) + result.streakCoins)", size: 22) }
                 HStack(spacing: 4) { Sprite("ico_star").frame(width: 32, height: 32); GameText("+\(result.gained)", size: 22) }
-                if level > Piggy.minLevel {
-                    HStack(spacing: 4) {
-                        Sprite("lg_egg_gold").frame(width: 28, height: 30)
-                        GameText(Player.shared.save.piggy >= Piggy.cap ? L("piggy_full") : "+\(Piggy.perWin)", size: 18)
+                if level > Piggy.minLevel, result.gainedPiggy {
+                    Button { Router.shared.show(.shop) } label: {
+                        HStack(spacing: 4) {
+                            Sprite("lg_egg_gold").frame(width: 28, height: 30)
+                            GameText("+\(Piggy.perWin)", size: 18)
+                        }
                     }
+                    .buttonStyle(PressStyle())
                 }
             }
             if let n = Player.shared.nextHallStep {
@@ -750,8 +758,10 @@ struct WinPopup: View {
                 }
                 .opacity(ads.rewardedReady ? 1 : 0.55)
             }
-            ArtButton(art: "btn_green", title: L("next_level", level + 1), width: width * 0.73 - 24, height: 72) {
-                Router.shared.go(.level(level + 1))
+            // After a replay "next" means the player's current level, not level + 1.
+            let next = max(level + 1, Player.shared.save.level)
+            ArtButton(art: "btn_green", title: L("next_level", next), width: width * 0.73 - 24, height: 72) {
+                Router.shared.go(.level(next))
             }
             .pulse(0.04)
             Button { Router.shared.go(.hall) } label: {

@@ -59,10 +59,9 @@ struct EventPopup: View {
                 GameText("\(st.need)", size: 14, color: Theme.ink, outline: Theme.cream).frame(width: 26, alignment: .leading)
             }
             HStack(spacing: 4) {
-                if st.bg { FillArt("bg_" + Event.theme()).frame(width: 20, height: 30).clipShape(RoundedRectangle(cornerRadius: 3)) }
                 if st.coins > 0 {
                     Sprite("ico_gold").frame(width: 22, height: 22)
-                    GameText(fmt(st.coins), size: 14, color: Theme.ink, outline: Theme.cream)
+                    GameText(fmt(st.coins), size: 14, color: Theme.ink, outline: Theme.cream).fixedSize()
                 }
                 ForEach(st.boosters.keys.sorted(), id: \.self) { k in
                     Sprite(Boosters.icon(k)).frame(width: 24, height: 24)
@@ -70,11 +69,15 @@ struct EventPopup: View {
                 }
             }
             Spacer(minLength: 0)
-            ArtButton(art: ready ? "btn_green" : "btn_wood", title: L("event_claim"),
-                      width: 74, height: 36, enabled: ready) {
-                if let s = player.claimEvent() { Sound.shared.play(.chest); got = s }
+            if claimed {
+                Sprite("seal_0").frame(width: 34, height: 34).frame(width: 74)
+            } else {
+                ArtButton(art: ready ? "btn_green" : "btn_wood", title: L("event_claim"),
+                          width: 74, height: 36, enabled: ready) {
+                    if let s = player.claimEvent() { Sound.shared.play(.chest); got = s }
+                }
+                .opacity(ready ? 1 : 0.5)
             }
-            .opacity(ready ? 1 : (claimed ? 0.25 : 0.5))
         }
         .frame(width: w, height: 40)
     }

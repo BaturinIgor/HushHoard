@@ -69,14 +69,17 @@ struct ShopPopup: View {
                 Sprite("ico_gold").frame(width: 28, height: 28)
                 GameText(fmt(player.save.coins), size: 18).frame(width: 70, alignment: .leading)
             }
-            if !player.save.starterBought { starterBanner(width: w) } else { piggyBanner(width: w) }
+            if !player.save.starterBought { starterBanner(width: w) }
             if !player.save.firstPackBought {
                 GameText(L("first_x2"), size: 13, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
             }
             VStack(spacing: 14) {
                 ForEach(0..<3) { r in
                     HStack(spacing: 8) {
-                        ForEach(0..<2) { c in packCell(ShopItem.coinPacks[r * 2 + c], width: cell) }
+                        ForEach(0..<2) { c in
+                            // Five coin packs and the golden egg (always shown, greyed until it can be opened).
+                            if r * 2 + c < 5 { packCell(ShopItem.shopPacks[r * 2 + c], width: cell) } else { eggCell(width: cell) }
+                        }
                     }
                 }
             }
@@ -116,38 +119,35 @@ struct ShopPopup: View {
         .pulse(0.03)
     }
 
-    private func piggyBanner(width: CGFloat) -> some View {
+    private func eggCell(width: CGFloat) -> some View {
         let have = player.save.piggy
         let ready = have >= Piggy.open
-        let full = have >= Piggy.cap
-        return ZStack {
-            Stretch("panel_stone", cap: 0.3)
-            HStack(spacing: 6) {
-                Sprite("lg_egg_gold").frame(width: 50, height: 54).saturation(ready ? 1 : 0.6)
-                VStack(spacing: 3) {
-                    GameText(L(full ? "piggy_full" : "piggy"), size: 14, lines: 1)
-                    ZStack(alignment: .leading) {
-                        Stretch("meter_frame", cap: 0.3)
-                        Stretch("meter_fill", cap: 0.3)
-                            .frame(width: max(10, (width - 50 - 72 - 30) * CGFloat(min(have, Piggy.cap)) / CGFloat(Piggy.cap)))
+        let h: CGFloat = 92
+        return Button { Sound.shared.play(.click); if ready { Task { await store.buy(.piggy) } } else { Router.shared.say(L("piggy_how")) } } label: {
+            ZStack(alignment: .topLeading) {
+                Stretch("panel_stone", cap: 0.3)
+                HStack(spacing: 2) {
+                    Sprite("lg_egg_gold").frame(width: width * 0.36, height: h * 0.62).saturation(ready ? 1 : 0.5)
+                    VStack(spacing: 3) {
+                        HStack(spacing: 3) {
+                            Sprite("ico_gold").frame(width: 16, height: 16)
+                            GameText(fmt(have), size: 15)
+                        }
+                        ZStack {
+                            Stretch("btn_gold", cap: 0.3)
+                            GameText(ready ? store.price(.piggy) : "\(fmt(have))/\(fmt(Piggy.open))", size: 13)
+                        }
+                        .frame(width: width * 0.56, height: 32)
+                        .saturation(ready ? 1 : 0)
                     }
-                    .frame(width: width - 50 - 72 - 30, height: 16)
-                    GameText(ready ? L("piggy_ready", fmt(have)) : L("piggy_need", fmt(have), fmt(Piggy.open)), size: 12, lines: 1)
+                    .frame(width: width * 0.58)
                 }
-                .frame(width: width - 50 - 72 - 30)
-                Button { Task { await store.buy(.piggy) } } label: {
-                    ZStack {
-                        Stretch("btn_gold", cap: 0.3)
-                        GameText(store.price(.piggy), size: 15)
-                    }
-                    .frame(width: 72, height: 42)
-                }
-                .buttonStyle(PressStyle())
-                .disabled(!ready || store.busy != nil)
-                .opacity(ready ? 1 : 0.5)
+                .frame(width: width, height: h)
+                Tag(text: L(have >= Piggy.cap ? "piggy_full" : "piggy"), width: min(width - 10, 120)).offset(x: 4, y: -13)
             }
+            .frame(width: width, height: h)
         }
-        .frame(width: width, height: 86)
+        .buttonStyle(PressStyle())
         .onAppear { Track.log("offer_view", ["offer": "piggy", "piggy": have, "level": player.save.level]) }
     }
 
@@ -371,7 +371,7 @@ struct DailyPopup: View {
                     .saturation(done ? 0 : 1).opacity(done ? 0.55 : 1)
                 GameText(r.coins > 0 ? fmt(r.coins) : "+\(r.boosters.values.reduce(0, +))", size: 13)
             }
-            if done { Sprite("seal_0").frame(width: 30, height: 30).offset(x: size / 2 - 12, y: 30) }
+            if done { Sprite("seal_0").frame(width: 26, height: 26).offset(x: size / 2 - 10, y: -34) }
         }
         .frame(width: size, height: 96)
     }
@@ -409,9 +409,17 @@ struct SettingsPopup: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: w)
-            GameText("v" + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
-                     + " (" + (Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1") + ")",
-                     size: 12, color: Theme.ink, outline: Theme.cream)
+            HStack(spacing: 14) {
+                GameText("v" + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
+                         + " (" + (Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1") + ")",
+                         size: 12, color: Theme.ink, outline: Theme.cream)
+                Button {
+                    if let u = URL(string: "https://baturinigor.github.io/HushHoard/privacy.html") { UIApplication.shared.open(u) }
+                } label: {
+                    GameText(L("privacy_policy"), size: 12, color: Theme.ink, outline: Theme.cream)
+                }
+                .buttonStyle(PressStyle())
+            }
         }
     }
 

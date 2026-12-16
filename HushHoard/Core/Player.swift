@@ -73,7 +73,7 @@ struct PlayerSave: Codable, Equatable {
 enum Piggy {
     static let minLevel = 5
     static let perWin = 60
-    static let open = 1500   // can be bought from here
+    static let open = 2000   // can be bought from here
     static let cap = 4000    // full: wins stop adding
 }
 
@@ -155,6 +155,7 @@ final class Player: ObservableObject {
         let gained = max(0, stars - best)
         let streak = save.streak + 1
         let reward = Self.streakReward(streak)
+        let isNew = level == save.level
         update { s in
             if level == s.level { s.level += 1 }
             s.stars += gained
@@ -163,7 +164,7 @@ final class Player: ObservableObject {
             for (k, n) in reward?.boosters ?? [:] { s.boosters[k, default: 0] += n }
             s.streak = streak
             s.bestStreak = max(s.bestStreak, streak)
-            if s.level > Piggy.minLevel { s.piggy = min(Piggy.cap, s.piggy + Piggy.perWin) }
+            if isNew, level > Piggy.minLevel { s.piggy = min(Piggy.cap, s.piggy + Piggy.perWin) }
         }
         Cloud.shared.push()
         return (gained, reward)

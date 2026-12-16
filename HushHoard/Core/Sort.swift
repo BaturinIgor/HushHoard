@@ -225,7 +225,7 @@ final class GameSession: ObservableObject {
     func lullaby() {
         history.removeAll()   // a booster can't be undone
         noise = noise / 2
-        if state == .woke { state = .playing }
+        if state == .woke { state = .playing; evaluate() }
     }
 
     /// Stars for a win: 3 if the dragon never got past half, 2 up to three quarters, else 1.
@@ -237,20 +237,25 @@ final class GameSession: ObservableObject {
     /// Rescue after a loss (free once, then paid continues). Returns the items given to the dragon.
     @discardableResult
     func rescue() -> [Item] {
-        rescued = true
+        let was = rescued
         history.removeAll()
+        var taken: [Item] = []
         switch state {
         case .woke:
             noise = def.noise / 3; state = .playing
-            return []
+            // Woke on the move that filled the last slot: the board is full too, so help with it as well.
+            evaluate()
+            if state == .stuck { taken = takeTriple(); evaluate(); if state == .stuck { shuffle() } }
         case .stuck:
-            let taken = takeTriple()
+            taken = takeTriple()
             evaluate()
             if state == .stuck { shuffle() }
-            return taken
         default:
             return []
         }
+        // A rescue that could not help is not used up.
+        rescued = state == .stuck ? was : true
+        return taken
     }
 
     /// The dragon's helper carries three alike to the hoard: the kind with most items in front rows.

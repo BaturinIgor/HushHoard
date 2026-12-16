@@ -104,6 +104,9 @@ enum CloudSave {
         for (k, v) in local.cards { m.cards[k] = max(v, cloud.cards[k] ?? 0) }
         m.backgrounds = Array(Set(cloud.backgrounds + local.backgrounds)).sorted()
         if local.paidCount > cloud.paidCount { m.piggy = local.piggy }
+        m.setsDone = Array(Set(cloud.setsDone + local.setsDone)).sorted()
+        if local.dailyLast > cloud.dailyLast { m.dailyLast = local.dailyLast; m.dailyDay = local.dailyDay }
+        m.seenIntros = Array(Set(cloud.seenIntros + local.seenIntros)).sorted()
         m.sound = local.sound; m.music = local.music; m.vibration = local.vibration
         return m
     }
@@ -116,6 +119,8 @@ enum CloudSave {
         }
         NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
                                                object: kv, queue: .main) { _ in
+            // Never swap the save under a level in progress; the next launch or change picks it up.
+            if case .level = Router.shared.screen { return }
             if let c = newer(than: Player.shared.save) { Player.shared.replace(merge(c, into: Player.shared.save)) }
         }
     }

@@ -39,7 +39,8 @@ final class Ads: NSObject, ObservableObject {
 
     /// Consent form (EU etc.) → SDK start. Called once at launch.
     func bootstrap() {
-        guard !Services.isTesting, !started else { return }
+        guard !Services.isTesting, !started, !asking else { return }
+        asking = true
         #if canImport(UserMessagingPlatform)
         let params = RequestParameters()
         ConsentInformation.shared.requestConsentInfoUpdate(with: params) { [weak self] _ in
@@ -55,7 +56,10 @@ final class Ads: NSObject, ObservableObject {
         #endif
     }
 
+    private var asking = false
+
     private func startIfAllowed() {
+        asking = false
         #if canImport(UserMessagingPlatform)
         guard ConsentInformation.shared.canRequestAds else { return }
         #endif
@@ -71,7 +75,7 @@ final class Ads: NSObject, ObservableObject {
     func showPrivacyOptions() {
         #if canImport(UserMessagingPlatform)
         guard let vc = Self.topVC() else { return }
-        ConsentForm.presentPrivacyOptionsForm(from: vc) { _ in }
+        ConsentForm.presentPrivacyOptionsForm(from: vc) { _ in Services.consent(ads: ConsentInformation.shared.canRequestAds) }
         #endif
     }
 

@@ -43,8 +43,12 @@ enum Services {
     static func consent(ads: Bool) {
         #if canImport(FirebaseAnalytics)
         guard firebaseOn else { return }
-        let ad: ConsentStatus = ads ? .granted : .denied
-        Analytics.setConsent([.analyticsStorage: .granted, .adStorage: ad, .adUserData: ad, .adPersonalization: ad])
+        // Where GDPR applies, both follow the player's answer in the Google form (TCF purpose 1 = storage).
+        let d = UserDefaults.standard
+        let gdpr = d.integer(forKey: "IABTCF_gdprApplies") == 1
+        let storage = !gdpr || (d.string(forKey: "IABTCF_PurposeConsents") ?? "").hasPrefix("1")
+        let ad: ConsentStatus = ads && storage ? .granted : .denied
+        Analytics.setConsent([.analyticsStorage: storage ? .granted : .denied, .adStorage: ad, .adUserData: ad, .adPersonalization: ad])
         #endif
     }
 }

@@ -25,10 +25,13 @@ struct HushHoardApp: App {
                 .task {
                     Track.log("app_open", ["level": Player.shared.save.level])
                     Track.userProps()
-                    Cloud.shared.push(force: true)
+                    Cloud.shared.push()
                     Store.shared.start()
                     if !Services.isTesting {
-                        CloudSave.start(); GC.start(); Ads.shared.bootstrap(); RC.start()
+                        CloudSave.start()
+                        // A save restored from iCloud after a reinstall: don't start in the tutorial.
+                        if Router.shared.screen == .level(1), Player.shared.save.level > 1 { Router.shared.go(.hall) }
+                        GC.start(); Ads.shared.bootstrap(); RC.start()
                     }
                 }
         }
