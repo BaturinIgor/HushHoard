@@ -135,9 +135,9 @@ struct ExpeditionPopup: View {
                 let k = s - page * 10
                 let p = CGPoint(x: w * Self.xs[k], y: h * (0.9 - 0.8 * CGFloat(k) / 9))
                 let last = s == Expedition.steps - 1
-                let size: CGFloat = last ? 64 : 36
+                let size: CGFloat = last ? 64 : 40
                 ZStack {
-                    Sprite(last ? "node_big" : (s < l.expStep ? "node_1" : (s == l.expStep ? "node_0" : "node_2")))
+                    Sprite(last ? "node_big" : (s < l.expStep ? "map_done" : (s == l.expStep ? "map_current" : "map_locked")))
                         .frame(width: size, height: size)
                         .pulse(0.06, active: s == l.expStep && player.expReady)
                     GameText("\(s + 1)", size: 12).offset(y: size * 0.55)
