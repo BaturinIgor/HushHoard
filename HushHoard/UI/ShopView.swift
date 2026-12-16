@@ -20,8 +20,8 @@ struct PanelPopup<Content: View>: View {
             ZStack {
                 Scrim().onTapGesture { close() }
                 ZStack(alignment: .topTrailing) {
-                    VStack(spacing: 10) { content(w - 40) }
-                        .padding(.horizontal, 20)
+                    VStack(spacing: 10) { content(w - 64) }
+                        .padding(.horizontal, 32)
                         .padding(.vertical, 22)
                         .frame(width: w)
                         .background(Stretch("panel_parchment", cap: 0.3))
@@ -63,7 +63,7 @@ struct ShopPopup: View {
 
     var body: some View {
         PanelPopup(close: close) { w in
-            let cell = floor((w - 16) / 3)
+            let cell = floor((w - 8) / 2)
             HStack(spacing: 8) {
                 GameText(L("shop"), size: 26, title: true)
                 Sprite("ico_gold").frame(width: 28, height: 28)
@@ -71,12 +71,13 @@ struct ShopPopup: View {
             }
             if !player.save.starterBought { starterBanner(width: w) }
             if !player.save.firstPackBought {
-                GameText(L("first_x2"), size: 14, color: Theme.ink, outline: Theme.cream)
+                GameText(L("first_x2"), size: 13, color: Theme.ink, outline: Theme.cream)
+                    .minimumScaleFactor(0.8).frame(width: w)
             }
-            VStack(spacing: 12) {
-                ForEach(0..<2) { r in
+            VStack(spacing: 14) {
+                ForEach(0..<3) { r in
                     HStack(spacing: 8) {
-                        ForEach(0..<3) { c in packCell(ShopItem.coinPacks[r * 3 + c], size: cell) }
+                        ForEach(0..<2) { c in packCell(ShopItem.coinPacks[r * 2 + c], width: cell) }
                     }
                 }
             }
@@ -113,31 +114,38 @@ struct ShopPopup: View {
         .pulse(0.03)
     }
 
-    private func packCell(_ item: ShopItem, size: CGFloat) -> some View {
+    private func packCell(_ item: ShopItem, width: CGFloat) -> some View {
         let busy = store.busy != nil
         let coins = item.coins * (player.save.firstPackBought ? 1 : 2)
+        let h: CGFloat = 92
         return Button { Sound.shared.play(.click); Task { await store.buy(item) } } label: {
-            ZStack(alignment: .top) {
-                Stretch("panel_frame", cap: 0.3)
-                VStack(spacing: 2) {
-                    Sprite(item.art).frame(width: size * 0.74, height: size * 0.6)
-                    GameText(fmt(coins), size: 16)
-                    GameText(item.bonus > 0 ? "+\(item.bonus)%" : " ", size: 12)
-                    ZStack {
-                        Stretch("btn_green", cap: 0.3)
-                        GameText(store.price(item), size: 14)
+            ZStack(alignment: .topLeading) {
+                Stretch("panel_stone", cap: 0.3)
+                HStack(spacing: 2) {
+                    Sprite(item.art).frame(width: width * 0.4, height: h * 0.62)
+                    VStack(spacing: 3) {
+                        HStack(spacing: 3) {
+                            Sprite("ico_gold").frame(width: 16, height: 16)
+                            GameText(fmt(coins), size: 15)
+                        }
+                        ZStack {
+                            Stretch("btn_green", cap: 0.3)
+                            GameText(store.price(item), size: 13)
+                        }
+                        .frame(width: width * 0.52, height: 32)
+                        .saturation(busy ? 0 : 1)
                     }
-                    .frame(width: size - 12, height: 34)
-                    .saturation(busy ? 0 : 1)
+                    .frame(width: width * 0.54)
                 }
-                .padding(.top, 12)
+                .frame(width: width, height: h)
                 if let l = item.label {
-                    Tag(text: L(l), width: size - 6).offset(y: -12)
-                } else if !player.save.firstPackBought {
-                    Tag(text: "×2", width: 46).offset(y: -12)
+                    Tag(text: L(l) + (item.bonus > 0 ? " +\(item.bonus)%" : ""), width: min(width - 10, 132)).offset(x: 4, y: -13)
+                } else if item.bonus > 0 || !player.save.firstPackBought {
+                    Tag(text: [player.save.firstPackBought ? nil : "×2", item.bonus > 0 ? "+\(item.bonus)%" : nil]
+                            .compactMap { $0 }.joined(separator: " "), width: 74).offset(x: 4, y: -13)
                 }
             }
-            .frame(width: size, height: size * 0.6 + 108)
+            .frame(width: width, height: h)
         }
         .buttonStyle(PressStyle())
     }
@@ -279,17 +287,19 @@ struct DailyPopup: View {
         let done = i < day
         let now = i == day && player.dailyReady
         return ZStack {
-            Stretch(now ? "tab_active" : "panel_frame", cap: 0.3)
+            Sprite("glow_cell")
+                .frame(width: size, height: 96)
+                .opacity(now ? 1 : 0.35)
+                .pulse(0.05, active: now)
             VStack(spacing: 0) {
                 GameText(L("day_n", i + 1), size: 12)
-                Sprite(done ? "chest_gold_open" : r.art).frame(width: min(size, 90) * 0.7, height: 46)
-                    .saturation(done ? 0 : 1).opacity(done ? 0.6 : 1)
+                Sprite(r.art).frame(width: min(size, 90) * 0.7, height: 44)
+                    .saturation(done ? 0 : 1).opacity(done ? 0.55 : 1)
                 GameText(r.coins > 0 ? fmt(r.coins) : "+\(r.boosters.values.reduce(0, +))", size: 13)
             }
-            if done { Sprite("seal_0").frame(width: 34, height: 34).offset(x: size / 2 - 14, y: -28) }
+            if done { Sprite("seal_0").frame(width: 34, height: 34) }
         }
         .frame(width: size, height: 96)
-        .scaleEffect(now ? 1.04 : 1)
     }
 }
 
