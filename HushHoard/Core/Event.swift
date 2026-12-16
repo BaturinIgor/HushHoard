@@ -65,6 +65,7 @@ extension Player {
             for (k, v) in step.boosters { s.boosters[k, default: 0] += v }
             if step.bg, !s.backgrounds.contains(theme) { s.backgrounds.append(theme); s.background = theme }
         }
+        Track.log("event_claim", ["step": eventClaimed, "theme": theme, "points": eventPoints, "week": Event.week()])
         return step
     }
 }

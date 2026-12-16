@@ -166,6 +166,11 @@ struct LevelView: View {
         .onChange(of: session.state) { st in
             guard st != .playing else { return }
             let result = st == .won ? "win" : (st == .woke ? "woke" : "stuck")
+            if st != .won {
+                Track.log("level_fail", ["level": level, "reason": result, "left": session.itemsLeft,
+                                         "cleared_pct": Int(100 * (1 - Double(session.itemsLeft) / Double(max(1, session.totalItems)))),
+                                         "rescued": session.rescued ? 1 : 0, "continues": session.continues])
+            }
             Track.levelEnd(level, result: result, moves: session.moves, noise: session.noise,
                            boosters: boostersUsed, seconds: Int(Date().timeIntervalSince(started)))
             if st == .won {
@@ -175,6 +180,8 @@ struct LevelView: View {
                 let r = Player.shared.win(level: level, coins: coins, stars: stars)
                 GC.report()
                 Player.shared.addEventPoints(stars)
+                if def.isBoss { Track.log("chapter_done", ["chapter": def.chapter, "level": level]) }
+                if def.isBoss { Review.happy("boss") } else if Player.shared.save.streak == 5 { Review.happy("streak5") }
                 winResult = WinResult(coins: coins, stars: stars, gained: r.stars, streak: Player.shared.save.streak,
                                    streakCoins: r.streakReward?.coins ?? 0, streakBoosters: r.streakReward?.boosters ?? [:])
                 Track.earn("coins", coins, from: "level_win")

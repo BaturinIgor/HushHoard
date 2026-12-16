@@ -364,6 +364,7 @@ struct SettingsPopup: View {
                 Haptic.tap()
             }
             ArtButton(art: "btn_wood", title: L("leaderboards"), width: w, height: 54) { GC.showBoards() }
+            ArtButton(art: "btn_wood", title: L("support"), width: w, height: 54) { Support.open() }
             ArtButton(art: "btn_wood", title: L("privacy_ads"), width: w, height: 54) { Ads.shared.showPrivacyOptions() }
             ArtButton(art: "btn_wood", title: L("restore_purchases"), width: w, height: 54) {
                 Task { await Store.shared.restore() }

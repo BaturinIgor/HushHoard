@@ -24,6 +24,7 @@ struct HushHoardApp: App {
                 .preferredColorScheme(.dark)
                 .task {
                     Track.log("app_open", ["level": Player.shared.save.level])
+                    Track.userProps()
                     Cloud.shared.push(force: true)
                     Store.shared.start()
                     if !Services.isTesting {

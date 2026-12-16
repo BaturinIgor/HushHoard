@@ -162,6 +162,7 @@ struct HallView: View {
             popped = o
         }
         Track.hall(n.obj, stage: n.stage, stars: n.cost)
+        if n.stage + 1 >= Hall.stages { Review.happy("hall") }
         Track.spend("stars", n.cost, on: "hall_\(n.obj)")
         Haptic.win()
         Sound.shared.play(.stamp)

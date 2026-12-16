@@ -103,6 +103,7 @@ final class Store: ObservableObject {
     }
 
     private func grant(_ item: ShopItem, tx: String, price: Decimal?) {
+        Review.lastPurchase = Date()
         let pl = Player.shared
         guard !pl.save.grantedTx.contains(tx) else { return }
         let doubled = item != .starter && !pl.save.firstPackBought
