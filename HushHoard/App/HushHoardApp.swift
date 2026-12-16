@@ -26,7 +26,7 @@ struct HushHoardApp: App {
                     Track.log("app_open", ["level": Player.shared.save.level])
                     Cloud.shared.push(force: true)
                     Store.shared.start()
-                    if !Track.isTesting {
+                    if !Services.isTesting {
                         CloudSave.start(); GC.start(); Ads.shared.bootstrap(); RC.start()
                     }
                 }
@@ -100,7 +100,7 @@ final class Router: ObservableObject {
 struct RootView: View {
     @StateObject private var router = Router.shared
     @ObservedObject private var store = Store.shared
-    @State private var splash = !Track.isTesting
+    @State private var splash = !Services.isTesting
 
     var body: some View {
         ZStack {

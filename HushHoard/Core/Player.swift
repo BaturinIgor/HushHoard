@@ -116,7 +116,7 @@ final class Player: ObservableObject {
         guard s != save else { return }
         save = s
         if let d = try? JSONEncoder().encode(s) { defaults.set(d, forKey: key) }
-        if defaults == .standard, !Track.isTesting { CloudSave.write(s) }
+        if defaults == .standard, !Services.isTesting { CloudSave.write(s) }
     }
 
     func replace(_ s: PlayerSave) { update { $0 = s } }

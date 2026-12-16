@@ -39,7 +39,7 @@ final class Ads: NSObject, ObservableObject {
 
     /// Consent form (EU etc.) → SDK start. Called once at launch.
     func bootstrap() {
-        guard !Track.isTesting, !started else { return }
+        guard !Services.isTesting, !started else { return }
         #if canImport(UserMessagingPlatform)
         let params = RequestParameters()
         ConsentInformation.shared.requestConsentInfoUpdate(with: params) { [weak self] _ in
