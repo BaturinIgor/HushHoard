@@ -101,8 +101,9 @@ struct LevelView: View {
     @State private var showEnd = false
     @State private var started = Date()
     @State private var boostersUsed = 0
-    @State private var result: WinResult?
+    @State private var winResult: WinResult?
     @State private var noiseFloat: (text: String, id: Int)?
+    @State private var intro: String?
 
     private var def: LevelDef { session.def }
 
@@ -139,6 +140,15 @@ struct LevelView: View {
                         .zIndex(40)
                 }
                 if showEnd { endPopup(width: min(g.size.width - 32, 380)).zIndex(50) }
+                if let m = intro, !showEnd {
+                    IntroCard(mechanic: m, width: min(g.size.width - 32, 360)) {
+                        Player.shared.update { $0.seenIntros.append(m) }
+                        Track.log("intro_seen", ["mechanic": m, "level": level])
+                        withAnimation(.easeInOut(duration: 0.25)) { intro = Intro.first(for: def, seen: Player.shared.save.seenIntros) }
+                    }
+                    .transition(.opacity)
+                    .zIndex(45)
+                }
             }
             .frame(width: g.size.width, height: g.size.height)
             .coordinateSpace(name: "board")
@@ -149,6 +159,7 @@ struct LevelView: View {
             if level <= 2, let m = LevelGen.solution(def)?.first { hintSlot = Slot(shelf: m.0, pos: m.1) }
             Track.levelStart(level, items: session.totalItems, noise: def.noise)
             Sound.shared.music(def.isBoss ? .boss : .level)
+            intro = Intro.first(for: def, seen: Player.shared.save.seenIntros)
         }
         .onChange(of: session.state) { st in
             guard st != .playing else { return }
@@ -160,7 +171,7 @@ struct LevelView: View {
                 let stars = session.stars
                 let coins = Player.winCoins(level: level, stars: stars)
                 let r = Player.shared.win(level: level, coins: coins, stars: stars)
-                result = WinResult(coins: coins, stars: stars, gained: r.stars, streak: Player.shared.save.streak,
+                winResult = WinResult(coins: coins, stars: stars, gained: r.stars, streak: Player.shared.save.streak,
                                    streakCoins: r.streakReward?.coins ?? 0, streakBoosters: r.streakReward?.boosters ?? [:])
                 Track.earn("coins", coins, from: "level_win")
                 Track.log("level_stars", ["level": level, "stars": stars, "streak": Player.shared.save.streak])
@@ -278,6 +289,14 @@ struct LevelView: View {
                         .opacity(s.ice == 1 ? 0.65 : 0.95)
                         .zIndex(5)
                 }
+                if s.locked {
+                    Sprite("piece_padlock")
+                        .frame(width: r.width * 0.34, height: r.width * 0.34)
+                        .offset(y: r.height * 0.12)
+                        .modifier(Shake(active: false))
+                        .zIndex(6)
+                        .transition(.scale(scale: 1.6).combined(with: .opacity))
+                }
             }
             .frame(width: r.width, height: r.height)
             .position(x: r.midX, y: r.midY)
@@ -306,16 +325,25 @@ struct LevelView: View {
             let (c, size) = geo.item(p.slot.shelf, pos: p.slot.pos, back: p.back)
             let isSel = selected == p.slot && !p.back
             let isDrag = dragging == p.slot && !p.back
-            Sprite(p.item.kind)
+            let shelf = session.shelves[p.slot.shelf]
+            let covered = p.back && shelf.hidden
+            let chained = !p.back && shelf.chains[p.slot.pos] > 0
+            ZStack {
+                Sprite(covered ? "piece_covered" : p.item.kind)
+                    .brightness(p.back && !covered ? -0.42 : 0)
+                    .saturation(p.back ? 0.55 : 1)
+                    .opacity(shelf.locked ? 0.55 : 1)
+                if chained {
+                    Sprite("blocker_chains").scaleEffect(1.12).transition(.scale(scale: 1.5).combined(with: .opacity))
+                }
+            }
                 .frame(width: size, height: size)
-                .brightness(p.back ? -0.42 : 0)
-                .saturation(p.back ? 0.55 : 1)
                 .scaleEffect(isSel ? 1.14 : 1, anchor: .bottom)
                 .offset(y: isSel ? -size * 0.14 : 0)
                 .opacity(isDrag ? 0.3 : 1)
                 .position(c)
                 .zIndex(p.back ? 1 : 2)
-                .allowsHitTesting(!p.back && session.shelves[p.slot.shelf].ice == 0)
+                .allowsHitTesting(!p.back && !shelf.blocked && !chained)
                 .gesture(dragGesture(p.slot, geo: geo))
                 .animation(.spring(response: 0.32, dampingFraction: 0.72), value: c)
                 .animation(.spring(response: 0.25, dampingFraction: 0.6), value: isSel)
@@ -406,6 +434,15 @@ struct LevelView: View {
             Haptic.thud()
             Sound.shared.play(.ice)
         }
+        for i in r.chainsBroken {
+            bursts.append(Burst(rect: geo.shelfRect(i), combo: 0))
+            Sound.shared.play(.drop, volume: 0.8, pitch: 1.4)
+        }
+        if !r.unlocked.isEmpty {
+            for i in r.unlocked { bursts.append(Burst(rect: geo.shelfRect(i), combo: 0)) }
+            Sound.shared.play(.reveal)
+            Haptic.win()
+        }
         let ids = Set(list.map(\.id))
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
             flies.removeAll { ids.contains($0.id) }
@@ -478,7 +515,7 @@ struct LevelView: View {
     private func endPopup(width: CGFloat) -> some View {
         switch session.state {
         case .won:
-            WinPopup(level: level, result: result ?? WinResult(coins: 0, stars: session.stars, gained: 0, streak: 0,
+            WinPopup(level: level, result: winResult ?? WinResult(coins: 0, stars: session.stars, gained: 0, streak: 0,
                                                                  streakCoins: 0, streakBoosters: [:]), width: width)
         case .woke, .stuck:
             let woke = session.state == .woke
@@ -722,4 +759,56 @@ struct Breathe: ViewModifier {
 
 extension Array {
     subscript(safe i: Int) -> Element? { indices.contains(i) ? self[i] : nil }
+}
+
+/// First-meet cards for the board mechanics (one card, one rule, shown once).
+enum Intro {
+    static let all = ["noise", "ice", "hidden", "chains", "lock"]
+
+    static func present(_ m: String, in def: LevelDef) -> Bool {
+        switch m {
+        case "noise": return def.number >= 2
+        case "ice": return def.shelves.contains { $0.ice > 0 }
+        case "hidden": return def.shelves.contains { $0.hidden && !$0.backs.isEmpty }
+        case "chains": return def.shelves.contains { $0.chains.contains { $0 > 0 } }
+        case "lock": return def.shelves.contains { $0.locked }
+        default: return false
+        }
+    }
+
+    static func first(for def: LevelDef, seen: [String]) -> String? {
+        all.first { !seen.contains($0) && present($0, in: def) }
+    }
+
+    static func art(_ m: String) -> [String] {
+        switch m {
+        case "noise": return ["meter_icon_sleep", "meter_icon_awake"]
+        case "ice": return ["blocker_ice"]
+        case "hidden": return ["piece_covered"]
+        case "chains": return ["blocker_chains"]
+        default: return ["piece_padlock", "piece_key"]
+        }
+    }
+}
+
+struct IntroCard: View {
+    let mechanic: String
+    let width: CGFloat
+    let done: () -> Void
+
+    var body: some View {
+        Popup(width: width) {
+            GameText(L("intro_\(mechanic)_title"), size: 26, title: true)
+            HStack(spacing: 14) {
+                ForEach(Intro.art(mechanic), id: \.self) { a in
+                    Sprite(a).frame(width: width * 0.3, height: width * 0.3).bob(4, period: 1.8)
+                }
+            }
+            Text(L("intro_\(mechanic)"))
+                .font(Theme.font(17)).foregroundColor(Theme.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            ArtButton(art: "btn_green", title: L("got_it"), width: width - 80, height: 64, action: done)
+        }
+    }
 }

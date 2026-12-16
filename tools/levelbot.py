@@ -2,28 +2,39 @@
 import random, copy
 def is_triple(row):
     f=[x for x in row if x]; return len(f)==3 and len(set(k for _,k in f))==1
+KEY=-2   # kind of the key pieces (open padlocked shelves)
+COLS=3
+def blocked(t): return t['ice']>0 or t.get('lock',0)
+def after_triple(sh,t,kind):
+    """Shared consequences of a triple on shelf t (mirror of Rules.afterTriple in Sort.swift)."""
+    for x in sh:
+        if x['ice']>0: x['ice']-=1
+    r,c=divmod(t,COLS)
+    for n in (t-1 if c>0 else None, t+1 if c<COLS-1 else None, t-COLS, t+COLS):
+        if n is not None and 0<=n<len(sh): sh[n]['ch']=[0,0,0]
+    if kind==KEY:
+        for x in sh: x['lock']=0
 class S:
     def __init__(s,shelves,noise):
-        s.sh=[{'f':list(x['f']),'b':[list(l) for l in x['b']],'ice':x['ice']} for x in shelves]; s.noise=0; s.max=noise; s.state='p'
-    def can_drop(s,i): return s.state=='p' and s.sh[i]['ice']==0 and None in s.sh[i]['f']
+        s.sh=[{'f':list(x['f']),'b':[list(l) for l in x['b']],'ice':x['ice'],'ch':list(x.get('ch',[0,0,0])),'lock':x.get('lock',0)} for x in shelves]; s.noise=0; s.max=noise; s.state='p'
+    def can_drop(s,i): return s.state=='p' and not blocked(s.sh[i]) and None in s.sh[i]['f']
     def items(s): return sum(sum(1 for x in t['f'] if x)+sum(sum(1 for x in l if x) for l in t['b']) for t in s.sh)
     def step(s,i):
         t=s.sh[i]
-        while all(x is None for x in t['f']) and t['b']: t['f']=t['b'].pop(0)
+        while all(x is None for x in t['f']) and t['b']: t['f']=t['b'].pop(0); t['ch']=[0,0,0]
     def move(s,a,p,to):
         t=s.sh[to]; k=t['f'].index(None); it=s.sh[a]['f'][p]; s.sh[a]['f'][p]=None; t['f'][k]=it
         s.step(a)
         if is_triple(t['f']):
-            t['f']=[None]*3; s.noise=max(0,s.noise-2)
-            for x in s.sh:
-                if x['ice']>0: x['ice']-=1
+            kind=t['f'][0][1]; t['f']=[None]*3; t['ch']=[0,0,0]; s.noise=max(0,s.noise-2)
+            after_triple(s.sh,to,kind)
             s.step(to)
         else: s.noise=min(s.max,s.noise+1)
         if s.items()==0: s.state='won'
         elif s.noise>=s.max: s.state='woke'
-        elif not any(x['ice']==0 and None in x['f'] for x in s.sh): s.state='stuck'
+        elif not any(not blocked(x) and None in x['f'] for x in s.sh): s.state='stuck'
     def hint(s):
-        fr=[(i,k,s.sh[i]['f'][k][1]) for i in range(len(s.sh)) if s.sh[i]['ice']==0 for k in range(3) if s.sh[i]['f'][k]]
+        fr=[(i,k,s.sh[i]['f'][k][1]) for i in range(len(s.sh)) if not blocked(s.sh[i]) for k in range(3) if s.sh[i]['f'][k] and not s.sh[i]['ch'][k]]
         cnt=lambda i: sum(1 for x in s.sh[i]['f'] if x)
         for i in range(len(s.sh)):
             if not s.can_drop(i): continue
@@ -46,22 +57,29 @@ class S:
                 if t!=a and s.can_drop(t): return (a,k,t)
         return None
 def shape(n):
-    inch=(n-1)%20+1; boss=inch==20
-    if n==1: return (2,3,4,6,0,6)
-    if n==2: return (2,3,6,5,0,6)
-    if n==3: return (3,3,7,5,0,5)
-    if n<=6: return (3,3,8+(n-4),4,0,5)
-    k=min(16,9+n//6+(2 if boss else 0)); ice=0 if n<8 else (1 if inch%3==0 else 0)+(1 if n>40 and inch%4==0 else 0)
-    return (4,3,k,max(3,5-n//25),ice,2 if boss else (4 if n<20 else 3))
+    """(rows, cols, kinds, empty front slots, ice shelves, noise margin, hidden, chains, locks)."""
+    inch=(n-1)%20+1; boss=inch==20; rest=inch<=3 and n>20
+    if n==1: return (2,3,4,6,0,6,0,0,0)
+    if n==2: return (2,3,6,5,0,6,0,0,0)
+    if n==3: return (3,3,7,5,0,5,0,0,0)
+    if n<=6: return (3,3,8+(n-4),4,0,5,0,0,0)
+    k=min(14,8+min(6,n//15)+(2 if boss else 0)-(2 if rest else 0))
+    ice=0 if n<9 else (1 if inch%3==0 else 0)+(1 if n>60 and inch%5==0 else 0)
+    hidden=1 if n>=21 and inch%2==1 else 0
+    chains=0 if n<41 else (0 if inch%3==1 else 1+(n>100)+(boss))
+    locks=0 if n<61 else (1 if inch%4 in (2,3) or boss else 0)+(1 if n>120 and boss else 0)
+    margin=(5 if n<20 else 5 if n<60 else 5)+(2 if rest else 0)+(1 if chains or locks else 0)-(1 if boss else 0)
+    return (4,3,k,6 if n<100 else 5 if n<300 else 4,ice,margin,hidden,chains,locks)
 def build(sh,rng):
-    r,c,kn,empty,ice,_=sh; cells=r*c
+    r,c,kn,empty,ice,_,hidden,chains,locks=sh; cells=r*c
     pool=rng.sample(range(16),kn)
     if kn>=10: pool+=pool[:kn//4]
+    if locks: pool=pool[:-1]+[KEY]
     bag=[];i=0
     for k in pool:
         for _ in range(3): bag.append((i,k)); i+=1
     rng.shuffle(bag)
-    shelves=[{'f':[None]*3,'b':[],'ice':0} for _ in range(cells)]
+    shelves=[{'f':[None]*3,'b':[],'ice':0,'ch':[0,0,0],'lock':0,'hid':0} for _ in range(cells)]
     slots=[(a,b) for a in range(cells) for b in range(3)]; rng.shuffle(slots)
     for a,b in slots[:min(cells*3-empty,len(bag))]: shelves[a]['f'][b]=bag.pop()
     j=rng.randrange(cells)
@@ -76,16 +94,27 @@ def build(sh,rng):
     if ice:
         cand=[q for q in range(cells) if any(shelves[q]['f'])]; rng.shuffle(cand)
         for q in cand[:ice]: shelves[q]['ice']=2+rng.randint(0,1)
+    if locks:
+        haskey=lambda q: any(x and x[1]==KEY for row in [shelves[q]['f']]+shelves[q]['b'] for x in row)
+        cand=[q for q in range(cells) if shelves[q]['ice']==0 and any(shelves[q]['f']) and not haskey(q)]; rng.shuffle(cand)
+        if len(cand)<locks: return None
+        for q in cand[:locks]: shelves[q]['lock']=1
+    if chains:
+        cand=[(q,k) for q in range(cells) for k in range(3) if shelves[q]['f'][k] and not blocked(shelves[q])]; rng.shuffle(cand)
+        for q,k in cand[:chains]: shelves[q]['ch'][k]=1
+    if hidden:
+        for q in range(cells):
+            if shelves[q]['b'] and rng.random()<0.6: shelves[q]['hid']=1
     return shelves
 
-def key(s): return tuple((tuple(x[1] if x else -1 for x in t['f']), t['ice'], len(t['b'])) for t in s.sh)
+def key(s): return tuple((tuple(x[1] if x else -1 for x in t['f']), t['ice'], len(t['b']), tuple(t['ch']), t['lock']) for t in s.sh)
 def moves(s):
     out=[]
     for a in range(len(s.sh)):
-        if s.sh[a]['ice']: continue
+        if blocked(s.sh[a]): continue
         for k in range(3):
             it=s.sh[a]['f'][k]
-            if not it: continue
+            if not it or s.sh[a]['ch'][k]: continue
             for t in range(len(s.sh)):
                 if t!=a and s.can_drop(t): out.append((a,k,t))
     return out
@@ -112,7 +141,7 @@ def run(shelves,rng,limit=300):
             import copy
             # avoid loops: prefer a move leading to unseen state
             a,k,t=m
-            snap=([dict(f=list(x['f']),b=[list(l) for l in x['b']],ice=x['ice']) for x in s.sh],s.noise,s.state)
+            snap=([dict(f=list(x['f']),b=[list(l) for l in x['b']],ice=x['ice'],ch=list(x['ch']),lock=x['lock']) for x in s.sh],s.noise,s.state)
             s.move(a,k,t); kk=key(s)
             if kk not in seen: seen.add(kk); break
             s.sh,s.noise,s.state=snap

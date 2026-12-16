@@ -34,6 +34,7 @@ struct PlayerSave: Codable, Equatable {
     var setsDone: [String] = []
     var notifyAsked = false
     var levelStars: [String: Int] = [:]
+    var seenIntros: [String] = []
 
     init() {}
 
@@ -50,7 +51,7 @@ struct PlayerSave: Codable, Equatable {
         dailyDay = v(.dailyDay, z.dailyDay); dailyLast = v(.dailyLast, z.dailyLast)
         streak = v(.streak, z.streak); bestCombo = v(.bestCombo, z.bestCombo)
         cards = v(.cards, z.cards); setsDone = v(.setsDone, z.setsDone); notifyAsked = v(.notifyAsked, z.notifyAsked)
-        levelStars = v(.levelStars, z.levelStars)
+        levelStars = v(.levelStars, z.levelStars); seenIntros = v(.seenIntros, z.seenIntros)
     }
 }
 

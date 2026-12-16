@@ -23,8 +23,13 @@ def main(count):
         assert best, f"level {n}: no winnable layout"
         b, p = best
         r, c = sh[0], sh[1]
-        out.append({"n": n, "r": r, "c": c, "noise": max(8, p + sh[5]),
-                    "s": [{"f": [x[1] if x else -1 for x in s['f']], "b": [[x[1] if x else -1 for x in l] for l in s['b']], "i": s['ice']} for s in b]})
+        def shelf(s):
+            d = {"f": [x[1] if x else -1 for x in s['f']], "b": [[x[1] if x else -1 for x in l] for l in s['b']], "i": s['ice']}
+            if any(s['ch']): d["ch"] = s['ch']
+            if s['lock']: d["l"] = 1
+            if s['hid']: d["h"] = 1
+            return d
+        out.append({"n": n, "r": r, "c": c, "noise": max(8, p + sh[5]), "s": [shelf(s) for s in b]})
         if n % 50 == 0: print(n, file=sys.stderr)
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "HushHoard", "Resources", "levels.json")
     json.dump(out, open(path, "w"), separators=(",", ":"))

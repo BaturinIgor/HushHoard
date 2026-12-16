@@ -35,6 +35,30 @@ final class LevelsTests: XCTestCase {
         }
     }
 
+    func testSwiftBotWinsMechanicLevels() {
+        for n in [41, 45, 61, 63, 71, 75, 83] {
+            let d = LevelGen.level(n)
+            XCTAssertNotNil(LevelGen.solution(d), "level \(n): Swift bot could not finish")
+        }
+        XCTAssertTrue((41...80).contains { LevelGen.level($0).shelves.contains { $0.locked } })
+        XCTAssertTrue((41...80).contains { LevelGen.level($0).shelves.contains { $0.chains.contains(1) } })
+    }
+
+    func testKeyOpensLocks() {
+        var a = Shelf(); a.front = [Item(id: 1, kind: Rules.key), Item(id: 2, kind: Rules.key), nil]
+        var b = Shelf(); b.front = [Item(id: 3, kind: Rules.key), nil, nil]
+        var c = Shelf(); c.front = [Item(id: 4, kind: "x"), nil, nil]; c.locked = true
+        var e = Shelf(); e.front = [Item(id: 5, kind: "y"), nil, nil]; e.chains = [1, 0, 0]
+        let d = LevelDef(number: 1, rows: 2, cols: 2, shelves: [a, b, c, e], noise: 10, chapter: 0)
+        let s = GameSession(def: d)
+        XCTAssertFalse(s.canPick(Slot(shelf: 2, pos: 0)))
+        XCTAssertFalse(s.canPick(Slot(shelf: 3, pos: 0)))
+        let r = s.move(Slot(shelf: 1, pos: 0), to: 0)
+        XCTAssertEqual(r.unlocked, [2])
+        XCTAssertEqual(r.chainsBroken, [])        // shelf 3 is diagonal to shelf 0: chains stay
+        XCTAssertTrue(s.canPick(Slot(shelf: 2, pos: 0)))
+    }
+
     func testLevelsAreStable() {
         XCTAssertEqual(LevelGen.level(17), LevelGen.fromFile(17))
         XCTAssertEqual(LevelGen.level(617).shelves.count, LevelGen.level(17).shelves.count)

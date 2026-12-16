@@ -17,6 +17,14 @@ struct Shelf: Codable, Equatable {
     var backs: [[Item?]] = []
     /// Ice: frozen shelf, every triple anywhere cracks it by one.
     var ice = 0
+    /// Chains on front items (per slot): the item can't be picked until a triple on a neighbour shelf.
+    var chains: [Int] = [0, 0, 0]
+    /// Padlock: the shelf opens when three keys are matched.
+    var locked = false
+    /// Cloth over the layers behind: they show only when they step forward.
+    var hidden = false
+
+    var blocked: Bool { ice > 0 || locked }
 
     var isFrontEmpty: Bool { front.allSatisfy { $0 == nil } }
     var freeSlot: Int? { front.firstIndex { $0 == nil } }
@@ -34,7 +42,30 @@ struct MoveResult: Equatable {
     var matchShelf: Int?
     var stepped: [Int] = []          // shelves whose back layer stepped forward
     var iceCracked: [Int] = []
+    var chainsBroken: [Int] = []
+    var unlocked: [Int] = []
     var combo = 0
+}
+
+/// Consequences of a triple shared by the game and the level bot (mirror: tools/levelbot.py after_triple).
+enum Rules {
+    static let key = "piece_key"
+
+    static func afterTriple(_ shelves: inout [Shelf], at t: Int, cols: Int, kind: String, into r: inout MoveResult) {
+        for i in shelves.indices where shelves[i].ice > 0 {
+            shelves[i].ice -= 1
+            r.iceCracked.append(i)
+        }
+        let c = t % cols
+        for n in [c > 0 ? t - 1 : nil, c < cols - 1 ? t + 1 : nil, t - cols, t + cols].compactMap({ $0 })
+        where shelves.indices.contains(n) && shelves[n].chains.contains(where: { $0 > 0 }) {
+            shelves[n].chains = [0, 0, 0]
+            r.chainsBroken.append(n)
+        }
+        if kind == key {
+            for i in shelves.indices where shelves[i].locked { shelves[i].locked = false; r.unlocked.append(i) }
+        }
+    }
 }
 
 struct SessionSnapshot: Codable, Equatable {
@@ -68,11 +99,12 @@ final class GameSession: ObservableObject {
     var totalItems: Int { def.shelves.reduce(0) { $0 + $1.itemCount } }
 
     func canPick(_ s: Slot) -> Bool {
-        state == .playing && shelves.indices.contains(s.shelf) && shelves[s.shelf].ice == 0 && shelves[s.shelf].front[s.pos] != nil
+        state == .playing && shelves.indices.contains(s.shelf) && !shelves[s.shelf].blocked
+            && shelves[s.shelf].front[s.pos] != nil && shelves[s.shelf].chains[s.pos] == 0
     }
 
     func canDrop(on shelf: Int) -> Bool {
-        state == .playing && shelves.indices.contains(shelf) && shelves[shelf].ice == 0 && shelves[shelf].freeSlot != nil
+        state == .playing && shelves.indices.contains(shelf) && !shelves[shelf].blocked && shelves[shelf].freeSlot != nil
     }
 
     /// Move the item in `from` to the shelf `to` (into `pos` if free, else the first free slot).
@@ -104,10 +136,7 @@ final class GameSession: ObservableObject {
             matches += 1
             r.combo = combo
             noise = max(0, noise - 2)
-            for i in shelves.indices where shelves[i].ice > 0 {
-                shelves[i].ice -= 1
-                r.iceCracked.append(i)
-            }
+            Rules.afterTriple(&shelves, at: to, cols: def.cols, kind: cleared[0].kind, into: &r)
             if stepForward(to) { r.stepped.append(to) }
         } else {
             combo = 0
@@ -122,6 +151,7 @@ final class GameSession: ObservableObject {
         var moved = false
         while shelves[i].isFrontEmpty, !shelves[i].backs.isEmpty {
             shelves[i].front = shelves[i].backs.removeFirst()
+            shelves[i].chains = [0, 0, 0]
             moved = true
         }
         return moved
@@ -131,13 +161,14 @@ final class GameSession: ObservableObject {
         let f = shelves[i].front
         guard let a = f[0], let b = f[1], let c = f[2], a.kind == b.kind, b.kind == c.kind else { return nil }
         shelves[i].front = [nil, nil, nil]
+        shelves[i].chains = [0, 0, 0]
         return [a, b, c]
     }
 
     private func evaluate() {
         if itemsLeft == 0 { state = .won; return }
         if noise >= def.noise { state = .woke; return }
-        if !shelves.contains(where: { $0.ice == 0 && $0.freeSlot != nil }) { state = .stuck }
+        if !shelves.contains(where: { !$0.blocked && $0.freeSlot != nil }) { state = .stuck }
     }
 
     private func pushHistory() {
@@ -161,16 +192,16 @@ final class GameSession: ObservableObject {
     func shuffle(seed: UInt64 = UInt64(Date().timeIntervalSince1970 * 1000)) {
         var rng = SplitMix(seed)
         var pool: [Item] = []
-        for s in shelves where s.ice == 0 {
-            pool += s.front.compactMap { $0 }
+        for s in shelves where !s.blocked {
+            for k in 0..<3 where s.chains[k] == 0 { if let it = s.front[k] { pool.append(it) } }
             for l in s.backs { pool += l.compactMap { $0 } }
         }
         for attempt in 0..<40 {
             var p = pool
             p.shuffle(using: &rng)
             var next = shelves
-            for i in next.indices where next[i].ice == 0 {
-                for k in 0..<3 where next[i].front[k] != nil { next[i].front[k] = p.removeLast() }
+            for i in next.indices where !next[i].blocked {
+                for k in 0..<3 where next[i].front[k] != nil && next[i].chains[k] == 0 { next[i].front[k] = p.removeLast() }
                 for l in next[i].backs.indices {
                     for k in 0..<3 where next[i].backs[l][k] != nil { next[i].backs[l][k] = p.removeLast() }
                 }
@@ -220,16 +251,16 @@ final class GameSession: ObservableObject {
     /// The dragon's helper carries three alike to the hoard: the kind with most items in front rows.
     private func takeTriple() -> [Item] {
         var count: [String: Int] = [:], front: [String: Int] = [:]
-        for s in shelves {
+        for s in shelves where !s.blocked {
             for it in s.front.compactMap({ $0 }) { count[it.kind, default: 0] += 1; front[it.kind, default: 0] += 1 }
             for l in s.backs { for it in l.compactMap({ $0 }) { count[it.kind, default: 0] += 1 } }
         }
         guard let kind = count.filter({ $0.value >= 3 }).keys.max(by: { (front[$0] ?? 0, $0) < (front[$1] ?? 0, $1) }) else { return [] }
         var taken: [Item] = []
-        for i in shelves.indices where taken.count < 3 {
-            for k in 0..<3 where taken.count < 3 { if let it = shelves[i].front[k], it.kind == kind { taken.append(it); shelves[i].front[k] = nil } }
+        for i in shelves.indices where taken.count < 3 && !shelves[i].blocked {
+            for k in 0..<3 where taken.count < 3 { if let it = shelves[i].front[k], it.kind == kind { taken.append(it); shelves[i].front[k] = nil; shelves[i].chains[k] = 0 } }
         }
-        for i in shelves.indices where taken.count < 3 {
+        for i in shelves.indices where taken.count < 3 && !shelves[i].blocked {
             for l in shelves[i].backs.indices {
                 for k in 0..<3 where taken.count < 3 { if let it = shelves[i].backs[l][k], it.kind == kind { taken.append(it); shelves[i].backs[l][k] = nil } }
             }
@@ -238,6 +269,7 @@ final class GameSession: ObservableObject {
             shelves[i].backs.removeAll { $0.allSatisfy { $0 == nil } }
             _ = stepForward(i)
         }
+        if kind == Rules.key { for i in shelves.indices { shelves[i].locked = false } }
         state = .playing
         combo = 0
         return taken
@@ -250,7 +282,7 @@ final class GameSession: ObservableObject {
 
     /// The move a careful player would make next (used by tests and screenshots).
     func hintMove() -> (Slot, Int)? {
-        let sim = Sim(shelves)
+        let sim = Sim(shelves, cols: def.cols)
         guard let m = sim.moves().max(by: { sim.score($0) < sim.score($1) }) else { return nil }
         return (Slot(shelf: m.0, pos: m.1), m.2)
     }

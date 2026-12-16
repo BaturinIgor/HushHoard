@@ -35,6 +35,9 @@ final class ScreenshotTests: XCTestCase {
         var list: [(String, AnyView)] = [("hall", AnyView(HallView()))]
         list.append(("level1", AnyView(LevelView(level: 1, session: session(level: 1, moves: 0)))))
         list.append(("level", AnyView(LevelView(level: 24, session: session(level: 24, moves: 6)))))
+        list.append(("mech", AnyView(LevelView(level: 75, session: session(level: 75, moves: 2)))))
+        list.append(("intro", AnyView(ZStack { LevelView(level: 75, session: session(level: 75, moves: 0))
+            IntroCard(mechanic: "lock", width: min(Self.size.width - 32, 360)) {} })))
         list.append(("boss", AnyView(LevelView(level: 40, session: session(level: 40, moves: 3)))))
         list.append(("win", AnyView(LevelView(level: 3, session: session(level: 3, moves: 400)))))
         let woke = GameSession(def: LevelGen.level(9))
@@ -67,6 +70,7 @@ final class ScreenshotTests: XCTestCase {
         mid.level = 24; mid.stars = 3; mid.coins = 1240; mid.dailyDay = 2
         mid.cards = Dictionary(uniqueKeysWithValues: (Chapters.all[0].kinds.prefix(11) + Chapters.all[1].kinds.prefix(5)).map { ($0, 1) })
         mid.cards["tr_crown"] = 3; mid.streak = 4; mid.stars = 12
+        mid.seenIntros = Intro.all
         mid.hall = ["carpet": 2, "chandelier": 2, "banners": 1, "window": 1, "armor": 1, "showcase": 1, "fountain": 1, "throne": 1]
         Player.shared.replace(mid)
 

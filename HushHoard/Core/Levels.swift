@@ -66,7 +66,7 @@ enum LevelGen {
 
     // MARK: pre-generated levels (tools/gen_levels.py → Resources/levels.json)
 
-    private struct FileShelf: Decodable { let f: [Int]; let b: [[Int]]; let i: Int }
+    private struct FileShelf: Decodable { let f: [Int]; let b: [[Int]]; let i: Int; let ch: [Int]?; let l: Int?; let h: Int? }
     private struct FileLevel: Decodable { let n: Int; let r: Int; let c: Int; let noise: Int; let s: [FileShelf] }
 
     private static let file: [FileLevel] = {
@@ -87,6 +87,7 @@ enum LevelGen {
         var id = 0
         func row(_ r: [Int]) -> [Item?] {
             r.map { k in
+                if k == -2 { id += 1; return Item(id: id, kind: Rules.key) }
                 guard k >= 0, k < kinds.count else { return nil }
                 id += 1
                 return Item(id: id, kind: kinds[k])
@@ -97,6 +98,9 @@ enum LevelGen {
             s.front = row(fs.f)
             s.backs = fs.b.map(row)
             s.ice = fs.i
+            s.chains = fs.ch ?? [0, 0, 0]
+            s.locked = (fs.l ?? 0) > 0
+            s.hidden = (fs.h ?? 0) > 0
             return s
         }
         return LevelDef(number: n, rows: src.r, cols: src.c, shelves: shelves, noise: src.noise, chapter: chapter)
@@ -188,7 +192,7 @@ enum LevelGen {
         var rng = SplitMix(seed &+ UInt64(def.number))
         var best: Int?
         for _ in 0..<4 {
-            var sim = Sim(def.shelves)
+            var sim = Sim(def.shelves, cols: def.cols)
             if let p = sim.play(&rng), best == nil || p < best! { best = p }
         }
         return best
@@ -200,7 +204,7 @@ extension LevelGen {
     static func solution(_ def: LevelDef) -> [(Int, Int, Int)]? {
         for seed in 0..<12 {
             var rng = SplitMix(UInt64(seed) &+ UInt64(def.number))
-            var sim = Sim(def.shelves)
+            var sim = Sim(def.shelves, cols: def.cols)
             if sim.play(&rng) != nil { return sim.path }
         }
         return nil
@@ -212,13 +216,14 @@ private final class LevelToken {}
 /// Light copy of the rules for the level bot (no UI, no history).
 struct Sim {
     var shelves: [Shelf]
+    var cols: Int
     var noise = 0
     var path: [(Int, Int, Int)] = []
     var won: Bool { shelves.allSatisfy { $0.itemCount == 0 } }
 
-    init(_ s: [Shelf]) { shelves = s }
+    init(_ s: [Shelf], cols: Int = 3) { shelves = s; self.cols = cols }
 
-    func canDrop(_ i: Int) -> Bool { shelves[i].ice == 0 && shelves[i].freeSlot != nil }
+    func canDrop(_ i: Int) -> Bool { !shelves[i].blocked && shelves[i].freeSlot != nil }
 
     mutating func apply(_ m: (Int, Int, Int)) {
         let (a, k, t) = m
@@ -227,10 +232,12 @@ struct Sim {
         shelves[t].front[slot] = shelves[a].front[k]
         shelves[a].front[k] = nil
         step(a)
-        if LevelGen.isTriple(shelves[t].front) {
+        if LevelGen.isTriple(shelves[t].front), let kind = shelves[t].front[0]?.kind {
             shelves[t].front = [nil, nil, nil]
+            shelves[t].chains = [0, 0, 0]
             noise = max(0, noise - 2)
-            for i in shelves.indices where shelves[i].ice > 0 { shelves[i].ice -= 1 }
+            var r = MoveResult()
+            Rules.afterTriple(&shelves, at: t, cols: cols, kind: kind, into: &r)
             step(t)
         } else {
             noise += 1
@@ -238,14 +245,14 @@ struct Sim {
     }
 
     private mutating func step(_ i: Int) {
-        while shelves[i].isFrontEmpty, !shelves[i].backs.isEmpty { shelves[i].front = shelves[i].backs.removeFirst() }
+        while shelves[i].isFrontEmpty, !shelves[i].backs.isEmpty { shelves[i].front = shelves[i].backs.removeFirst(); shelves[i].chains = [0, 0, 0] }
     }
 
     func moves() -> [(Int, Int, Int)] {
         var out: [(Int, Int, Int)] = []
         let targets = shelves.indices.filter(canDrop)
-        for a in shelves.indices where shelves[a].ice == 0 {
-            for k in 0..<3 where shelves[a].front[k] != nil {
+        for a in shelves.indices where !shelves[a].blocked {
+            for k in 0..<3 where shelves[a].front[k] != nil && shelves[a].chains[k] == 0 {
                 for t in targets where t != a { out.append((a, k, t)) }
             }
         }
@@ -270,7 +277,7 @@ struct Sim {
 
     private var key: [Int] {
         var h: [Int] = []
-        for s in shelves { h += s.front.map { $0.map { $0.kind.hashValue } ?? 0 }; h.append(s.backs.count); h.append(s.ice) }
+        for s in shelves { h += s.front.map { $0.map { $0.kind.hashValue } ?? 0 }; h.append(s.backs.count); h.append(s.ice); h += s.chains; h.append(s.locked ? 1 : 0) }
         return h
     }
 
