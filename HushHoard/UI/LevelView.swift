@@ -70,11 +70,14 @@ struct BoardGeo {
         while need(sw) > availH && sw > 40 { sw -= 2 }
         g.sw = sw; g.sh = sw * ratio
         let gw = sw * CGFloat(cols) + CGFloat(cols - 1) * g.gap
-        let kw = gw * 0.80, kh = kw * keeperRatio
-        let block = kh * 0.84 + CGFloat(rows) * g.sh
+        // Tall phones: spend spare height on a bigger dragon (up to the full board width), then centre.
+        let shelvesH = CGFloat(rows) * g.sh
+        let maxKw = min(gw * 1.0, (availH - shelvesH) / (keeperRatio * 0.84))
+        let kw = max(gw * 0.80, maxKw), kh = kw * keeperRatio
+        let block = kh * 0.84 + shelvesH
         let free = max(0, availH - block)
         g.hudY = top + hudH / 2
-        g.gy = top + hudH + free * 0.4 + kh * 0.84
+        g.gy = top + hudH + free * 0.5 + kh * 0.84
         g.gx = (size.width - gw) / 2
         g.keeper = CGRect(x: (size.width - kw) / 2, y: g.gy - kh * 0.88, width: kw, height: kh)
         g.barY = g.gy + CGFloat(rows) * g.sh + barH / 2 + 4
@@ -705,11 +708,11 @@ struct WinPopup: View {
         Popup(width: width) {
             ZStack {
                 Sprite("victory_rays")
-                    .frame(width: width * 0.9, height: width * 0.9)
+                    .frame(width: width * 0.6, height: width * 0.6)
                     .rotationEffect(.degrees(spin ? 360 : 0))
-                    .opacity(0.9)
+                    .opacity(0.55)
                 Sprite("fx_coin_fountain")
-                    .frame(width: width * 0.5, height: width * 0.62)
+                    .frame(width: width * 0.42, height: width * 0.48)
                     .scaleEffect(x: 1, y: fountain ? 1 : 0.05, anchor: .bottom)
                     .opacity(fountain ? 1 : 0)
                     .offset(y: -width * 0.06)
@@ -761,7 +764,7 @@ struct WinPopup: View {
             }
             if result.streak >= 2 {
                 HStack(spacing: 6) {
-                    Sprite("glow_streak").frame(width: 40, height: 20)
+                    Sprite(result.streakCoins > 0 ? "chest_gold" : "ico_star").frame(width: 30, height: 28)
                     GameText(result.streakCoins > 0 ? L("streak_chest", result.streak) : L("streak", result.streak), size: 15,
                              color: Theme.ink, outline: Theme.cream)
                 }
