@@ -58,38 +58,47 @@ struct ArtButton: View {
 struct BoosterButton: View {
     let icon: String
     let count: Int
-    var size: CGFloat = 70
+    var size: CGFloat = 62
     var enabled = true
     var price: Int? = nil
     var action: () -> Void
 
+    /// Stone tile with the booster inside, a big round counter on the top-right corner (inside the tile),
+    /// or a coin price plate under it when none are left. Greyed when it can't be used.
     var body: some View {
         Button(action: { guard enabled || (count == 0 && price != nil) else { Haptic.thud(); return }; Haptic.tap(); action() }) {
-            ZStack {
-                Sprite(icon)
-                    .frame(width: size, height: size)
-                    .saturation(enabled ? 1 : 0)
-                    .opacity(enabled ? 1 : 0.7)
+            ZStack(alignment: .topTrailing) {
+                ZStack {
+                    Stretch("panel_stone", cap: 0.3)
+                    Sprite(icon)
+                        .frame(width: size * 0.7, height: size * 0.7)
+                        .saturation(enabled ? 1 : 0)
+                        .opacity(enabled ? 1 : 0.6)
+                }
+                .frame(width: size, height: size)
                 if count > 0 || price == nil {
                     ZStack {
                         Sprite("badge")
-                        GameText(count > 0 ? "\(count)" : "+", size: size * 0.2)
+                        GameText(count > 0 ? "\(count)" : "+", size: 16)
                     }
-                    .frame(width: size * 0.36, height: size * 0.36)
-                    .offset(x: size * 0.36, y: size * 0.34)
-                } else if let p = price {
+                    .frame(width: 30, height: 30)
+                    .offset(x: 8, y: -8)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if count == 0, let p = price {
                     ZStack {
                         Stretch("plate", cap: 0.3)
                         HStack(spacing: 2) {
                             Sprite("ico_gold").frame(width: 14, height: 14)
-                            GameText("\(p)", size: 12)
+                            GameText("\(p)", size: 13)
                         }
                     }
-                    .frame(width: 56, height: 24)
-                    .offset(y: size * 0.46)
+                    .frame(width: 58, height: 24)
+                    .offset(y: 14)
                 }
             }
-            .frame(width: size + 10, height: size + 10)
+            .frame(width: size + 16, height: size + 16)
         }
         .buttonStyle(PressStyle())
     }

@@ -541,7 +541,7 @@ struct LevelView: View {
     // MARK: boosters
 
     private func bar(_ geo: BoardGeo, width: CGFloat) -> some View {
-        HStack(spacing: 22) {
+        HStack(spacing: 18) {
             BoosterButton(icon: "act_undo", count: player.booster("undo"), enabled: session.canUndo, price: 60) {
                 useBooster("undo", price: 60) { session.undo() }
             }
@@ -555,9 +555,12 @@ struct LevelView: View {
         .frame(width: width - 32)
         .overlay(alignment: .bottom) {
             if level <= 2 && session.moves < 4 {
-                GameText(L(level == 1 ? "hint_first" : "hint_noise"), size: 15)
-                    .frame(width: width - 32)
-                    .offset(y: 34)
+                // Hint on its own wooden plate so it stays readable over the coin pile.
+                GameText(L(level == 1 ? "hint_first" : "hint_noise"), size: 15, lines: 2)
+                    .frame(width: width - 72)
+                    .padding(.vertical, 8)
+                    .background(Stretch("plate", cap: 0.3))
+                    .offset(y: 50)
                     .allowsHitTesting(false)
             }
         }
