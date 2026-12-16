@@ -203,7 +203,7 @@ struct ExpeditionPopup: View {
                 GameText(L("exp_gold_on"), size: 12, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
             } else {
                 let onSale = Expedition.goldOnSale()
-                GameText(L("exp_gold_gives"), size: 13, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
+                GameText(L("exp_gold_gives"), size: 13, color: Theme.ink, outline: Theme.cream, lines: 3).frame(width: w)
                 RewardLine(r: Expedition.goldTotal, size: 18)
                 ArtButton(art: onSale ? "btn_gold" : "btn_wood", title: L("exp_gold"), subtitle: onSale ? store.price(.goldpath) : L("exp_gold_late"),
                           icon: "chest_gold", width: min(w, 240), height: 56, enabled: onSale) {

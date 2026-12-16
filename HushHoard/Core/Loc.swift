@@ -199,7 +199,7 @@ enum Loc {
         "exp_next": ("Награда:", "Reward:"),
         "exp_done": ("Пройдено!", "Done!"),
         "exp_gold": ("Золотой путь", "Golden path"),
-        "exp_gold_gives": ("Золотой путь: вторая награда на каждом шаге, и за пройденные тоже. Всего:", "Golden path: a second reward on every step, past ones too. In total:"),
+        "exp_gold_gives": ("Вторая награда на каждом шаге, даже на пройденных:", "A second reward on every step, past ones too:"),
         "exp_gold_late": ("Скоро новый поход", "Next quest soon"),
         "exp_gold_on": ("Золотой путь открыт: вторая награда на каждом шаге", "Golden path is on: a second reward on every step"),
         "exp_skin_got": ("Наряд путешественника!", "Explorer outfit!"),
