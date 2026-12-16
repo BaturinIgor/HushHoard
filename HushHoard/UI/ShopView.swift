@@ -96,21 +96,21 @@ struct ShopPopup: View {
         Button { Sound.shared.play(.click); Router.shared.show(.starter) } label: {
             ZStack {
                 Stretch("panel_stone", cap: 0.3)
-                HStack(spacing: 8) {
-                    Sprite("offer_starter").frame(width: 72, height: 62)
-                    VStack(alignment: .leading, spacing: 2) {
-                        GameText(L("starter"), size: 17)
-                        GameText(L("starter_sub"), size: 12)
+                HStack(spacing: 6) {
+                    Sprite("offer_starter").frame(width: 56, height: 50)
+                    VStack(spacing: 2) {
+                        GameText(L("starter"), size: 15, lines: 2)
+                        GameText(L("starter_sub"), size: 12, lines: 2)
                     }
-                    .frame(width: width - 72 - 80 - 36, alignment: .leading)
+                    .frame(width: width - 56 - 72 - 30)
                     ZStack {
                         Stretch("btn_green", cap: 0.3)
                         GameText(store.price(.starter), size: 15)
                     }
-                    .frame(width: 80, height: 42)
+                    .frame(width: 72, height: 42)
                 }
             }
-            .frame(width: width, height: 84)
+            .frame(width: width, height: 92)
         }
         .buttonStyle(PressStyle())
         .pulse(0.03)
@@ -389,7 +389,7 @@ struct ChaptersPopup: View {
             }
             GameText(L("chapter_\(ch.id)"), size: 12, color: Theme.ink, outline: Theme.cream, lines: 2)
                 .frame(width: size + 6, height: 34)
-            GameText("\(first)–\(last)", size: 12, color: Theme.ink, outline: Theme.cream)
+            GameText("\(first)–\(last)", size: 12, color: Theme.ink, outline: Theme.cream).fixedSize()
         }
     }
 }

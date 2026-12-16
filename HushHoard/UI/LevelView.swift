@@ -515,7 +515,8 @@ struct LevelView: View {
     private func endPopup(width: CGFloat) -> some View {
         switch session.state {
         case .won:
-            WinPopup(level: level, result: winResult ?? WinResult(coins: 0, stars: session.stars, gained: 0, streak: 0,
+            WinPopup(level: level, result: winResult ?? WinResult(coins: Player.winCoins(level: level, stars: session.stars),
+                                                                 stars: session.stars, gained: session.stars, streak: 0,
                                                                  streakCoins: 0, streakBoosters: [:]), width: width)
         case .woke, .stuck:
             let woke = session.state == .woke
