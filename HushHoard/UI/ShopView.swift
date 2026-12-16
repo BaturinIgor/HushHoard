@@ -322,6 +322,11 @@ struct SettingsPopup: View {
                 player.update { $0.music.toggle() }
                 if player.save.music { Sound.shared.music(.hall) } else { Sound.shared.stopMusic() }
             }
+            toggle(L("vibration"), on: player.save.vibration, width: w) {
+                player.update { $0.vibration.toggle() }
+                Haptic.tap()
+            }
+            ArtButton(art: "btn_wood", title: L("leaderboards"), width: w, height: 54) { GC.showBoards() }
             ArtButton(art: "btn_wood", title: L("restore_purchases"), width: w, height: 54) {
                 Task { await Store.shared.restore() }
             }

@@ -26,6 +26,9 @@ struct HushHoardApp: App {
                     Track.log("app_open", ["level": Player.shared.save.level])
                     Cloud.shared.push(force: true)
                     Store.shared.start()
+                    if !Track.isTesting {
+                        CloudSave.start(); GC.start()
+                    }
                 }
         }
         .onChange(of: phase) { p in

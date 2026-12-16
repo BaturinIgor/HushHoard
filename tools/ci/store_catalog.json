@@ -115,7 +115,147 @@
   }
  ],
  "subscriptions": [],
- "leaderboards": [],
- "achievements": [],
+ "leaderboards": [
+  {
+   "ref": "Total stars",
+   "vendorId": "com.dawnwell.hushhoard.lb.stars",
+   "weekly": false,
+   "names": {
+    "en-US": "Total stars",
+    "ru": "Всего звёзд"
+   }
+  },
+  {
+   "ref": "Levels",
+   "vendorId": "com.dawnwell.hushhoard.lb.level",
+   "weekly": false,
+   "names": {
+    "en-US": "Levels cleared",
+    "ru": "Пройдено уровней"
+   }
+  }
+ ],
+ "achievements": [
+  {
+   "ref": "first_win",
+   "vendorId": "com.dawnwell.hushhoard.ach.first_win",
+   "points": 5,
+   "locs": {
+    "en-US": {
+     "name": "First hoard",
+     "description": "Clear your first level"
+    },
+    "ru": {
+     "name": "Первый клад",
+     "description": "Пройди первый уровень"
+    }
+   }
+  },
+  {
+   "ref": "levels_20",
+   "vendorId": "com.dawnwell.hushhoard.ach.levels_20",
+   "points": 10,
+   "locs": {
+    "en-US": {
+     "name": "Quiet paws",
+     "description": "Clear 20 levels"
+    },
+    "ru": {
+     "name": "Тихие лапы",
+     "description": "Пройди 20 уровней"
+    }
+   }
+  },
+  {
+   "ref": "levels_100",
+   "vendorId": "com.dawnwell.hushhoard.ach.levels_100",
+   "points": 25,
+   "locs": {
+    "en-US": {
+     "name": "Hoard keeper",
+     "description": "Clear 100 levels"
+    },
+    "ru": {
+     "name": "Хранитель клада",
+     "description": "Пройди 100 уровней"
+    }
+   }
+  },
+  {
+   "ref": "levels_300",
+   "vendorId": "com.dawnwell.hushhoard.ach.levels_300",
+   "points": 50,
+   "locs": {
+    "en-US": {
+     "name": "Dragon whisperer",
+     "description": "Clear 300 levels"
+    },
+    "ru": {
+     "name": "Шёпот дракона",
+     "description": "Пройди 300 уровней"
+    }
+   }
+  },
+  {
+   "ref": "hall_done",
+   "vendorId": "com.dawnwell.hushhoard.ach.hall_done",
+   "points": 25,
+   "locs": {
+    "en-US": {
+     "name": "Grand hall",
+     "description": "Restore the whole treasure hall"
+    },
+    "ru": {
+     "name": "Великий зал",
+     "description": "Восстанови весь зал сокровищ"
+    }
+   }
+  },
+  {
+   "ref": "first_set",
+   "vendorId": "com.dawnwell.hushhoard.ach.first_set",
+   "points": 10,
+   "locs": {
+    "en-US": {
+     "name": "Collector",
+     "description": "Complete an album set"
+    },
+    "ru": {
+     "name": "Коллекционер",
+     "description": "Собери набор в альбоме"
+    }
+   }
+  },
+  {
+   "ref": "streak_10",
+   "vendorId": "com.dawnwell.hushhoard.ach.streak_10",
+   "points": 20,
+   "locs": {
+    "en-US": {
+     "name": "Never woke",
+     "description": "Win 10 levels in a row"
+    },
+    "ru": {
+     "name": "Ни разу не проснулся",
+     "description": "Выиграй 10 уровней подряд"
+    }
+   }
+  },
+  {
+   "ref": "stars_100",
+   "vendorId": "com.dawnwell.hushhoard.ach.stars_100",
+   "points": 20,
+   "locs": {
+    "en-US": {
+     "name": "Starry pile",
+     "description": "Collect 100 stars"
+    },
+    "ru": {
+     "name": "Звёздная куча",
+     "description": "Собери 100 звёзд"
+    }
+   }
+  }
+ ],
  "subscriptionGroup": null
 }

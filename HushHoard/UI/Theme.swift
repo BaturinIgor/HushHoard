@@ -100,7 +100,8 @@ extension View {
 }
 
 enum Haptic {
-    static func tap() { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
-    static func thud() { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
-    static func win() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+    private static var on: Bool { Player.shared.save.vibration }
+    static func tap() { if on { UIImpactFeedbackGenerator(style: .light).impactOccurred() } }
+    static func thud() { if on { UIImpactFeedbackGenerator(style: .medium).impactOccurred() } }
+    static func win() { if on { UINotificationFeedbackGenerator().notificationOccurred(.success) } }
 }

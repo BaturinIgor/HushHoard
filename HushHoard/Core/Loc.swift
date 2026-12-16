@@ -58,6 +58,10 @@ enum Loc {
         "best": ("Выгодно", "Best value"),
         "restore_purchases": ("Восстановить покупки", "Restore purchases"),
         "restored": ("Покупки восстановлены", "Purchases restored"),
+        "restore_fail": ("Нет связи с App Store, попробуй позже", "Can't reach the App Store, try later"),
+        "restore_none": ("Покупок для восстановления нет", "No purchases to restore"),
+        "vibration": ("Вибрация", "Vibration"),
+        "leaderboards": ("Рейтинг Game Center", "Game Center ranks"),
         "store_off": ("Магазин недоступен", "Store unavailable"),
         "store_pending": ("Покупка ждёт подтверждения", "Purchase pending"),
         "starter": ("Сундук новичка", "Starter chest"),
@@ -128,9 +132,10 @@ func L(_ key: String, _ args: CVarArg...) -> String {
 
 /// One number style everywhere: 1 250, 12.3K, 1.2M.
 func fmt(_ n: Int) -> String {
-    if n >= 1_000_000 { return String(format: "%.1fM", Double(n) / 1_000_000) }
-    if n >= 100_000 { return String(format: "%.0fK", Double(n) / 1_000) }
-    if n >= 10_000 { return String(format: "%.1fK", Double(n) / 1_000) }
+    func one(_ x: Double) -> String { let t = (x * 10).rounded(.down) / 10; return t == t.rounded() ? "\(Int(t))" : String(format: "%.1f", t) }
+    if n >= 1_000_000 { return one(Double(n) / 1_000_000) + "M" }
+    if n >= 100_000 { return "\(n / 1_000)K" }
+    if n >= 10_000 { return one(Double(n) / 1_000) + "K" }
     if n >= 1_000 { return "\(n / 1000) \(String(format: "%03d", n % 1000))" }
     return "\(n)"
 }

@@ -85,9 +85,12 @@ final class Store: ObservableObject {
 
     /// Restore: the starter chest is non-consumable; spent coins can't come back.
     func restore() async {
-        try? await AppStore.sync()
-        for await r in StoreKit.Transaction.currentEntitlements { await handle(r) }
-        Router.shared.say(L("restored"))
+        do { try await AppStore.sync() } catch {
+            Router.shared.say(L("restore_fail")); return
+        }
+        var n = 0
+        for await r in StoreKit.Transaction.currentEntitlements { n += 1; await handle(r) }
+        Router.shared.say(L(n > 0 ? "restored" : "restore_none"))
     }
 
     private func handle(_ r: VerificationResult<StoreKit.Transaction>) async {

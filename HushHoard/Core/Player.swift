@@ -29,6 +29,8 @@ struct PlayerSave: Codable, Equatable {
     // win streak (bonus coins), best combo
     var streak = 0
     var bestCombo = 0
+    var bestStreak = 0
+    var vibration = true
     /// Album: owned cards (item kinds) and finished sets (chapter ids).
     var cards: [String: Int] = [:]
     var setsDone: [String] = []
@@ -50,6 +52,7 @@ struct PlayerSave: Codable, Equatable {
         starterBought = v(.starterBought, z.starterBought); firstPackBought = v(.firstPackBought, z.firstPackBought); offerShownDay = v(.offerShownDay, z.offerShownDay)
         dailyDay = v(.dailyDay, z.dailyDay); dailyLast = v(.dailyLast, z.dailyLast)
         streak = v(.streak, z.streak); bestCombo = v(.bestCombo, z.bestCombo)
+        bestStreak = v(.bestStreak, z.bestStreak); vibration = v(.vibration, z.vibration)
         cards = v(.cards, z.cards); setsDone = v(.setsDone, z.setsDone); notifyAsked = v(.notifyAsked, z.notifyAsked)
         levelStars = v(.levelStars, z.levelStars); seenIntros = v(.seenIntros, z.seenIntros)
     }
@@ -105,6 +108,7 @@ final class Player: ObservableObject {
         guard s != save else { return }
         save = s
         if let d = try? JSONEncoder().encode(s) { defaults.set(d, forKey: key) }
+        if defaults == .standard, !Track.isTesting { CloudSave.write(s) }
     }
 
     func replace(_ s: PlayerSave) { update { $0 = s } }
@@ -139,6 +143,7 @@ final class Player: ObservableObject {
             s.coins += coins + (reward?.coins ?? 0)
             for (k, n) in reward?.boosters ?? [:] { s.boosters[k, default: 0] += n }
             s.streak = streak
+            s.bestStreak = max(s.bestStreak, streak)
         }
         Cloud.shared.push()
         return (gained, reward)

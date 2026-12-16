@@ -171,6 +171,7 @@ struct LevelView: View {
                 let stars = session.stars
                 let coins = Player.winCoins(level: level, stars: stars)
                 let r = Player.shared.win(level: level, coins: coins, stars: stars)
+                GC.report()
                 winResult = WinResult(coins: coins, stars: stars, gained: r.stars, streak: Player.shared.save.streak,
                                    streakCoins: r.streakReward?.coins ?? 0, streakBoosters: r.streakReward?.boosters ?? [:])
                 Track.earn("coins", coins, from: "level_win")

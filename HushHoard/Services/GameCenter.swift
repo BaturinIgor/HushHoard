@@ -1,0 +1,104 @@
+//
+//  GameCenter.swift
+//  Game Center sign-in (quiet, never blocks play), 2 leaderboards and 8 achievements.
+//  Ids live in tools/ci/store_catalog.json; create them with asc.yml `gamecenter`.
+//
+
+import Foundation
+import GameKit
+import UIKit
+
+enum GC {
+    static let prefix = "com.dawnwell.hushhoard."
+    static let boardStars = prefix + "lb.stars"
+    static let boardLevel = prefix + "lb.level"
+
+    /// (id suffix, target) checked after every win / chest.
+    static let achievements: [(String, (PlayerSave) -> Bool)] = [
+        ("first_win", { $0.level > 1 }),
+        ("levels_20", { $0.level > 20 }),
+        ("levels_100", { $0.level > 100 }),
+        ("levels_300", { $0.level > 300 }),
+        ("hall_done", { s in Hall.objects.allSatisfy { (s.hall[$0] ?? 0) >= Hall.stages } }),
+        ("first_set", { $0.setsDone > 0 }),
+        ("streak_10", { $0.bestStreak >= 10 }),
+        ("stars_100", { $0.levelStars.values.reduce(0, +) >= 100 }),
+    ]
+
+    private static var reported: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: "gc.reported") ?? []) }
+        set { UserDefaults.standard.set(Array(newValue), forKey: "gc.reported") }
+    }
+
+    static var on: Bool { GKLocalPlayer.local.isAuthenticated }
+
+    static func start() {
+        GKLocalPlayer.local.authenticateHandler = { vc, _ in
+            if let vc, let top = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+                .first?.keyWindow?.rootViewController {
+                top.present(vc, animated: true)
+                return
+            }
+            if on { Task { @MainActor in report() } }
+        }
+    }
+
+    @MainActor static func report() {
+        guard on else { return }
+        let s = Player.shared.save
+        GKLeaderboard.submitScore(s.levelStars.values.reduce(0, +), context: 0, player: GKLocalPlayer.local,
+                                  leaderboardIDs: [boardStars]) { _ in }
+        GKLeaderboard.submitScore(s.level - 1, context: 0, player: GKLocalPlayer.local,
+                                  leaderboardIDs: [boardLevel]) { _ in }
+        var done = reported
+        let fresh = achievements.filter { !done.contains($0.0) && $0.1(s) }.map { id, _ -> GKAchievement in
+            let a = GKAchievement(identifier: prefix + "ach." + id)
+            a.percentComplete = 100; a.showsCompletionBanner = true
+            return a
+        }
+        guard !fresh.isEmpty else { return }
+        GKAchievement.report(fresh) { err in
+            guard err == nil else { return }
+            DispatchQueue.main.async {
+                fresh.forEach { done.insert(String($0.identifier.dropFirst(prefix.count + 4))) }
+                reported = done
+            }
+        }
+    }
+
+    static func showBoards() {
+        guard on else { start(); return }
+        GKAccessPoint.shared.trigger(state: .leaderboards) {}
+    }
+}
+
+/// iCloud key-value backup of the whole save: survives a reinstall and moves to a new iPhone.
+/// Written with the local save; read once at launch and taken only when it is further ahead.
+enum CloudSave {
+    private static let key = "hush.save.v1"
+    private static var kv: NSUbiquitousKeyValueStore { .default }
+
+    static func write(_ s: PlayerSave) {
+        guard let d = try? JSONEncoder().encode(s), d.count < 900_000 else { return }
+        kv.set(d, forKey: key)
+    }
+
+    /// Returns the iCloud save when it is ahead of the local one (more levels, or same level and more stars).
+    static func newer(than local: PlayerSave) -> PlayerSave? {
+        kv.synchronize()
+        guard let d = kv.data(forKey: key), let s = try? JSONDecoder().decode(PlayerSave.self, from: d) else { return nil }
+        let a = (s.level, s.levelStars.values.reduce(0, +)), b = (local.level, local.levelStars.values.reduce(0, +))
+        return a > b ? s : nil
+    }
+
+    static func start() {
+        if let s = newer(than: Player.shared.save) {
+            Player.shared.replace(s)
+            Track.log("icloud_restore", ["level": s.level])
+        }
+        NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
+                                               object: kv, queue: .main) { _ in
+            if let s = newer(than: Player.shared.save) { Player.shared.replace(s) }
+        }
+    }
+}
