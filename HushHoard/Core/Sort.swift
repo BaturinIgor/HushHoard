@@ -135,7 +135,7 @@ final class GameSession: ObservableObject {
             combo += 1
             matches += 1
             r.combo = combo
-            noise = max(0, noise - 2)
+            noise = max(0, noise - (def.isBoss ? 3 : 2))   // boss: light sleeper, but a triple soothes more
             Rules.afterTriple(&shelves, at: to, cols: def.cols, kind: cleared[0].kind, into: &r)
             if stepForward(to) { r.stepped.append(to) }
         } else {

@@ -15,7 +15,8 @@ def after_triple(sh,t,kind):
     if kind==KEY:
         for x in sh: x['lock']=0
 class S:
-    def __init__(s,shelves,noise):
+    def __init__(s,shelves,noise,calm=2):
+        s.calm=calm
         s.sh=[{'f':list(x['f']),'b':[list(l) for l in x['b']],'ice':x['ice'],'ch':list(x.get('ch',[0,0,0])),'lock':x.get('lock',0)} for x in shelves]; s.noise=0; s.max=noise; s.state='p'
     def can_drop(s,i): return s.state=='p' and not blocked(s.sh[i]) and None in s.sh[i]['f']
     def items(s): return sum(sum(1 for x in t['f'] if x)+sum(sum(1 for x in l if x) for l in t['b']) for t in s.sh)
@@ -26,7 +27,7 @@ class S:
         t=s.sh[to]; k=t['f'].index(None); it=s.sh[a]['f'][p]; s.sh[a]['f'][p]=None; t['f'][k]=it
         s.step(a)
         if is_triple(t['f']):
-            kind=t['f'][0][1]; t['f']=[None]*3; t['ch']=[0,0,0]; s.noise=max(0,s.noise-2)
+            kind=t['f'][0][1]; t['f']=[None]*3; t['ch']=[0,0,0]; s.noise=max(0,s.noise-s.calm)
             after_triple(s.sh,to,kind)
             s.step(to)
         else: s.noise=min(s.max,s.noise+1)
@@ -143,8 +144,8 @@ def score(s,m,rng):
     if src.count(kind)==2: sc-=30          # breaking a pair
     if len(src)==3 and src.count(kind)==1 and len(set(src))==2: sc+=20  # odd one out of a pair
     return sc
-def run(shelves,rng,limit=300):
-    s=S(shelves,999); pk=0; seen=set()
+def run(shelves,rng,limit=300,calm=2):
+    s=S(shelves,999,calm); pk=0; seen=set()
     for _ in range(limit):
         if s.state!='p': break
         ms=moves(s)

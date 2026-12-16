@@ -196,7 +196,7 @@ struct LevelView: View {
             if st == .won {
                 dragonHappy = true
                 let stars = session.stars
-                let coins = Player.winCoins(level: level, stars: stars)
+                let coins = Player.winCoins(level: level, stars: stars) * (def.isBoss ? 2 : 1)
                 let r = Player.shared.win(level: level, coins: coins, stars: stars)
                 GC.report()
                 Player.shared.addEventPoints(stars)
@@ -709,6 +709,12 @@ struct WinPopup: View {
                 HStack(spacing: 4) { Sprite("ico_gold").frame(width: 32, height: 32); GameText("+\(result.coins * (doubled ? 2 : 1) + result.streakCoins)", size: 22) }
                 HStack(spacing: 4) { Sprite("ico_star").frame(width: 32, height: 32); GameText("+\(result.gained)", size: 22) }
             }
+            if let n = Player.shared.nextHallStep {
+                let need = n.cost - Player.shared.save.stars
+                GameText(need > 0 ? L("next_goal", need, L("obj_" + n.obj)) : L("next_goal_ready", L("obj_" + n.obj)),
+                         size: 14, color: Theme.ink, outline: Theme.cream, lines: 2)
+                    .frame(width: width * 0.73 - 24)
+            }
             if result.streak >= 2 {
                 HStack(spacing: 6) {
                     Sprite("glow_streak").frame(width: 40, height: 20)
@@ -830,11 +836,12 @@ extension Array {
 
 /// First-meet cards for the board mechanics (one card, one rule, shown once).
 enum Intro {
-    static let all = ["noise", "ice", "hidden", "chains", "lock"]
+    static let all = ["noise", "boss", "ice", "hidden", "chains", "lock"]
 
     static func present(_ m: String, in def: LevelDef) -> Bool {
         switch m {
         case "noise": return def.number >= 2
+        case "boss": return def.isBoss
         case "ice": return def.shelves.contains { $0.ice > 0 }
         case "hidden": return def.shelves.contains { $0.hidden && !$0.backs.isEmpty }
         case "chains": return def.shelves.contains { $0.chains.contains { $0 > 0 } }
@@ -850,6 +857,7 @@ enum Intro {
     static func art(_ m: String) -> [String] {
         switch m {
         case "noise": return ["meter_icon_sleep", "meter_icon_awake"]
+        case "boss": return ["keeper_stir"]
         case "ice": return ["blocker_ice"]
         case "hidden": return ["piece_covered"]
         case "chains": return ["blocker_chains"]

@@ -31,7 +31,7 @@ if __name__ == '__main__':
   L = json.load(open(PATH))
   for l in L:
     n = l['n']; rng = random.Random(n * 31)
-    peaks = sorted(p for p in (lb.run(shelves(l), rng) for _ in range(10)) if p is not None)
+    peaks = sorted(p for p in (lb.run(shelves(l), rng, calm=3 if n % 20 == 0 else 2) for _ in range(10)) if p is not None)
     if not peaks: continue
     q = peaks[min(len(peaks) - 1, int(len(peaks) * (0.7 if n <= 40 else 0.5)))]
     l['noise'] = max(8, min(30, q + margin(n)))
