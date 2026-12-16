@@ -211,14 +211,20 @@ struct ExpeditionPopup: View {
 struct StoryCard: View {
     let index: Int
     let close: () -> Void
-    private static let faces = ["keeper_sleep", "keeper_stir", "keeper_awake", "keeper_happy"]
+    /// Who speaks on each card: mama dragon sends him off, the owl guides, the goblin steals, the little dragon wins.
+    private static let faces = ["por_mama", "por_owl", "por_goblin", "keeper_happy"]
 
     var body: some View {
         PanelPopup(maxWidth: 360, close: close) { w in
             GameText(L("exp_story_title_\(index)"), size: 22, title: true)
-            Sprite(Self.faces[index % Self.faces.count]).frame(width: w * 0.55, height: w * 0.55)
-            GameText(L("exp_story_\(index)", L("exp_theme_" + Expedition.theme())), size: 15, color: Theme.ink, outline: Theme.cream, lines: 4)
-                .frame(width: w)
+            Sprite(Self.faces[index % Self.faces.count]).frame(width: w * 0.62, height: w * 0.62)
+            ZStack {
+                Stretch("dialog_panel", cap: 0.16)
+                GameText(L("exp_story_\(index)", L("exp_theme_" + Expedition.theme())), size: 14, color: Theme.ink, outline: Theme.cream, lines: 5)
+                    .frame(width: w - 40)
+                    .padding(.leading, 12)
+            }
+            .frame(width: w, height: 120)
             ArtButton(art: "btn_green", title: L("next"), width: min(w, 220), height: 54, action: close)
         }
         .onAppear { Track.log("exp_story", ["card": index]) }
