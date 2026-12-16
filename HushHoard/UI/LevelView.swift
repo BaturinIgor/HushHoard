@@ -307,7 +307,10 @@ struct LevelView: View {
     /// Golden glove pointing at the first good move on the first levels.
     @ViewBuilder
     private func hintGlove(_ geo: BoardGeo) -> some View {
-        if let h = hintSlot, session.moves == 0, session.state == .playing, !showEnd {
+        // Level 1: the glove leads the first three moves; level 2: the first one.
+        if hintSlot != nil, session.state == .playing, !showEnd,
+           (level == 1 && session.moves < 3) || session.moves == 0,
+           let h = session.moves == 0 ? hintSlot : session.hintMove()?.0 {
             let (c, size) = geo.item(h.shelf, pos: h.pos, back: false)
             Sprite("fx_hint_1")
                 .frame(width: size * 1.5, height: size * 1.5)
