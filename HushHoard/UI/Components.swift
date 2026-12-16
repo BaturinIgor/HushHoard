@@ -105,6 +105,7 @@ struct NoiseMeter: View {
                 .modifier(Shake(active: fraction >= 0.6 && fraction < 0.999))
         }
         .frame(width: width, height: h * 1.5)
+        .padding(.leading, h * 0.6)
     }
 }
 

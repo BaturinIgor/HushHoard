@@ -34,7 +34,7 @@ struct BoardGeo {
     /// Centre and size of an item: front row (back == false) or the dimmed layer behind.
     func item(_ i: Int, pos: Int, back: Bool) -> (CGPoint, CGFloat) {
         let r = shelfRect(i)
-        let size = back ? sw * 0.24 : sw * 0.285
+        let size = back ? sw * 0.25 : sw * 0.305
         let cx = r.minX + sw * (0.15 + 0.70 * (CGFloat(pos) + 0.5) / 3)
         let bottom = r.minY + sh * (back ? 0.625 : 0.885)
         return (CGPoint(x: cx, y: bottom - size / 2), size)
@@ -118,6 +118,7 @@ struct LevelView: View {
                         .frame(width: geo.sw * 0.34, height: geo.sw * 0.34)
                         .position(dragPoint)
                         .allowsHitTesting(false)
+                        .zIndex(30)
                 }
                 if let t = comboText {
                     GameText(t, size: 34, color: Color(red: 1, green: 0.86, blue: 0.35), title: true)
@@ -125,8 +126,9 @@ struct LevelView: View {
                         .position(x: g.size.width / 2, y: geo.keeper.midY)
                         .transition(.scale.combined(with: .opacity))
                         .allowsHitTesting(false)
+                        .zIndex(40)
                 }
-                if showEnd { endPopup(width: min(g.size.width - 32, 380)) }
+                if showEnd { endPopup(width: min(g.size.width - 32, 380)).zIndex(50) }
             }
             .frame(width: g.size.width, height: g.size.height)
             .coordinateSpace(name: "board")
@@ -159,7 +161,7 @@ struct LevelView: View {
     // MARK: top bar
 
     private func hud(_ geo: BoardGeo, width: CGFloat) -> some View {
-        let meterW = min(width - 32 - 2 * 96, 220)
+        let meterW = min(width - 32 - 2 * 100 - 24, 210)
         return HStack(spacing: 0) {
             Button(action: { Router.shared.go(.hall) }) {
                 ZStack {
@@ -388,7 +390,7 @@ struct LevelView: View {
             let woke = session.state == .woke
             Popup(width: width) {
                 GameText(L(woke ? "woke_title" : "stuck_title"), size: 28, color: Theme.cream, title: true)
-                Sprite(woke ? "keeper_awake" : "keeper_stir").frame(height: width * 0.36)
+                Sprite(woke ? "keeper_awake" : "keeper_stir").frame(width: width * 0.62, height: width * 0.26)
                 Text(L(woke ? "woke_text" : "stuck_text"))
                     .font(Theme.font(17)).foregroundColor(Theme.ink)
                     .multilineTextAlignment(.center)
