@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Pre-generate Hush Hoard levels into HushHoard/Resources/levels.json.
+Same rules as Core/Sort.swift. Every level is played by a careful bot; the noise limit is the bot's
+loudest moment plus a margin, so every level can be won. Usage: python3 tools/gen_levels.py [count]"""
+import json, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from levelbot import shape, build, peak_and_path
+
+CH = 20
+def main(count):
+    out = []
+    for n in range(1, count + 1):
+        sh = shape(n); best = None
+        for att in range(16):
+            rng = random.Random(n * 7919 + att * 104729)
+            b = build(sh, rng)
+            if b is None: continue
+            p = peak_and_path(b, n + att)
+            if p is None: continue
+            cand = (b, p)
+            if best is None or abs(p - 10) < abs(best[1] - 10): best = cand
+            if n <= 10 or 5 <= p <= 14: break
+        assert best, f"level {n}: no winnable layout"
+        b, p = best
+        r, c = sh[0], sh[1]
+        out.append({"n": n, "r": r, "c": c, "noise": max(8, p + sh[5]),
+                    "s": [{"f": [x[1] if x else -1 for x in s['f']], "b": [[x[1] if x else -1 for x in l] for l in s['b']], "i": s['ice']} for s in b]})
+        if n % 50 == 0: print(n, file=sys.stderr)
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "HushHoard", "Resources", "levels.json")
+    json.dump(out, open(path, "w"), separators=(",", ":"))
+    print("wrote", len(out), "levels")
+main(int(sys.argv[1]) if len(sys.argv) > 1 else 600)

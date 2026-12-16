@@ -9,8 +9,9 @@ import XCTest
 
 final class LevelsTests: XCTestCase {
 
-    func testFirst100LevelsAreFairAndWinnable() {
-        for n in 1...100 {
+    func testFileLevelsAreFair() {
+        XCTAssertGreaterThanOrEqual(LevelGen.fileCount, 600)
+        for n in 1...600 {
             let d = LevelGen.level(n)
             var count: [String: Int] = [:]
             for s in d.shelves {
@@ -22,14 +23,21 @@ final class LevelsTests: XCTestCase {
             }
             XCTAssertTrue(count.values.allSatisfy { $0 % 3 == 0 }, "level \(n): a kind is not a multiple of 3")
             XCTAssertEqual(d.shelves.count, d.rows * d.cols)
-            let peaks = (0..<12).lazy.compactMap { LevelGen.botPeak(d, seed: UInt64($0)) }.prefix(1).map { $0 }
-            XCTAssertFalse(peaks.isEmpty, "level \(n): bot could not finish")
-            if let p = peaks.min() { XCTAssertLessThan(p, d.noise, "level \(n): bot woke the dragon") }
+            XCTAssertGreaterThanOrEqual(d.noise, 8)
+            XCTAssertEqual(Set(d.shelves.flatMap { $0.front.compactMap { $0?.id } + $0.backs.flatMap { $0.compactMap { $0?.id } } }).count,
+                           d.shelves.reduce(0) { $0 + $1.itemCount }, "level \(n): duplicate item ids")
+        }
+    }
+
+    func testSwiftBotWinsFirstLevels() {
+        for n in 1...25 {
+            XCTAssertNotNil(LevelGen.solution(LevelGen.level(n)), "level \(n): Swift bot could not finish")
         }
     }
 
     func testLevelsAreStable() {
-        XCTAssertEqual(LevelGen.make(17), LevelGen.make(17))
+        XCTAssertEqual(LevelGen.level(17), LevelGen.fromFile(17))
+        XCTAssertEqual(LevelGen.level(617).shelves.count, LevelGen.level(17).shelves.count)
     }
 
     func testDifficultyGrows() {

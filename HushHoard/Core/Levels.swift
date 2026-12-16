@@ -59,9 +59,47 @@ enum LevelGen {
 
     static func level(_ n: Int) -> LevelDef {
         if let d = cache[n] { return d }
-        let d = make(n)
+        let d = fromFile(n) ?? make(n)
         cache[n] = d
         return d
+    }
+
+    // MARK: pre-generated levels (tools/gen_levels.py → Resources/levels.json)
+
+    private struct FileShelf: Decodable { let f: [Int]; let b: [[Int]]; let i: Int }
+    private struct FileLevel: Decodable { let n: Int; let r: Int; let c: Int; let noise: Int; let s: [FileShelf] }
+
+    private static let file: [FileLevel] = {
+        guard let url = Bundle(for: LevelToken.self).url(forResource: "levels", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let list = try? JSONDecoder().decode([FileLevel].self, from: data) else { return [] }
+        return list
+    }()
+
+    static var fileCount: Int { file.count }
+
+    /// Level n from the file; past the end the file repeats (with the chapter art of level n).
+    static func fromFile(_ n: Int) -> LevelDef? {
+        guard !file.isEmpty, n >= 1 else { return nil }
+        let src = file[(n - 1) % file.count]
+        let chapter = Chapters.index(level: n)
+        let kinds = Chapters.all[chapter].kinds
+        var id = 0
+        func row(_ r: [Int]) -> [Item?] {
+            r.map { k in
+                guard k >= 0, k < kinds.count else { return nil }
+                id += 1
+                return Item(id: id, kind: kinds[k])
+            }
+        }
+        let shelves = src.s.map { fs -> Shelf in
+            var s = Shelf()
+            s.front = row(fs.f)
+            s.backs = fs.b.map(row)
+            s.ice = fs.i
+            return s
+        }
+        return LevelDef(number: n, rows: src.r, cols: src.c, shelves: shelves, noise: src.noise, chapter: chapter)
     }
 
     /// Shape of a level: (rows, cols, kinds, empty front slots, frozen shelves, noise margin).
@@ -168,6 +206,8 @@ extension LevelGen {
         return nil
     }
 }
+
+private final class LevelToken {}
 
 /// Light copy of the rules for the level bot (no UI, no history).
 struct Sim {
