@@ -1,0 +1,128 @@
+//
+//  ScreenshotTests.swift
+//  CI mode `screens`: renders the main screens on phone / SE / Pro Max / iPad in ru + en and fails
+//  if anything is wider than the screen (lessons from Жуки: check every screen on every size).
+//
+
+import XCTest
+import SwiftUI
+@testable import HushHoard
+
+@MainActor
+final class ScreenshotTests: XCTestCase {
+
+    private static var size = CGSize(width: 393, height: 852)
+    private static var insets: (top: CGFloat, bottom: CGFloat) = (59, 34)
+    private static let devices: [String: (CGSize, CGFloat, CGFloat)] = [
+        "phone": (CGSize(width: 393, height: 852), 59, 34),
+        "se": (CGSize(width: 375, height: 667), 20, 0),
+        "promax": (CGSize(width: 440, height: 956), 62, 34),
+        "ipad": (CGSize(width: 820, height: 1180), 24, 20),
+        "store": (CGSize(width: 440, height: 956), 62, 34),
+    ]
+    private static var device = "phone"
+    private static var captureWindow: UIWindow?
+
+    private func session(level: Int, moves: Int) -> GameSession {
+        let s = GameSession(def: LevelGen.level(level))
+        for _ in 0..<moves { if let (f, t) = s.hintMove(), s.state == .playing { s.move(f, to: t) } }
+        return s
+    }
+
+    private func screens() -> [(String, AnyView)] {
+        var list: [(String, AnyView)] = [("hall", AnyView(HallView()))]
+        list.append(("level1", AnyView(LevelView(level: 1, session: session(level: 1, moves: 0)))))
+        list.append(("level", AnyView(LevelView(level: 24, session: session(level: 24, moves: 6)))))
+        list.append(("boss", AnyView(LevelView(level: 40, session: session(level: 40, moves: 3)))))
+        list.append(("win", AnyView(LevelView(level: 3, session: session(level: 3, moves: 400)))))
+        let woke = GameSession(def: LevelGen.level(9))
+        while woke.state == .playing {
+            guard let f = woke.shelves.indices.lazy.compactMap({ i in (0..<3).first { woke.canPick(Slot(shelf: i, pos: $0)) }.map { Slot(shelf: i, pos: $0) } }).first,
+                  let t = woke.shelves.indices.first(where: { $0 != f.shelf && woke.canDrop(on: $0) }) else { break }
+            woke.move(f, to: t)
+        }
+        list.append(("lose", AnyView(LevelView(level: 9, session: woke))))
+        return list
+    }
+
+    func testRenderScreens() throws {
+        guard let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty else {
+            throw XCTSkip("SCREENSHOT_DIR not set")
+        }
+        try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        let saved = Player.shared.save
+        defer { Player.shared.replace(saved) }
+        var mid = PlayerSave()
+        mid.level = 24; mid.stars = 3; mid.coins = 1240
+        mid.hall = ["carpet": 2, "chandelier": 2, "banners": 1, "window": 1, "armor": 1, "showcase": 1, "fountain": 1, "throne": 1]
+        Player.shared.replace(mid)
+
+        let langsEnv = ProcessInfo.processInfo.environment["SCREENSHOT_LANGS"] ?? ""
+        let langs = langsEnv.isEmpty ? ["ru", "en"] : langsEnv.split(separator: ",").map(String.init)
+        let sizeNames = (ProcessInfo.processInfo.environment["SCREENSHOT_SIZES"] ?? "")
+            .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { Self.devices[$0] != nil }
+        let names = Set((ProcessInfo.processInfo.environment["SCREENSHOT_NAMES"] ?? "")
+            .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+        let savedLang = Loc.lang
+        defer { Loc.lang = savedLang }
+        var written = 0
+        var tooWide: [String] = []
+        for device in (sizeNames.isEmpty ? ["phone", "se", "promax", "ipad"] : sizeNames) {
+            let spec = Self.devices[device]!
+            Self.device = device; Self.size = spec.0; Self.insets = (spec.1, spec.2)
+            for lang in langs {
+                Loc.lang = lang
+                for (name, view) in screens() where names.isEmpty || names.contains(name) {
+                    let host = UIHostingController(rootView: view)
+                    if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
+                    let width = host.sizeThatFits(in: Self.size).width
+                    if width > Self.size.width + 0.5 {
+                        tooWide.append("\(name) [\(lang) \(device)]: \(Int(width)) > \(Int(Self.size.width))")
+                    }
+                    guard let img = snapshot(view, settle: name == "win" ? 2.5 : 1.2),
+                          let data = img.jpegData(compressionQuality: 0.75) else { continue }
+                    let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang)__\(device).jpg")
+                    try data.write(to: url)
+                    written += 1
+                }
+            }
+        }
+        XCTAssertGreaterThan(written, 0)
+        if !tooWide.isEmpty {
+            let report = tooWide.joined(separator: "\n")
+            try? report.write(to: URL(fileURLWithPath: dir).appendingPathComponent("_too_wide.txt"), atomically: true, encoding: .utf8)
+            XCTFail("Content wider than the window:\n" + report)
+        }
+    }
+
+    private func snapshot<V: View>(_ view: V, settle: TimeInterval) -> UIImage? {
+        let frame = CGRect(origin: .zero, size: Self.size)
+        let window: UIWindow
+        if let w = Self.captureWindow {
+            window = w
+        } else if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
+            window = UIWindow(windowScene: scene); Self.captureWindow = window
+        } else {
+            window = UIWindow(frame: frame); Self.captureWindow = window
+        }
+        window.frame = frame
+        let root = view
+            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: Self.insets.top) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: Self.insets.bottom) }
+            .frame(width: Self.size.width, height: Self.size.height)
+        let host = UIHostingController(rootView: root)
+        if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
+        host.view.frame = frame
+        window.rootViewController = host
+        window.isHidden = false
+        host.view.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(settle))
+        let fmt = UIGraphicsImageRendererFormat()
+        fmt.scale = 1.5
+        let img = UIGraphicsImageRenderer(size: Self.size, format: fmt).image { ctx in
+            if !host.view.drawHierarchy(in: frame, afterScreenUpdates: true) { host.view.layer.render(in: ctx.cgContext) }
+        }
+        window.rootViewController = nil
+        return img
+    }
+}

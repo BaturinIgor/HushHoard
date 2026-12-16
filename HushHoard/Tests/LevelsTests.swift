@@ -1,0 +1,86 @@
+//
+//  LevelsTests.swift
+//  Every generated level must be fair: pieces come in threes, no ready triple anywhere,
+//  and the careful bot wins it without waking the dragon.
+//
+
+import XCTest
+@testable import HushHoard
+
+final class LevelsTests: XCTestCase {
+
+    func testFirst200LevelsAreFairAndWinnable() {
+        for n in 1...200 {
+            let d = LevelGen.level(n)
+            var count: [String: Int] = [:]
+            for s in d.shelves {
+                for it in s.front.compactMap({ $0 }) { count[it.kind, default: 0] += 1 }
+                for l in s.backs { for it in l.compactMap({ $0 }) { count[it.kind, default: 0] += 1 } }
+                XCTAssertFalse(LevelGen.isTriple(s.front), "level \(n): ready triple in front")
+                XCTAssertFalse(s.backs.contains(where: LevelGen.isTriple), "level \(n): ready triple behind")
+                XCTAssertFalse(s.isFrontEmpty && !s.backs.isEmpty, "level \(n): empty front with layers behind")
+            }
+            XCTAssertTrue(count.values.allSatisfy { $0 % 3 == 0 }, "level \(n): a kind is not a multiple of 3")
+            XCTAssertEqual(d.shelves.count, d.rows * d.cols)
+            XCTAssertNotNil(LevelGen.botPeak(d), "level \(n): bot could not finish")
+            if let p = LevelGen.botPeak(d) { XCTAssertLessThan(p, d.noise, "level \(n): bot woke the dragon") }
+        }
+    }
+
+    func testLevelsAreStable() {
+        XCTAssertEqual(LevelGen.make(17), LevelGen.make(17))
+    }
+
+    func testDifficultyGrows() {
+        let early = (1...5).map { LevelGen.level($0).shelves.reduce(0) { $0 + $1.itemCount } }
+        let late = (60...65).map { LevelGen.level($0).shelves.reduce(0) { $0 + $1.itemCount } }
+        XCTAssertLessThan(early.reduce(0, +) / early.count, late.reduce(0, +) / late.count)
+    }
+
+    func testMatchClearsAndStepsForward() {
+        var a = Shelf(); a.front = [Item(id: 1, kind: "x"), Item(id: 2, kind: "x"), nil]
+        a.backs = [[Item(id: 4, kind: "y"), nil, Item(id: 5, kind: "z")]]
+        var b = Shelf(); b.front = [Item(id: 3, kind: "x"), nil, nil]
+        let d = LevelDef(number: 1, rows: 1, cols: 2, shelves: [a, b], noise: 10, chapter: 0)
+        let s = GameSession(def: d)
+        let r = s.move(Slot(shelf: 1, pos: 0), to: 0)
+        XCTAssertEqual(r.matched.count, 3)
+        XCTAssertEqual(s.shelves[0].front[0]?.kind, "y")
+        XCTAssertEqual(s.noise, 0)
+    }
+
+    func testNoiseWakesDragon() {
+        var a = Shelf(); a.front = [Item(id: 1, kind: "x"), nil, nil]
+        let b = Shelf()
+        var c = Shelf(); c.front = [Item(id: 2, kind: "x"), Item(id: 3, kind: "x"), Item(id: 4, kind: "q")]
+        var e = Shelf(); e.front = [Item(id: 5, kind: "q"), Item(id: 6, kind: "q"), nil]
+        let d = LevelDef(number: 1, rows: 2, cols: 2, shelves: [a, b, c, e], noise: 3, chapter: 0)
+        let s = GameSession(def: d)
+        s.move(Slot(shelf: 0, pos: 0), to: 1)
+        s.move(Slot(shelf: 1, pos: 0), to: 0)
+        s.move(Slot(shelf: 0, pos: 0), to: 1)
+        XCTAssertEqual(s.state, .woke)
+        s.rescue()
+        XCTAssertEqual(s.state, .playing)
+        XCTAssertTrue(s.rescued)
+    }
+
+    func testUndoRestores() {
+        let s = GameSession(def: LevelGen.level(5))
+        let before = s.shelves
+        guard let (f, t) = s.hintMove() else { return XCTFail("no move") }
+        s.move(f, to: t)
+        s.undo()
+        XCTAssertEqual(s.shelves, before)
+    }
+
+    func testHallOrderAndCost() {
+        let p = Player(defaults: UserDefaults(suiteName: "t\(UUID())")!, key: "k")
+        XCTAssertNil(p.restoreNext())
+        p.update { $0.stars = 100 }
+        var n = 0
+        while p.restoreNext() != nil { n += 1 }
+        XCTAssertEqual(n, Hall.objects.count * Hall.stages)
+        XCTAssertNil(p.nextHallStep)
+    }
+}

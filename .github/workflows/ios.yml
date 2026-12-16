@@ -1,0 +1,264 @@
+# iOS build for «Hush Hoard». Started by hand (Actions -> iOS build -> Run workflow) or by Claude via the API.
+#   mode=compile    : builds for the simulator, no signing, no secrets needed (checks that the code compiles)
+#   mode=test       : compile + unit tests on a simulator
+#   mode=testflight : signed Release archive, uploaded to App Store Connect / TestFlight
+# Secrets (Settings -> Secrets and variables -> Actions): see docs (same secrets as Bug Restorers)
+name: iOS build
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "compile | test | screens | testflight"
+        required: true
+        default: compile
+        type: choice
+        options: [compile, test, screens, testflight]
+      marketing_version:
+        description: "Version shown in the store (e.g. 1.0.0)"
+        required: false
+        default: "1.0.0"
+      langs:
+        description: "screens: only these languages, comma-separated (empty = all 20)"
+        required: false
+        default: ""
+      sizes:
+        description: "screens: devices, comma-separated: phone,se,promax,ipad,store (empty = phone; store = 6.9in App Store set, pushed to branch store-screens)"
+        required: false
+        default: ""
+      names:
+        description: "screens: only these screens, comma-separated (empty = all)"
+        required: false
+        default: ""
+
+concurrency:
+  group: ios-${{ github.ref }}-${{ inputs.mode }}-${{ inputs.sizes }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 150
+    env:
+      DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.dawnwell.hushhoard' }}
+      MARKETING_VERSION: ${{ inputs.marketing_version || '1.0.0' }}
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Select newest Xcode 26
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          echo "Using $XC"; sudo xcode-select -s "$XC"; xcodebuild -version
+
+      - name: Tools
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          command -v xcbeautify >/dev/null || brew install xcbeautify
+
+      - name: Write secret files
+        env:
+          GSI: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          # Firebase is not wired in yet: a broken or missing plist must never stop the build.
+          F=HushHoard/Resources/Secrets/GoogleService-Info.plist
+          if [ -n "$GSI" ]; then
+            if printf '%s' "$GSI" | tr -d ' \r\n' | base64 --decode > "$F" 2>/dev/null && grep -q "<plist" "$F"; then echo "Firebase plist: yes (base64)"
+            elif printf '%s' "$GSI" | grep -q "<plist"; then printf '%s\n' "$GSI" > "$F"; echo "Firebase plist: yes (raw xml)"
+            else rm -f "$F"; echo "::warning::GOOGLE_SERVICE_INFO_PLIST_B64 is neither base64 nor plist xml, skipped"; fi
+          else echo "Firebase plist: NO (analytics off in this build)"; fi
+          if [ -n "$ASC_KEY_P8" ]; then
+            mkdir -p "$RUNNER_TEMP/asc"; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
+            echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
+          fi
+
+      - name: Generate Xcode project
+        working-directory: HushHoard
+        run: xcodegen generate
+
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: ~/spm
+          key: spm-${{ hashFiles('HushHoard/project.yml') }}
+          restore-keys: spm-
+
+      - name: Compile (simulator, unsigned)
+        if: inputs.mode == 'compile' || inputs.mode == 'test' || inputs.mode == 'screens'
+        working-directory: HushHoard
+        run: |
+          set -o pipefail
+          xcodebuild build -project HushHoard.xcodeproj -scheme HushHoard -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -clonedSourcePackagesDirPath ~/spm \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/build.log" | xcbeautify --renderer github-actions
+
+      - name: Unit tests
+        if: inputs.mode == 'test'
+        working-directory: HushHoard
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcodebuild test -project HushHoard.xcodeproj -scheme HushHoard -destination "id=$SIM" \
+            -clonedSourcePackagesDirPath ~/spm -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/test.log" | xcbeautify --renderer github-actions
+
+      - name: Screenshots in 20 languages
+        if: inputs.mode == 'screens'
+        working-directory: HushHoard
+        run: |
+          set -o pipefail
+          # The 6.9in store set needs a Pro Max simulator: screens that read UIScreen width leave a black strip otherwise.
+          WANT=iPhone; case ",${{ inputs.sizes }}," in *,store,*) WANT="Pro Max";; esac
+          SIM=$(xcrun simctl list devices available -j | WANT="$WANT" python3 -c "import json,sys,os; w=os.environ['WANT']; d=json.load(sys.stdin)['devices']; c=[x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone') and w in x['name']]; print(c[0])")
+          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/screens"
+          export TEST_RUNNER_SCREENSHOT_LANGS="${{ inputs.langs }}"
+          export TEST_RUNNER_SCREENSHOT_SIZES="${{ inputs.sizes }}"
+          export TEST_RUNNER_SCREENSHOT_NAMES="${{ inputs.names }}"
+          xcodebuild test -project HushHoard.xcodeproj -scheme HushHoard -destination "id=$SIM" \
+            -clonedSourcePackagesDirPath ~/spm -only-testing:HushHoardTests/ScreenshotTests \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/screens.log" | xcbeautify --renderer github-actions
+          ls "$RUNNER_TEMP/screens" | wc -l
+
+      - name: Push screenshots to branch `screens`
+        if: always() && inputs.mode == 'screens'
+        run: |
+          cd "$RUNNER_TEMP/screens"
+          git init -q -b screens && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "screens run ${{ github.run_number }} (${{ github.sha }})"
+          B=screens; case ",${{ inputs.sizes }}," in *,store,*) B=store-screens;; esac
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "screens:$B"
+
+      - name: Snapshot throw-away signing certs
+        if: inputs.mode == 'testflight'
+        continue-on-error: true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          CERT_SNAPSHOT: ${{ runner.temp }}/certs_before.txt
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography requests || python3 -m pip install --quiet pyjwt cryptography requests
+          python3 tools/ci/asc.py certs_snapshot
+
+      - name: Archive (signed, Release)
+        if: inputs.mode == 'testflight'
+        working-directory: HushHoard
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          test -n "$DEVELOPMENT_TEAM" -a -n "$ASC_KEY_PATH" || { echo "::error::APPLE_TEAM_ID / ASC_KEY_* secrets missing"; exit 1; }
+          xcodebuild archive -project HushHoard.xcodeproj -scheme HushHoard -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/HushHoard.xcarchive" \
+            -clonedSourcePackagesDirPath ~/spm -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/archive.log" | xcbeautify --renderer github-actions
+
+      - name: Check privacy manifests (ITMS-91064)
+        if: inputs.mode == 'testflight'
+        run: |
+          APP=$(find "$RUNNER_TEMP/HushHoard.xcarchive/Products/Applications" -maxdepth 1 -name "*.app" | head -1)
+          echo "== all privacy manifests in the app"
+          find "$APP" -name "*.xcprivacy" | while read f; do
+            t=$(plutil -extract NSPrivacyTracking raw -o - "$f" 2>/dev/null || echo "-")
+            d=$(plutil -extract NSPrivacyTrackingDomains raw -o - "$f" 2>/dev/null || echo "-")
+            echo "${f#$APP/}  tracking=$t  domains=$d"
+          done
+          ROOT="$APP/PrivacyInfo.xcprivacy"
+          if ! cmp -s "$ROOT" HushHoard/Resources/PrivacyInfo.xcprivacy; then
+            echo "::warning::app-root PrivacyInfo.xcprivacy differs from ours; replacing it"
+            plutil -p "$ROOT" | head -20 || true
+            cp HushHoard/Resources/PrivacyInfo.xcprivacy "$ROOT"
+          fi
+          # App Store validation rejects NSPrivacyTracking=false next to an
+          # NSPrivacyTrackingDomains key, even an EMPTY one (Apple DTS, forum
+          # thread 842856). Many SPM bundles ship exactly that: drop the key.
+          while read f; do
+            t=$(plutil -extract NSPrivacyTracking raw -o - "$f" 2>/dev/null || echo missing)
+            if [ "$t" != "true" ] && plutil -extract NSPrivacyTrackingDomains xml1 -o /dev/null "$f" 2>/dev/null; then
+              n=$(plutil -extract NSPrivacyTrackingDomains raw -o - "$f" 2>/dev/null || echo "?")
+              if [ "$n" = "0" ]; then
+                plutil -remove NSPrivacyTrackingDomains "$f" && echo "removed empty NSPrivacyTrackingDomains: ${f#$APP/}"
+              else
+                echo "::warning::${f#$APP/} tracking=$t domains=$n"
+              fi
+            fi
+            if [ "$t" = "missing" ]; then echo "--- ${f#$APP/}"; plutil -p "$f" | head -30; fi
+          done < <(find "$APP" -name "*.xcprivacy")
+          # TN3181: NSPrivacyTracking=true needs a NON-empty domains list
+          while read f; do
+            t=$(plutil -extract NSPrivacyTracking raw -o - "$f" 2>/dev/null || echo missing)
+            n=$(plutil -extract NSPrivacyTrackingDomains raw -o - "$f" 2>/dev/null || echo 0)
+            if [ "$t" = "true" ] && [ "$n" = "0" ]; then echo "::error::${f#$APP/}: NSPrivacyTracking=true but no tracking domains (TN3181)"; exit 1; fi
+          done < <(find "$APP" -name "*.xcprivacy")
+          # Every manifest with tracking domains must say NSPrivacyTracking=true
+          bad=0
+          while read f; do
+            n=$(plutil -extract NSPrivacyTrackingDomains raw -o - "$f" 2>/dev/null || echo 0)
+            t=$(plutil -extract NSPrivacyTracking raw -o - "$f" 2>/dev/null || echo false)
+            if [ "$n" != "0" ] && [ "$t" != "true" ]; then echo "::error::$f has $n tracking domains but NSPrivacyTracking=$t"; bad=1; fi
+          done < <(find "$APP" -name "*.xcprivacy")
+          exit $bad
+
+      - name: Upload to App Store Connect (TestFlight)
+        if: inputs.mode == 'testflight'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${DEVELOPMENT_TEAM}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/HushHoard.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tee "$RUNNER_TEMP/upload.log" | xcbeautify --renderer github-actions
+          echo "### Uploaded build $MARKETING_VERSION ($BUILD_NUMBER) to App Store Connect" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Crashlytics dSYMs
+        if: inputs.mode == 'testflight' && hashFiles('HushHoard/Resources/Secrets/GoogleService-Info.plist') != ''
+        continue-on-error: true
+        run: |
+          UP=$(find ~/spm -path '*FirebaseCrashlytics/upload-symbols' | head -1)
+          [ -n "$UP" ] && "$UP" -gsp HushHoard/Resources/Secrets/GoogleService-Info.plist -p ios "$RUNNER_TEMP/HushHoard.xcarchive/dSYMs"
+
+      - name: Revoke this run's throw-away signing cert
+        if: always() && inputs.mode == 'testflight'
+        continue-on-error: true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          CERT_SNAPSHOT: ${{ runner.temp }}/certs_before.txt
+        run: python3 tools/ci/asc.py certs_revoke_new
+
+      - name: Keep logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/*.log
+            ${{ runner.temp }}/tests.xcresult
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,160 @@
+//
+//  Components.swift
+//  Pills, art buttons, booster buttons, the noise meter, popups. Fixed widths: numbers change, layout does not.
+//
+
+import SwiftUI
+
+/// Currency plate: icon on the left, number in a fixed slot.
+struct CurrencyPill: View {
+    let icon: String
+    let value: String
+    var width: CGFloat = 104
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            Stretch("plate", cap: 0.3).frame(width: width, height: width * 0.4)
+            Sprite(icon).frame(width: width * 0.42, height: width * 0.42).offset(x: -width * 0.1)
+            GameText(value, size: width * 0.19)
+                .frame(width: width * 0.6)
+                .offset(x: width * 0.32)
+        }
+        .frame(width: width, height: width * 0.44)
+    }
+}
+
+/// Big art button (btn_green, btn_gold, btn_red) with one or two lines of text.
+struct ArtButton: View {
+    let art: String
+    let title: String
+    var subtitle: String? = nil
+    var icon: String? = nil
+    var width: CGFloat = 250
+    var height: CGFloat = 78
+    var enabled = true
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: { if enabled { Haptic.tap(); action() } }) {
+            ZStack {
+                Stretch(art, cap: 0.3)
+                HStack(spacing: 8) {
+                    if let i = icon { Sprite(i).frame(width: height * 0.5, height: height * 0.5) }
+                    VStack(spacing: 0) {
+                        GameText(title, size: height * 0.3)
+                        if let s = subtitle { GameText(s, size: height * 0.18) }
+                    }
+                }
+                .padding(.horizontal, height * 0.3)
+            }
+            .frame(width: width, height: height)
+            .saturation(enabled ? 1 : 0)
+        }
+        .buttonStyle(PressStyle())
+    }
+}
+
+/// Square booster button with a count badge; greyed out (never hidden) when it can't be used.
+struct BoosterButton: View {
+    let icon: String
+    let count: Int
+    var size: CGFloat = 70
+    var enabled = true
+    var price: Int? = nil
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: { Haptic.tap(); action() }) {
+            ZStack {
+                Sprite(icon)
+                    .frame(width: size, height: size)
+                    .saturation(enabled ? 1 : 0)
+                    .opacity(enabled ? 1 : 0.7)
+                ZStack {
+                    Sprite("badge")
+                    GameText(count > 0 ? "\(count)" : "+", size: size * 0.2)
+                }
+                .frame(width: size * 0.36, height: size * 0.36)
+                .offset(x: size * 0.36, y: size * 0.34)
+            }
+            .frame(width: size + 10, height: size + 10)
+        }
+        .buttonStyle(PressStyle())
+    }
+}
+
+/// Noise meter: frame, fill clipped to the noise, sleeping / awake dragon badge on the left.
+struct NoiseMeter: View {
+    let fraction: Double
+    var width: CGFloat = 200
+
+    var body: some View {
+        let h = width * Art.aspectInv("meter_frame")
+        ZStack(alignment: .leading) {
+            Sprite("meter_fill")
+                .frame(width: width * 0.84, height: h * 0.42)
+                .mask(alignment: .leading) {
+                    Rectangle().frame(width: width * 0.84 * CGFloat(min(1, max(0, fraction))))
+                }
+                .offset(x: width * 0.08)
+                .animation(.spring(response: 0.45, dampingFraction: 0.7), value: fraction)
+            Sprite("meter_frame").frame(width: width, height: h)
+            Sprite(fraction >= 0.999 ? "meter_icon_awake" : "meter_icon_sleep")
+                .frame(width: h * 1.5, height: h * 1.5)
+                .offset(x: -h * 0.6)
+                .modifier(Shake(active: fraction >= 0.6 && fraction < 0.999))
+        }
+        .frame(width: width, height: h * 1.5)
+    }
+}
+
+/// Fast small wobble (the meter and the dragon when noise is high).
+struct Shake: ViewModifier {
+    var active: Bool
+    @State private var on = false
+    func body(content: Content) -> some View {
+        content
+            .rotationEffect(.degrees(active && on ? 3 : (active ? -3 : 0)))
+            .onAppear { start() }
+            .onChange(of: active) { _ in start() }
+    }
+    private func start() {
+        on = false
+        guard active else { return }
+        withAnimation(.easeInOut(duration: 0.12).repeatForever(autoreverses: true)) { on = true }
+    }
+}
+
+/// Dimmed veil behind popups (a plain dark layer, not drawn art).
+struct Scrim: View {
+    var body: some View { Color.black.opacity(0.55).ignoresSafeArea() }
+}
+
+/// Parchment popup with content, centred, never wider than the screen.
+struct Popup<Content: View>: View {
+    let width: CGFloat
+    @ViewBuilder var content: () -> Content
+    @State private var shown = false
+
+    var body: some View {
+        ZStack {
+            Scrim()
+            VStack(spacing: 14) { content() }
+                .padding(.horizontal, 26)
+                .padding(.vertical, 30)
+                .frame(width: width)
+                .background(Stretch("panel_parchment", cap: 0.3))
+                .scaleEffect(shown ? 1 : 0.85)
+                .opacity(shown ? 1 : 0)
+        }
+        .onAppear { withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { shown = true } }
+    }
+}
+
+extension Art {
+    /// height / width of a sprite (1 when missing).
+    static func aspectInv(_ name: String) -> CGFloat {
+        let a = aspect(name)
+        return a > 0 ? 1 / a : 1
+    }
+}

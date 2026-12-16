@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Copy Igor's cut Gemini sprites into HushHoard/Resources/Art at game sizes.
+Usage: python3 tools/pack_art.py HOARD_SPRITES CONVEYOR_SPRITES
+Art is never drawn here: only resized (and backgrounds saved as JPEG)."""
+import sys, os, glob
+from PIL import Image
+H, C = sys.argv[1], sys.argv[2]
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "HushHoard", "Resources", "Art")
+os.makedirs(OUT, exist_ok=True)
+
+def put(src, name, maxside=None, jpg=False):
+    im = Image.open(src)
+    if maxside and max(im.size) > maxside:
+        im.thumbnail((maxside, maxside), Image.LANCZOS)
+    if jpg:
+        im.convert("RGB").save(os.path.join(OUT, name + ".jpg"), quality=86)
+    else:
+        im = im.convert("RGBA"); bb = im.getbbox()
+        if bb: im = im.crop(bb)
+        im.save(os.path.join(OUT, name + ".png"), optimize=True)
+
+sets = {"eg": "items_egypt", "pi": "items_pirate", "ic": "items_ice", "sk": "items_sky", "sh": "items_ship", "ha": "items_haunted"}
+for k, d in sets.items():
+    for f in sorted(glob.glob(f"{H}/{d}/item_*.png")):
+        put(f, f"{k}_{os.path.basename(f)[5:7]}", 176)
+for k, d in {"tr": "items_treasure", "lg": "items_legendary"}.items():
+    for f in sorted(glob.glob(f"{C}/{d}/*.png")):
+        put(f, f"{k}_{os.path.basename(f)[:-4]}", 176)
+for f in glob.glob(f"{H}/shelf_*.png"): put(f, os.path.basename(f)[:-4], 420)
+for p in ["blocker_", "piece_", "booster_"]:
+    for f in glob.glob(f"{H}/{p}*.png"): put(f, os.path.basename(f)[:-4], 240)
+for f in glob.glob(f"{H}/keeper_*.png"): put(f, os.path.basename(f)[:-4], 960)
+for f in glob.glob(f"{H}/meter_*.png") + glob.glob(f"{H}/glow_*.png"): put(f, os.path.basename(f)[:-4], 520)
+for f in glob.glob(f"{H}/bg/*.png"): put(f, os.path.basename(f)[:-4], None, jpg=True)
+for f in glob.glob(f"{H}/hall/*.png"): put(f, "hall_" + os.path.basename(f)[:-4], 420)
+for n in ["victory_ribbon", "victory_rays", "vfx_poof_1", "vfx_poof_2", "vfx_poof_3"] + [f"ui_stars_{i}" for i in range(6)] + [f"defeat_{i}" for i in range(3)]:
+    put(f"{H}/ui/{n}.png", n, 640)
+for i in range(1, 5): put(f"{C}/stations/st_hoard_{i}.png", f"hoard_{i}", 512)
+for n in ["btn_green", "btn_gold", "btn_red", "btn_close", "btn_wood", "panel_parchment", "plate"]: put(f"{C}/ui_kit/{n}.png", n, 480)
+for n in ["gold", "gem", "star", "heart"]: put(f"{C}/ui_icons/{n}.png", "ico_" + n, 128)
+for n in ["undo", "shuffle", "settings", "shop", "album", "pause", "play"]: put(f"{C}/ui_actions/{n}.png", "act_" + n, 192)
+put(f"{C}/ui_badges/badge_number.png", "badge", 96)
+print(len(os.listdir(OUT)), "files")

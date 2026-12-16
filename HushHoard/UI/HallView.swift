@@ -1,0 +1,142 @@
+//
+//  HallView.swift
+//  The treasure hall: the dragon sleeps on a hoard that grows, 8 objects are restored with stars
+//  in 3 stages each. Big Play button below. One screen, no scroll.
+//
+
+import SwiftUI
+
+/// Where each hall object stands, in fractions of hall_bg (756×1344): centre x, centre y, width.
+enum HallLayout {
+    static let spots: [String: (x: CGFloat, y: CGFloat, w: CGFloat)] = [
+        "window": (0.135, 0.19, 0.20),
+        "chandelier": (0.50, 0.15, 0.34),
+        "banners": (0.50, 0.35, 0.44),
+        "armor": (0.12, 0.50, 0.15),
+        "showcase": (0.88, 0.50, 0.18),
+        "throne": (0.50, 0.53, 0.25),
+        "fountain": (0.17, 0.84, 0.30),
+        "carpet": (0.50, 0.93, 0.56),
+    ]
+    static let hoard = (x: CGFloat(0.5), y: CGFloat(0.665), w: CGFloat(0.50))
+    static let keeper = (x: CGFloat(0.5), y: CGFloat(0.60), w: CGFloat(0.46))
+    /// Draw order back to front.
+    static let order = ["window", "banners", "throne", "armor", "showcase", "chandelier", "carpet", "fountain"]
+}
+
+struct HallView: View {
+    @ObservedObject private var player = Player.shared
+    @State private var popped: String?
+    @State private var poofFrame = 0
+
+    var body: some View {
+        ZStack {
+            GeometryReader { g in
+                art(size: g.size)
+            }
+            .ignoresSafeArea()
+            GeometryReader { g in
+                ui(width: g.size.width)
+            }
+        }
+    }
+
+    // MARK: art layer (full screen, mapped onto the background like scaledToFill)
+
+    private func art(size: CGSize) -> some View {
+        let bw: CGFloat = 756, bh: CGFloat = 1344
+        let s = max(size.width / bw, size.height / bh)
+        let ox = (size.width - bw * s) / 2, oy = (size.height - bh * s) / 2
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: ox + x * bw * s, y: oy + y * bh * s) }
+        let w = bw * s
+        return ZStack(alignment: .topLeading) {
+            Sprite("hall_bg").frame(width: bw * s, height: bh * s).position(pt(0.5, 0.5))
+            ForEach(HallLayout.order.filter { ["window", "banners", "throne", "armor", "showcase", "chandelier"].contains($0) }, id: \.self) { o in
+                object(o, pt: pt, w: w)
+            }
+            Sprite(Hall.hoardImage(totalStages: player.hallStagesTotal))
+                .frame(width: w * HallLayout.hoard.w)
+                .position(pt(HallLayout.hoard.x, HallLayout.hoard.y))
+            Sprite("keeper_sleep")
+                .frame(width: w * HallLayout.keeper.w)
+                .modifier(Breathe(active: true))
+                .position(pt(HallLayout.keeper.x, HallLayout.keeper.y))
+            ForEach(["carpet", "fountain"], id: \.self) { o in object(o, pt: pt, w: w) }
+        }
+        .frame(width: size.width, height: size.height)
+        .clipped()
+    }
+
+    @ViewBuilder
+    private func object(_ o: String, pt: (CGFloat, CGFloat) -> CGPoint, w: CGFloat) -> some View {
+        let st = player.stage(o)
+        if st > 0, let spot = HallLayout.spots[o] {
+            ZStack {
+                Sprite("hall_\(o)_\(st)")
+                    .id("\(o)_\(st)")
+                    .transition(.scale(scale: 0.4).combined(with: .opacity))
+                if popped == o {
+                    Sprite("vfx_poof_\(poofFrame + 1)").scaleEffect(1.3)
+                }
+            }
+            .frame(width: w * spot.w)
+            .position(pt(spot.x, spot.y))
+        }
+    }
+
+    // MARK: UI layer (inside safe area)
+
+    private func ui(width: CGFloat) -> some View {
+        let ch = Chapters.of(level: player.save.level)
+        let next = player.nextHallStep
+        return VStack(spacing: 10) {
+            HStack {
+                CurrencyPill(icon: "ico_gold", value: fmt(player.save.coins), width: 104)
+                Spacer(minLength: 0)
+                CurrencyPill(icon: "ico_star", value: fmt(player.save.stars), width: 104)
+            }
+            .frame(width: width - 32)
+            ZStack {
+                Stretch("plate", cap: 0.3)
+                GameText(L("chapter_\(ch.id)"), size: 17).padding(.horizontal, 14)
+            }
+            .frame(width: min(width - 32, 260), height: 46)
+            Spacer(minLength: 0)
+            if let n = next {
+                let can = player.save.stars >= n.cost
+                ArtButton(art: "btn_gold", title: L("restore"),
+                          subtitle: can ? "★ \(n.cost)" : L("need_stars", n.cost - player.save.stars),
+                          icon: "ico_star", width: min(width - 32, 300), height: 70, enabled: can) {
+                    restore()
+                }
+                .pulse(0.03, active: can)
+            } else {
+                GameText(L("hall_done"), size: 20)
+            }
+            ArtButton(art: "btn_green", title: L("level_n", player.save.level), width: min(width - 32, 320), height: 84) {
+                Router.shared.go(.level(player.save.level))
+            }
+            .pulse(0.04, active: player.nextHallStep.map { player.save.stars < $0.cost } ?? true)
+            .padding(.bottom, 12)
+        }
+        .frame(width: width)
+        .padding(.top, 8)
+    }
+
+    private func restore() {
+        guard let n = player.nextHallStep else { return }
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.6)) {
+            guard let o = player.restoreNext() else { return }
+            popped = o
+        }
+        Track.hall(n.obj, stage: n.stage, stars: n.cost)
+        Track.spend("stars", n.cost, on: "hall_\(n.obj)")
+        Haptic.win()
+        poofFrame = 0
+        for f in 1...3 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.09 * Double(f)) {
+                if f < 3 { poofFrame = f } else { popped = nil }
+            }
+        }
+    }
+}

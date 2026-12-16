@@ -1,0 +1,103 @@
+//
+//  Theme.swift
+//  Fonts, text with a soft outline, the press feel of every button, small animation helpers.
+//
+
+import SwiftUI
+import UIKit
+
+enum Theme {
+    static let ink = Color(red: 0.33, green: 0.19, blue: 0.09)          // dark wood brown
+    static let cream = Color(red: 1.0, green: 0.96, blue: 0.86)
+    static let outline = Color(red: 0.27, green: 0.15, blue: 0.07)
+    static let margin: CGFloat = 16
+
+    static func font(_ size: CGFloat) -> Font {
+        UIFont(name: "Nunito-Black", size: size) != nil ? .custom("Nunito-Black", fixedSize: size) : .system(size: size, weight: .black, design: .rounded)
+    }
+
+    static func title(_ size: CGFloat) -> Font {
+        UIFont(name: "YesevaOne-Regular", size: size) != nil ? .custom("YesevaOne-Regular", fixedSize: size) : font(size)
+    }
+}
+
+/// Game text: cream letters with a dark wood outline (8 offset copies, crisp at any size).
+struct GameText: View {
+    let text: String
+    var size: CGFloat = 20
+    var color: Color = Theme.cream
+    var outline: Color = Theme.outline
+    var title = false
+
+    init(_ text: String, size: CGFloat = 20, color: Color = Theme.cream, outline: Color = Theme.outline, title: Bool = false) {
+        self.text = text; self.size = size; self.color = color; self.outline = outline; self.title = title
+    }
+
+    var body: some View {
+        let f = title ? Theme.title(size) : Theme.font(size)
+        let w = max(1.2, size / 11)
+        ZStack {
+            ForEach(0..<8, id: \.self) { i in
+                let a = Double(i) * .pi / 4
+                Text(text).font(f).foregroundColor(outline)
+                    .offset(x: CGFloat(cos(a)) * w, y: CGFloat(sin(a)) * w)
+            }
+            Text(text).font(f).foregroundColor(color)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Squash on press, spring back: every tappable thing in the game uses it.
+struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .brightness(configuration.isPressed ? -0.04 : 0)
+            .animation(.spring(response: 0.25, dampingFraction: 0.55), value: configuration.isPressed)
+    }
+}
+
+/// Gentle repeating pulse (for the main call to action). repeatForever, not a redraw loop.
+struct Pulse: ViewModifier {
+    var amount: CGFloat = 0.05
+    var active = true
+    @State private var on = false
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(active && on ? 1 + amount : 1)
+            .onAppear {
+                guard active else { return }
+                withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { on = true }
+            }
+    }
+}
+
+/// Bob up and down (idle life for characters and bubbles).
+struct Bob: ViewModifier {
+    var height: CGFloat = 6
+    var period: Double = 1.6
+    @State private var up = false
+
+    func body(content: Content) -> some View {
+        content
+            .offset(y: up ? -height : 0)
+            .onAppear {
+                withAnimation(.easeInOut(duration: period).repeatForever(autoreverses: true)) { up = true }
+            }
+    }
+}
+
+extension View {
+    func pulse(_ amount: CGFloat = 0.05, active: Bool = true) -> some View { modifier(Pulse(amount: amount, active: active)) }
+    func bob(_ h: CGFloat = 6, period: Double = 1.6) -> some View { modifier(Bob(height: h, period: period)) }
+}
+
+enum Haptic {
+    static func tap() { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+    static func thud() { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
+    static func win() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+}

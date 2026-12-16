@@ -1,0 +1,4 @@
+HushHoard/*.xcodeproj
+HushHoard/Resources/Secrets/GoogleService-Info.plist
+.DS_Store
+xcuserdata/

@@ -1,0 +1,508 @@
+//
+//  LevelView.swift
+//  One level: the sleeping dragon on top of the bookcase, shelves with 3 front slots and a dimmed
+//  layer behind, drag or tap-tap to move, triples fly to the dragon. Everything fits the screen.
+//
+
+import SwiftUI
+
+struct LevelScreen: View {
+    let level: Int
+    @StateObject private var session: GameSession
+
+    init(level: Int) {
+        self.level = level
+        _session = StateObject(wrappedValue: GameSession(def: LevelGen.level(level)))
+    }
+
+    var body: some View { LevelView(level: level, session: session) }
+}
+
+/// Geometry of the board, computed once per size.
+struct BoardGeo {
+    var sw: CGFloat = 100, sh: CGFloat = 80, gx: CGFloat = 0, gy: CGFloat = 0, gap: CGFloat = 4
+    var cols = 3, rows = 3
+    var keeper = CGRect.zero
+    var barY: CGFloat = 0
+    var hudY: CGFloat = 0
+
+    func shelfRect(_ i: Int) -> CGRect {
+        let c = i % cols, r = i / cols
+        return CGRect(x: gx + CGFloat(c) * (sw + gap), y: gy + CGFloat(r) * sh, width: sw, height: sh)
+    }
+
+    /// Centre and size of an item: front row (back == false) or the dimmed layer behind.
+    func item(_ i: Int, pos: Int, back: Bool) -> (CGPoint, CGFloat) {
+        let r = shelfRect(i)
+        let size = back ? sw * 0.24 : sw * 0.285
+        let cx = r.minX + sw * (0.15 + 0.70 * (CGFloat(pos) + 0.5) / 3)
+        let bottom = r.minY + sh * (back ? 0.625 : 0.885)
+        return (CGPoint(x: cx, y: bottom - size / 2), size)
+    }
+
+    func shelf(at p: CGPoint) -> Int? {
+        let c = Int(floor((p.x - gx) / (sw + gap))), r = Int(floor((p.y - gy) / sh))
+        guard c >= 0, c < cols, r >= 0, r < rows else { return nil }
+        return r * cols + c
+    }
+
+    func pos(at p: CGPoint, shelf i: Int) -> Int {
+        let r = shelfRect(i)
+        let lx = (p.x - r.minX) / sw
+        return max(0, min(2, Int(floor((lx - 0.15) / 0.70 * 3))))
+    }
+
+    static func make(size: CGSize, top: CGFloat, bottom: CGFloat, rows: Int, cols: Int, shelfArt: String) -> BoardGeo {
+        var g = BoardGeo()
+        g.rows = rows; g.cols = cols
+        let ratio = Art.aspectInv(shelfArt) // h / w of one compartment
+        let keeperRatio = Art.aspectInv("keeper_sleep")
+        let colW = min(size.width - 32, 560)
+        let hudH: CGFloat = 70, barH: CGFloat = 96
+        let availH = size.height - top - bottom - hudH - barH - 12
+        var sw = (colW - CGFloat(cols - 1) * g.gap) / CGFloat(cols)
+        func need(_ w: CGFloat) -> CGFloat {
+            let gw = w * CGFloat(cols) + CGFloat(cols - 1) * g.gap
+            return gw * 0.80 * keeperRatio * 0.84 + CGFloat(rows) * w * ratio
+        }
+        while need(sw) > availH && sw > 40 { sw -= 2 }
+        g.sw = sw; g.sh = sw * ratio
+        let gw = sw * CGFloat(cols) + CGFloat(cols - 1) * g.gap
+        let kw = gw * 0.80, kh = kw * keeperRatio
+        let block = kh * 0.84 + CGFloat(rows) * g.sh
+        let free = max(0, availH - block)
+        g.hudY = top + hudH / 2
+        g.gy = top + hudH + free * 0.4 + kh * 0.84
+        g.gx = (size.width - gw) / 2
+        g.keeper = CGRect(x: (size.width - kw) / 2, y: g.gy - kh * 0.88, width: kw, height: kh)
+        g.barY = g.gy + CGFloat(rows) * g.sh + barH / 2 + 4
+        return g
+    }
+}
+
+private struct Fly: Identifiable { let id: Int; let kind: String; let from: CGPoint; let size: CGFloat; let delay: Double }
+private struct Burst: Identifiable { let id = UUID(); let rect: CGRect; let combo: Int }
+
+struct LevelView: View {
+    let level: Int
+    @ObservedObject var session: GameSession
+    @ObservedObject private var player = Player.shared
+
+    @State private var selected: Slot?
+    @State private var dragging: Slot?
+    @State private var dragPoint: CGPoint = .zero
+    @State private var flies: [Fly] = []
+    @State private var bursts: [Burst] = []
+    @State private var comboText: String?
+    @State private var dragonHappy = false
+    @State private var showEnd = false
+    @State private var started = Date()
+    @State private var boostersUsed = 0
+
+    private var def: LevelDef { session.def }
+
+    var body: some View {
+        GeometryReader { g in
+            let geo = BoardGeo.make(size: g.size, top: 6, bottom: 4,
+                                    rows: def.rows, cols: def.cols, shelfArt: def.shelfArt)
+            ZStack(alignment: .topLeading) {
+                Backdrop(def.background)
+                hud(geo, width: g.size.width)
+                keeper(geo)
+                shelves(geo)
+                items(geo)
+                fx(geo)
+                bar(geo, width: g.size.width)
+                if let d = dragging, let it = session.shelves[safe: d.shelf]?.front[d.pos] {
+                    Sprite(it.kind)
+                        .frame(width: geo.sw * 0.34, height: geo.sw * 0.34)
+                        .position(dragPoint)
+                        .allowsHitTesting(false)
+                }
+                if let t = comboText {
+                    GameText(t, size: 34, color: Color(red: 1, green: 0.86, blue: 0.35), title: true)
+                        .frame(width: g.size.width - 32)
+                        .position(x: g.size.width / 2, y: geo.keeper.midY)
+                        .transition(.scale.combined(with: .opacity))
+                        .allowsHitTesting(false)
+                }
+                if showEnd { endPopup(width: min(g.size.width - 32, 380)) }
+            }
+            .frame(width: g.size.width, height: g.size.height)
+            .coordinateSpace(name: "board")
+        }
+        .onAppear {
+            started = Date()
+            if session.state != .playing { dragonHappy = session.state == .won; showEnd = true }
+            Track.levelStart(level, items: session.totalItems, noise: def.noise)
+        }
+        .onChange(of: session.state) { st in
+            guard st != .playing else { return }
+            let result = st == .won ? "win" : (st == .woke ? "woke" : "stuck")
+            Track.levelEnd(level, result: result, moves: session.moves, noise: session.noise,
+                           boosters: boostersUsed, seconds: Int(Date().timeIntervalSince(started)))
+            if st == .won {
+                dragonHappy = true
+                let coins = Player.winCoins(level: level, noiseLeftFraction: 1 - session.noiseFraction)
+                Player.shared.win(level: level, coins: coins)
+                Track.earn("coins", coins, from: "level_win")
+                Haptic.win()
+            } else {
+                Haptic.thud()
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + (st == .won ? 0.9 : 0.5)) {
+                withAnimation(.easeOut(duration: 0.25)) { showEnd = true }
+            }
+        }
+    }
+
+    // MARK: top bar
+
+    private func hud(_ geo: BoardGeo, width: CGFloat) -> some View {
+        let meterW = min(width - 32 - 2 * 96, 220)
+        return HStack(spacing: 0) {
+            Button(action: { Router.shared.go(.hall) }) {
+                ZStack {
+                    Stretch("plate", cap: 0.3)
+                    GameText(def.isBoss ? L("boss_n", level) : L("level_n", level), size: 15)
+                        .padding(.horizontal, 8)
+                }
+                .frame(width: 96, height: 40)
+            }
+            .buttonStyle(PressStyle())
+            Spacer(minLength: 0)
+            NoiseMeter(fraction: session.noiseFraction, width: meterW)
+            Spacer(minLength: 0)
+            CurrencyPill(icon: "ico_gold", value: fmt(player.save.coins), width: 96)
+        }
+        .frame(width: width - 32)
+        .position(x: width / 2, y: geo.hudY)
+    }
+
+    // MARK: dragon
+
+    private func keeper(_ geo: BoardGeo) -> some View {
+        let f = session.noiseFraction
+        let name: String = dragonHappy ? "keeper_happy"
+            : session.state == .woke ? "keeper_awake"
+            : f >= 0.6 ? "keeper_stir" : "keeper_sleep"
+        return Sprite(name)
+            .frame(width: geo.keeper.width, height: geo.keeper.height)
+            .modifier(Breathe(active: name == "keeper_sleep"))
+            .modifier(Shake(active: name == "keeper_stir"))
+            .position(x: geo.keeper.midX, y: geo.keeper.midY)
+            .allowsHitTesting(false)
+            .zIndex(3)
+    }
+
+    // MARK: shelves
+
+    private func shelves(_ geo: BoardGeo) -> some View {
+        ForEach(session.shelves.indices, id: \.self) { i in
+            let r = geo.shelfRect(i)
+            let s = session.shelves[i]
+            ZStack {
+                Sprite(def.shelfArt)
+                if s.ice > 0 {
+                    Sprite("blocker_ice")
+                        .padding(.horizontal, r.width * 0.08)
+                        .opacity(s.ice == 1 ? 0.65 : 0.95)
+                        .zIndex(5)
+                }
+            }
+            .frame(width: r.width, height: r.height)
+            .position(x: r.midX, y: r.midY)
+            .contentShape(Rectangle())
+            .onTapGesture { tapShelf(i) }
+        }
+    }
+
+    // MARK: items
+
+    private struct Placed: Identifiable { let item: Item; let slot: Slot; let back: Bool; var id: Int { item.id } }
+
+    private var placed: [Placed] {
+        var out: [Placed] = []
+        for (i, s) in session.shelves.enumerated() {
+            if let layer = s.backs.first {
+                for k in 0..<3 { if let it = layer[k] { out.append(Placed(item: it, slot: Slot(shelf: i, pos: k), back: true)) } }
+            }
+            for k in 0..<3 { if let it = s.front[k] { out.append(Placed(item: it, slot: Slot(shelf: i, pos: k), back: false)) } }
+        }
+        return out
+    }
+
+    private func items(_ geo: BoardGeo) -> some View {
+        ForEach(placed) { p in
+            let (c, size) = geo.item(p.slot.shelf, pos: p.slot.pos, back: p.back)
+            let isSel = selected == p.slot && !p.back
+            let isDrag = dragging == p.slot && !p.back
+            Sprite(p.item.kind)
+                .frame(width: size, height: size)
+                .brightness(p.back ? -0.42 : 0)
+                .saturation(p.back ? 0.55 : 1)
+                .scaleEffect(isSel ? 1.14 : 1, anchor: .bottom)
+                .offset(y: isSel ? -size * 0.14 : 0)
+                .opacity(isDrag ? 0.3 : 1)
+                .position(c)
+                .zIndex(p.back ? 1 : 2)
+                .allowsHitTesting(!p.back && session.shelves[p.slot.shelf].ice == 0)
+                .gesture(dragGesture(p.slot, geo: geo))
+                .animation(.spring(response: 0.32, dampingFraction: 0.72), value: c)
+                .animation(.spring(response: 0.25, dampingFraction: 0.6), value: isSel)
+                .transition(.scale.combined(with: .opacity))
+        }
+    }
+
+    private func dragGesture(_ slot: Slot, geo: BoardGeo) -> some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .named("board"))
+            .onChanged { v in
+                guard session.canPick(slot) else { return }
+                if dragging == nil && hypot(v.translation.width, v.translation.height) > 8 {
+                    dragging = slot
+                    selected = nil
+                    Haptic.tap()
+                }
+                if dragging != nil { dragPoint = CGPoint(x: v.location.x, y: v.location.y - geo.sw * 0.1) }
+            }
+            .onEnded { v in
+                if dragging != nil {
+                    dragging = nil
+                    let p = CGPoint(x: v.location.x, y: v.location.y + geo.sh * 0.1)
+                    if let to = geo.shelf(at: p) { doMove(slot, to: to, pos: geo.pos(at: p, shelf: to)) }
+                } else {
+                    tapItem(slot)
+                }
+            }
+    }
+
+    private func tapItem(_ s: Slot) {
+        if let sel = selected, sel.shelf != s.shelf, session.canDrop(on: s.shelf) {
+            doMove(sel, to: s.shelf, pos: nil)
+            return
+        }
+        Haptic.tap()
+        withAnimation { selected = (selected == s) ? nil : s }
+    }
+
+    private func tapShelf(_ i: Int) {
+        guard let sel = selected else { return }
+        doMove(sel, to: i, pos: nil)
+    }
+
+    private func doMove(_ from: Slot, to: Int, pos: Int?) {
+        let geoBefore = session.shelves
+        let r = session.move(from, to: to, pos: pos)
+        selected = nil
+        guard r.placed else { Haptic.thud(); return }
+        Haptic.tap()
+        if let m = r.matchShelf { celebrate(r, shelf: m, shelvesBefore: geoBefore) }
+    }
+
+    // MARK: triple → fly to the dragon
+
+    @State private var lastGeo = BoardGeo()
+
+    private func celebrate(_ r: MoveResult, shelf: Int, shelvesBefore: [Shelf]) {
+        let geo = lastGeo
+        var list: [Fly] = []
+        for (k, it) in r.matched.enumerated() {
+            let (c, size) = geo.item(shelf, pos: k, back: false)
+            list.append(Fly(id: it.id, kind: it.kind, from: c, size: size, delay: Double(k) * 0.05))
+        }
+        flies += list
+        bursts.append(Burst(rect: geo.shelfRect(shelf), combo: r.combo))
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        if r.combo >= 2 {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { comboText = L("combo_\(min(5, r.combo))") }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { withAnimation(.easeIn(duration: 0.25)) { comboText = nil } }
+        }
+        let ids = Set(list.map(\.id))
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
+            flies.removeAll { ids.contains($0.id) }
+            bursts.removeAll { $0.rect == geo.shelfRect(shelf) }
+        }
+    }
+
+    private func fx(_ geo: BoardGeo) -> some View {
+        ZStack(alignment: .topLeading) {
+            Color.clear.onAppear { lastGeo = geo }.onChange(of: geo.sw) { _ in lastGeo = geo }
+            ForEach(bursts) { b in
+                BurstView(rect: b.rect)
+            }
+            ForEach(flies) { f in
+                FlyView(kind: f.kind, from: f.from, to: CGPoint(x: geo.keeper.midX, y: geo.keeper.midY + geo.keeper.height * 0.1),
+                        size: f.size, delay: f.delay)
+            }
+        }
+        .allowsHitTesting(false)
+        .zIndex(6)
+    }
+
+    // MARK: boosters
+
+    private func bar(_ geo: BoardGeo, width: CGFloat) -> some View {
+        HStack(spacing: 22) {
+            BoosterButton(icon: "act_undo", count: player.booster("undo"), enabled: session.canUndo) {
+                useBooster("undo", price: 60) { session.undo() }
+            }
+            BoosterButton(icon: "act_shuffle", count: player.booster("shuffle"), enabled: session.state == .playing) {
+                useBooster("shuffle", price: 90) { withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) { session.shuffle() } }
+            }
+            BoosterButton(icon: "booster_lullaby", count: player.booster("lullaby"), enabled: session.noise > 0 && session.state == .playing) {
+                useBooster("lullaby", price: 120) { session.lullaby() }
+            }
+        }
+        .frame(width: width - 32)
+        .overlay(alignment: .bottom) {
+            if level <= 2 && session.moves < 4 {
+                GameText(L(level == 1 ? "hint_first" : "hint_noise"), size: 15)
+                    .frame(width: width - 32)
+                    .offset(y: 34)
+                    .allowsHitTesting(false)
+            }
+        }
+        .position(x: width / 2, y: geo.barY)
+    }
+
+    private func useBooster(_ id: String, price: Int, _ apply: () -> Void) {
+        guard session.state == .playing else { return }
+        if id == "undo" && !session.canUndo { return }
+        if Player.shared.useBooster(id) || Player.shared.buyBooster(id, price: price) && Player.shared.useBooster(id) {
+            apply()
+            boostersUsed += 1
+            Track.booster(id, level: level)
+        } else {
+            Router.shared.say(L("no_coins"))
+        }
+    }
+
+    // MARK: end of level
+
+    @ViewBuilder
+    private func endPopup(width: CGFloat) -> some View {
+        switch session.state {
+        case .won:
+            WinPopup(level: level, coins: Player.winCoins(level: level, noiseLeftFraction: 1 - session.noiseFraction), width: width)
+        case .woke, .stuck:
+            let woke = session.state == .woke
+            Popup(width: width) {
+                GameText(L(woke ? "woke_title" : "stuck_title"), size: 28, color: Theme.cream, title: true)
+                Sprite(woke ? "keeper_awake" : "keeper_stir").frame(height: width * 0.36)
+                Text(L(woke ? "woke_text" : "stuck_text"))
+                    .font(Theme.font(17)).foregroundColor(Theme.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !session.rescued {
+                    ArtButton(art: "btn_gold", title: L(woke ? "rescue_lullaby" : "rescue_shuffle"), subtitle: L("free"),
+                              width: width - 64, height: 72) {
+                        withAnimation { showEnd = false }
+                        session.rescue()
+                    }
+                }
+                ArtButton(art: "btn_red", title: L("retry"), width: width - 64, height: 62) {
+                    Router.shared.go(.hall)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { Router.shared.go(.level(level)) }
+                }
+            }
+        case .playing:
+            EmptyView()
+        }
+    }
+}
+
+struct WinPopup: View {
+    let level: Int
+    let coins: Int
+    let width: CGFloat
+    @State private var spin = false
+
+    var body: some View {
+        Popup(width: width) {
+            ZStack {
+                Sprite("victory_rays")
+                    .frame(width: width * 0.9, height: width * 0.9)
+                    .rotationEffect(.degrees(spin ? 360 : 0))
+                    .opacity(0.9)
+                Sprite("keeper_happy").frame(width: width * 0.62)
+            }
+            .frame(height: width * 0.5)
+            .onAppear { withAnimation(.linear(duration: 14).repeatForever(autoreverses: false)) { spin = true } }
+            ZStack {
+                Sprite("victory_ribbon").frame(width: width - 20)
+                GameText(L("win_title"), size: 26, title: true).offset(y: -4).frame(width: width - 110)
+            }
+            HStack(spacing: 18) {
+                HStack(spacing: 4) { Sprite("ico_gold").frame(width: 34, height: 34); GameText(L("coins_won", coins), size: 24) }
+                HStack(spacing: 4) { Sprite("ico_star").frame(width: 34, height: 34); GameText("+1", size: 24) }
+            }
+            ArtButton(art: "btn_green", title: L("next"), width: width - 64, height: 74) {
+                Router.shared.go(.hall)
+            }
+            .pulse(0.04)
+        }
+    }
+}
+
+/// An item flying from the shelf into the dragon's hoard.
+private struct FlyView: View {
+    let kind: String
+    let from: CGPoint
+    let to: CGPoint
+    let size: CGFloat
+    let delay: Double
+    @State private var go = false
+
+    var body: some View {
+        Sprite(kind)
+            .frame(width: size, height: size)
+            .scaleEffect(go ? 0.45 : 1.15)
+            .opacity(go ? 0.15 : 1)
+            .position(go ? to : from)
+            .onAppear {
+                withAnimation(.easeIn(duration: 0.55).delay(delay)) { go = true }
+            }
+    }
+}
+
+/// Glow and coins popping out of a cleared shelf.
+private struct BurstView: View {
+    let rect: CGRect
+    @State private var go = false
+
+    var body: some View {
+        ZStack {
+            Sprite("glow_cell")
+                .frame(width: rect.width * 1.15, height: rect.height * 0.8)
+                .position(x: rect.midX, y: rect.midY + rect.height * 0.12)
+                .opacity(go ? 0 : 1)
+            Sprite("glow_coins")
+                .frame(width: rect.width * 0.7, height: rect.width * 0.7)
+                .scaleEffect(go ? 1.4 : 0.4)
+                .opacity(go ? 0 : 1)
+                .position(x: rect.midX, y: rect.minY + rect.height * 0.3)
+        }
+        .onAppear { withAnimation(.easeOut(duration: 0.6)) { go = true } }
+    }
+}
+
+/// Slow sleepy breathing (scale up from the bottom).
+struct Breathe: ViewModifier {
+    var active: Bool
+    @State private var on = false
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(x: 1, y: active && on ? 1.035 : 1, anchor: .bottom)
+            .onAppear { start() }
+            .onChange(of: active) { _ in start() }
+    }
+    private func start() {
+        on = false
+        guard active else { return }
+        withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { on = true }
+    }
+}
+
+extension Array {
+    subscript(safe i: Int) -> Element? { indices.contains(i) ? self[i] : nil }
+}
