@@ -301,7 +301,7 @@ struct SuppliesPopup: View {
                 .frame(width: w - 34 - 84 - 12, height: 18)
             }
             if claimed {
-                Sprite("seal_0").frame(width: 34, height: 34).frame(width: 84)
+                Sprite("seal_check").frame(width: 34, height: 34).frame(width: 84)
             } else {
                 ArtButton(art: ready ? "btn_green" : "btn_wood", title: "+\(Supplies.taskCoins)", icon: "ico_gold",
                           width: 84, height: 40, enabled: ready) {
@@ -320,7 +320,7 @@ struct SuppliesPopup: View {
             RewardLine(r: Supplies.chest)
             Spacer(minLength: 0)
             if l.supChest {
-                Sprite("seal_0").frame(width: 34, height: 34).frame(width: 84)
+                Sprite("seal_check").frame(width: 34, height: 34).frame(width: 84)
             } else {
                 ArtButton(art: ready ? "btn_gold" : "btn_wood", title: L("open_chest_short"), width: 84, height: 40, enabled: ready) {
                     if let r = player.supChestClaim() { Sound.shared.play(.chest); withAnimation(.easeInOut(duration: 0.25)) { got = r } }

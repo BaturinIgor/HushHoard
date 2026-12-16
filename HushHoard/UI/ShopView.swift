@@ -371,7 +371,7 @@ struct DailyPopup: View {
                     .saturation(done ? 0 : 1).opacity(done ? 0.55 : 1)
                 GameText(r.coins > 0 ? fmt(r.coins) : "+\(r.boosters.values.reduce(0, +))", size: 13)
             }
-            if done { Sprite("seal_0").frame(width: 26, height: 26).offset(x: size / 2 - 10, y: -34) }
+            if done { Sprite("seal_check").frame(width: 26, height: 26).offset(x: size / 2 - 10, y: -34) }
         }
         .frame(width: size, height: 96)
     }
@@ -469,7 +469,7 @@ struct ChaptersPopup: View {
                     .frame(width: size, height: size * 1.2)
                     .saturation(open ? 1 : 0).opacity(open ? 1 : 0.55)
                 if done {
-                    Sprite("seal_0").frame(width: size * 0.5, height: size * 0.5).offset(y: size * 0.36)
+                    Sprite("seal_check").frame(width: size * 0.5, height: size * 0.5).offset(y: size * 0.36)
                 } else if !open {
                     Sprite("seal_2").frame(width: size * 0.42, height: size * 0.42)
                 }

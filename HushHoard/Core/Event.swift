@@ -30,6 +30,10 @@ enum Event {
 
     /// Holiday themes only around the holiday; other weeks rotate the season's themes, so no theme runs
     /// for months. Remote Config "event_theme" overrides the week (e.g. the real Lunar New Year date).
+    /// Themes with their own 3:1 banner art (prompts 89–94); others show the level background.
+    static let bannered: Set<String> = ["ev_newyear", "ev_valentine", "ev_lunar"]
+    static var banner: String { let t = theme(); return bannered.contains(t) ? "banner_" + t : "bg_" + t }
+
     static func theme(_ d: Date = Date()) -> String {
         let forced = RC.string("event_theme")
         if themes.contains(forced) { return forced }

@@ -19,7 +19,7 @@ struct EventPopup: View {
             PanelPopup(maxWidth: 360, close: close) { w in
                 GameText(L("event_title"), size: 26, title: true)
                 ZStack(alignment: .bottom) {
-                    FillArt("bg_" + Event.theme()).frame(width: w, height: w * 0.36).clipped()
+                    FillArt(Event.banner).frame(width: w, height: w * 0.36).clipped()
                     GameText(L(Event.theme()), size: 20).padding(.bottom, 6)
                 }
                 .frame(width: w, height: w * 0.36)
@@ -70,7 +70,7 @@ struct EventPopup: View {
             }
             Spacer(minLength: 0)
             if claimed {
-                Sprite("seal_0").frame(width: 34, height: 34).frame(width: 74)
+                Sprite("seal_check").frame(width: 34, height: 34).frame(width: 74)
             } else {
                 ArtButton(art: ready ? "btn_green" : "btn_wood", title: L("event_claim"),
                           width: 74, height: 36, enabled: ready) {

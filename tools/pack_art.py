@@ -72,3 +72,5 @@ put(f"{H}/ui/por_fox.png", "por_fox", 480)
 for f in glob.glob(f"{H}/ui2/*.png"):
     n = os.path.basename(f)[:-4]
     put(f, n, {"skin_explorer": 960, "goldpath_banner": 800, "lock_overlay": 300, "cloth_cover": 240, "booster_lullaby": 240, "banner_boss": 700, "banner_level": 700}.get(n, 960 if n.startswith("keeper_wake") else 96 if n.startswith("coin_spin") else 200))
+# Event banners (prompts 89-94), 3:1
+for f in glob.glob(f"{H}/banners/banner_*.png"): put(f, os.path.basename(f)[:-4], 1200, jpg=True)
