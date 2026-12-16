@@ -54,6 +54,7 @@ final class ScreenshotTests: XCTestCase {
         list.append(("settings", over(SettingsPopup {})))
         list.append(("chapters", over(ChaptersPopup {})))
         list.append(("album", over(AlbumPopup {})))
+        list.append(("event", over(EventPopup {})))
         list.append(("chest", over(ChestReveal(opening: Album.Opening(cards: ["pi_03", "pi_07", "tr_crown"], newCards: ["pi_03", "pi_07"], dupeCoins: 15, finishedSets: ["cave"])) {})))
         list.append(("reward", over(RewardPopup(art: "shop_coin_packs_2", coins: 12000, boosters: [:]) {})))
         return list
@@ -71,6 +72,7 @@ final class ScreenshotTests: XCTestCase {
         mid.cards = Dictionary(uniqueKeysWithValues: (Chapters.all[0].kinds.prefix(11) + Chapters.all[1].kinds.prefix(5)).map { ($0, 1) })
         mid.cards["tr_crown"] = 3; mid.streak = 4; mid.stars = 12
         mid.seenIntros = Intro.all
+        mid.eventWeek = Event.week(); mid.eventPoints = 14; mid.eventClaimed = 1; mid.backgrounds = ["ev_lunar"]
         mid.hall = ["carpet": 2, "chandelier": 2, "banners": 1, "window": 1, "armor": 1, "showcase": 1, "fountain": 1, "throne": 1]
         Player.shared.replace(mid)
 

@@ -1,0 +1,52 @@
+//
+//  RC.swift
+//  Firebase Remote Config: balance knobs that can be tuned (and A/B tested) without an update.
+//  Defaults below are the shipped balance; fetched values apply from the next launch screen on.
+//
+
+import Foundation
+#if canImport(FirebaseRemoteConfig)
+import FirebaseRemoteConfig
+#endif
+
+enum RC {
+    static let defaults: [String: Int] = [
+        "noise_extra": 0,          // added to every level's noise limit
+        "noise_extra_after_60": 0, // extra slack only from level 61 on
+        "continue_1": 250, "continue_2": 500, "continue_3": 900,
+        "offer_min_level": 6,      // starter chest offer starts here
+        "daily_coins_x": 1,        // multiplier for coin days of the daily gift
+        "win_coins_bonus": 0,      // flat bonus on every win
+        "event_on": 1,             // weekly event switch
+    ]
+
+    static func int(_ key: String) -> Int {
+        #if canImport(FirebaseRemoteConfig)
+        if Services.firebaseOn {
+            let v = RemoteConfig.remoteConfig().configValue(forKey: key)
+            if v.source != .static { return v.numberValue.intValue }
+        }
+        #endif
+        return defaults[key] ?? 0
+    }
+
+    static func start() {
+        #if canImport(FirebaseRemoteConfig)
+        guard Services.firebaseOn else { return }
+        let rc = RemoteConfig.remoteConfig()
+        let s = RemoteConfigSettings()
+        s.minimumFetchInterval = 3600
+        rc.configSettings = s
+        rc.setDefaults(defaults.mapValues { NSNumber(value: $0) })
+        rc.fetchAndActivate { _, _ in }
+        #endif
+    }
+
+    /// Level with live noise tuning applied.
+    static func tuned(_ d: LevelDef) -> LevelDef {
+        let extra = int("noise_extra") + (d.number > 60 ? int("noise_extra_after_60") : 0)
+        guard extra != 0 else { return d }
+        return LevelDef(number: d.number, rows: d.rows, cols: d.cols, shelves: d.shelves,
+                        noise: max(6, d.noise + extra), chapter: d.chapter)
+    }
+}

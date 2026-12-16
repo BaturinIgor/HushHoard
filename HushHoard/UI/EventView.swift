@@ -1,0 +1,101 @@
+//
+//  EventView.swift
+//  Weekly event popup: theme, days left, 5-step star track with claims, and the level background picker.
+//
+
+import SwiftUI
+
+struct EventPopup: View {
+    let close: () -> Void
+    @ObservedObject private var player = Player.shared
+    @State private var got: Event.Step?
+
+    var body: some View {
+        if let st = got {
+            RewardPopup(art: st.bg ? "chest_gold_open" : (st.coins > 0 ? "chest_silver_open" : "chest_wood_open"),
+                        coins: st.coins, boosters: st.boosters,
+                        title: L(st.bg ? "event_bg_got" : "thanks")) { got = nil }
+        } else {
+            PanelPopup(maxWidth: 360, close: close) { w in
+                GameText(L("event_title"), size: 26, title: true)
+                ZStack(alignment: .bottom) {
+                    Sprite("bg_" + Event.theme()).frame(width: w, height: w * 0.36).clipped()
+                    GameText(L(Event.theme()), size: 20).padding(.bottom, 6)
+                }
+                .frame(width: w, height: w * 0.36)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                if player.eventOn {
+                    HStack {
+                        GameText(L("event_days", Event.daysLeft()), size: 14, color: Theme.ink, outline: Theme.cream)
+                        Spacer(minLength: 0)
+                        HStack(spacing: 3) {
+                            Sprite("ico_star").frame(width: 22, height: 22)
+                            GameText("\(player.eventPoints)", size: 16, color: Theme.ink, outline: Theme.cream)
+                                .frame(width: 44, alignment: .leading)
+                        }
+                    }
+                    .frame(width: w)
+                    VStack(spacing: 4) {
+                        ForEach(Array(Event.steps.enumerated()), id: \.offset) { i, st in row(i, st, w) }
+                    }
+                    GameText(L("event_how"), size: 12, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
+                } else {
+                    GameText(L("event_locked", Event.minLevel), size: 16, color: Theme.ink, outline: Theme.cream, lines: 2)
+                        .frame(width: w)
+                    GameText(L("event_prize"), size: 13, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
+                }
+                if !player.save.backgrounds.isEmpty { picker(w) }
+            }
+        }
+    }
+
+    private func row(_ i: Int, _ st: Event.Step, _ w: CGFloat) -> some View {
+        let claimed = i < player.eventClaimed
+        let ready = i == player.eventClaimed && player.eventPoints >= st.need
+        return HStack(spacing: 8) {
+            Sprite(claimed ? "node_1" : (ready ? "node_0" : (st.bg ? "node_4" : "node_2"))).frame(width: 36, height: 36)
+            HStack(spacing: 2) {
+                Sprite("ico_star").frame(width: 18, height: 18)
+                GameText("\(st.need)", size: 14, color: Theme.ink, outline: Theme.cream).frame(width: 26, alignment: .leading)
+            }
+            HStack(spacing: 4) {
+                if st.bg { Sprite("bg_" + Event.theme()).frame(width: 22, height: 34).clipShape(RoundedRectangle(cornerRadius: 3)) }
+                if st.coins > 0 {
+                    Sprite("ico_gold").frame(width: 22, height: 22)
+                    GameText(fmt(st.coins), size: 14, color: Theme.ink, outline: Theme.cream)
+                }
+                ForEach(st.boosters.keys.sorted(), id: \.self) { k in
+                    Sprite(Boosters.icon(k)).frame(width: 24, height: 24)
+                    GameText("×\(st.boosters[k] ?? 0)", size: 13, color: Theme.ink, outline: Theme.cream)
+                }
+            }
+            Spacer(minLength: 0)
+            ArtButton(art: ready ? "btn_green" : "btn_wood", title: L("event_claim"),
+                      width: 92, height: 40, enabled: ready) {
+                if let s = player.claimEvent() { Sound.shared.play(.chest); got = s }
+            }
+            .opacity(ready ? 1 : (claimed ? 0.25 : 0.5))
+        }
+        .frame(width: w, height: 40)
+    }
+
+    private func picker(_ w: CGFloat) -> some View {
+        VStack(spacing: 4) {
+            GameText(L("backgrounds"), size: 14, color: Theme.ink, outline: Theme.cream)
+            HStack(spacing: 6) {
+                thumb("", w)
+                ForEach(player.save.backgrounds.prefix(5), id: \.self) { b in thumb(b, w) }
+            }
+        }
+    }
+
+    private func thumb(_ b: String, _ w: CGFloat) -> some View {
+        let on = player.save.background == b
+        return Button { Sound.shared.play(.click); player.update { $0.background = b } } label: {
+            Sprite(b.isEmpty ? "bg_cave" : "bg_" + b)
+                .frame(width: 34, height: 52).clipShape(RoundedRectangle(cornerRadius: 4))
+                .overlay(RoundedRectangle(cornerRadius: 4).stroke(on ? Color(red: 1, green: 0.8, blue: 0.2) : Color.clear, lineWidth: 3))
+        }
+        .buttonStyle(PressStyle())
+    }
+}

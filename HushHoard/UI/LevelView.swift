@@ -12,7 +12,7 @@ struct LevelScreen: View {
 
     init(level: Int) {
         self.level = level
-        _session = StateObject(wrappedValue: GameSession(def: LevelGen.level(level)))
+        _session = StateObject(wrappedValue: GameSession(def: RC.tuned(LevelGen.level(level))))
     }
 
     var body: some View { LevelView(level: level, session: session) }
@@ -114,7 +114,7 @@ struct LevelView: View {
             let geo = BoardGeo.make(size: g.size, top: 6, bottom: 4,
                                     rows: def.rows, cols: def.cols, shelfArt: def.shelfArt)
             ZStack(alignment: .topLeading) {
-                Backdrop(def.background)
+                Backdrop(Player.shared.save.background.isEmpty ? def.background : "bg_" + Player.shared.save.background)
                 hud(geo, width: g.size.width)
                 keeper(geo)
                 hoardPile(geo)
@@ -174,6 +174,7 @@ struct LevelView: View {
                 let coins = Player.winCoins(level: level, stars: stars)
                 let r = Player.shared.win(level: level, coins: coins, stars: stars)
                 GC.report()
+                Player.shared.addEventPoints(stars)
                 winResult = WinResult(coins: coins, stars: stars, gained: r.stars, streak: Player.shared.save.streak,
                                    streakCoins: r.streakReward?.coins ?? 0, streakBoosters: r.streakReward?.boosters ?? [:])
                 Track.earn("coins", coins, from: "level_win")

@@ -31,6 +31,12 @@ struct PlayerSave: Codable, Equatable {
     var bestCombo = 0
     var bestStreak = 0
     var vibration = true
+    // weekly event + level backgrounds won there ("" = chapter background)
+    var eventWeek = ""
+    var eventPoints = 0
+    var eventClaimed = 0
+    var backgrounds: [String] = []
+    var background = ""
     /// Album: owned cards (item kinds) and finished sets (chapter ids).
     var cards: [String: Int] = [:]
     var setsDone: [String] = []
@@ -53,6 +59,8 @@ struct PlayerSave: Codable, Equatable {
         dailyDay = v(.dailyDay, z.dailyDay); dailyLast = v(.dailyLast, z.dailyLast)
         streak = v(.streak, z.streak); bestCombo = v(.bestCombo, z.bestCombo)
         bestStreak = v(.bestStreak, z.bestStreak); vibration = v(.vibration, z.vibration)
+        eventWeek = v(.eventWeek, z.eventWeek); eventPoints = v(.eventPoints, z.eventPoints); eventClaimed = v(.eventClaimed, z.eventClaimed)
+        backgrounds = v(.backgrounds, z.backgrounds); background = v(.background, z.background)
         cards = v(.cards, z.cards); setsDone = v(.setsDone, z.setsDone); notifyAsked = v(.notifyAsked, z.notifyAsked)
         levelStars = v(.levelStars, z.levelStars); seenIntros = v(.seenIntros, z.seenIntros)
     }
@@ -80,7 +88,7 @@ enum Daily {
 enum Hall {
     static let objects = ["carpet", "chandelier", "banners", "window", "armor", "showcase", "fountain", "throne"]
     static let stages = 3
-    static func cost(_ obj: String, stage: Int) -> Int { [2, 3, 4][min(2, stage)] }
+    static func cost(_ obj: String, stage: Int) -> Int { [3, 5, 7][min(2, stage)] }
     /// Hoard pile under the dragon grows with the whole hall.
     static func hoardImage(totalStages: Int) -> String { "hoard_\(min(4, 1 + totalStages / 6))" }
 }
@@ -116,7 +124,7 @@ final class Player: ObservableObject {
     // MARK: results
 
     static func winCoins(level: Int, stars: Int) -> Int {
-        15 + min(25, level / 4) + 5 * stars
+        15 + min(25, level / 4) + 5 * stars + RC.int("win_coins_bonus")
     }
 
     /// Streak chests: after 3, 5 and 10 wins in a row.
@@ -167,7 +175,7 @@ final class Player: ObservableObject {
     /// A loss halves the streak (a step back, not to zero).
     func lose() { update { $0.streak /= 2 } }
 
-    static func continuePrice(_ n: Int) -> Int { [250, 500, 900][min(2, n)] }
+    static func continuePrice(_ n: Int) -> Int { RC.int("continue_\(min(2, n) + 1)") }
 
     func spend(_ coins: Int) -> Bool {
         guard save.coins >= coins else { return false }

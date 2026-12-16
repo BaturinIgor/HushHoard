@@ -27,7 +27,7 @@ struct HushHoardApp: App {
                     Cloud.shared.push(force: true)
                     Store.shared.start()
                     if !Track.isTesting {
-                        CloudSave.start(); GC.start(); Ads.shared.bootstrap()
+                        CloudSave.start(); GC.start(); Ads.shared.bootstrap(); RC.start()
                     }
                 }
         }
@@ -44,7 +44,7 @@ enum Screen: Equatable {
 }
 
 /// Popups that can open over any screen.
-enum Sheet: Equatable { case shop, starter, daily, settings, chapters, album }
+enum Sheet: Equatable { case shop, starter, daily, settings, chapters, album, event }
 
 final class Router: ObservableObject {
     static let shared = Router()
@@ -65,7 +65,7 @@ final class Router: ObservableObject {
     }
 
     /// The starter chest offer, at most once a day, from level 6 on, until it is bought.
-    func maybeOffer(minLevel: Int = 6) {
+    func maybeOffer(minLevel: Int = RC.int("offer_min_level")) {
         let p = Player.shared
         guard p.save.level >= minLevel, !p.save.starterBought, p.save.offerShownDay != Daily.today(), popup == nil else { return }
         p.update { $0.offerShownDay = Daily.today() }
@@ -120,6 +120,7 @@ struct RootView: View {
                     case .settings: SettingsPopup { router.show(nil) }
                     case .chapters: ChaptersPopup { router.show(nil) }
                     case .album: AlbumPopup { router.show(nil) }
+                    case .event: EventPopup { router.show(nil) }
                     }
                 }
                 .id(p)

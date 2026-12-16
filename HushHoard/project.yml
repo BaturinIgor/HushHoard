@@ -61,6 +61,8 @@ targets:
       - package: Firebase
         product: FirebaseAnalytics
       - package: Firebase
+        product: FirebaseRemoteConfig
+      - package: Firebase
         product: FirebaseCrashlytics
       - package: Firebase
         product: FirebaseAuth

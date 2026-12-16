@@ -106,6 +106,8 @@ struct HallView: View {
                 IconButton(icon: "act_album", label: L("lbl_album"), dot: player.save.stars >= Album.chestCost && player.nextHallStep == nil) { Router.shared.show(.album) }
                 Spacer(minLength: 0)
                 IconButton(icon: "act_gift", label: L("lbl_gift"), dot: player.dailyReady) { Router.shared.show(.daily) }
+                IconButton(icon: "ico_trophy", label: L("lbl_event"), dot: player.eventClaimable) { Router.shared.show(.event) }
+                    .opacity(player.eventOn ? 1 : 0.5)
                 IconButton(icon: "act_shop", label: L("lbl_shop"), dot: !player.save.starterBought && player.save.level >= 6) { Router.shared.show(.shop) }
             }
             .frame(width: width - 32)
