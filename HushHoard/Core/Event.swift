@@ -27,7 +27,6 @@ enum Event {
     }
 
     /// Theme by the real calendar (the week's Thursday decides the month).
-    static let themes = ["ev_newyear", "ev_valentine", "ev_spring", "ev_summer", "ev_halloween", "ev_lunar"]
 
     /// Holiday themes only around the holiday; other weeks rotate the season's themes, so no theme runs
     /// for months. Remote Config "event_theme" overrides the week (e.g. the real Lunar New Year date).
