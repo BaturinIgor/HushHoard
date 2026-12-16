@@ -112,6 +112,9 @@ struct LevelView: View {
     @State private var intro: String?
     @State private var adRescueUsed = false
     @State private var paused = false
+    @State private var tripleCredit = 0      // triples already counted (undo can't count one twice)
+    @State private var triplesPending = 0     // credited to live layers when the level ends
+    @State private var lastTriples = 0
     @ObservedObject private var ads = Ads.shared
 
     private var def: LevelDef { session.def }
@@ -162,7 +165,14 @@ struct LevelView: View {
                         ArtButton(art: "btn_wood", title: L("home"), width: pw * 0.73 - 24, height: 54) {
                             Track.log("level_quit", ["level": level, "moves": session.moves, "noise": session.noise])
                             if session.moves > 0 { Player.shared.lose() }
+                            flushTriples()
                             Router.shared.go(.hall)
+                        }
+                        ArtButton(art: "btn_red", title: L("retry"), width: pw * 0.73 - 24, height: 54) {
+                            Track.log("level_restart", ["level": level, "moves": session.moves])
+                            if session.moves > 0 { Player.shared.lose() }
+                            flushTriples()
+                            Router.shared.replay(level)
                         }
                     }
                     .transition(.opacity)
@@ -201,6 +211,7 @@ struct LevelView: View {
         .onChange(of: session.state) { st in
             guard st != .playing else { return }
             let result = st == .won ? "win" : (st == .woke ? "woke" : "stuck")
+            flushTriples()
             if st != .won {
                 Track.log("level_fail", ["level": level, "reason": result, "left": session.itemsLeft,
                                          "cleared_pct": Int(100 * (1 - Double(session.itemsLeft) / Double(max(1, session.totalItems)))),
@@ -222,7 +233,8 @@ struct LevelView: View {
                 if def.isBoss { Review.happy("boss") } else if Player.shared.save.streak == 5 { Review.happy("streak5") }
                 winResult = WinResult(coins: coins, stars: stars, gained: r.stars, streak: Player.shared.save.streak,
                                    streakCoins: r.streakReward?.coins ?? 0, streakBoosters: r.streakReward?.boosters ?? [:],
-                                   gainedPiggy: Player.shared.save.piggy > piggyBefore)
+                                   gainedPiggy: Player.shared.save.piggy > piggyBefore,
+                                   pearls: Player.shared.expOn ? lastTriples : 0)
                 Track.earn("coins", coins, from: "level_win")
                 Track.log("level_stars", ["level": level, "stars": stars, "streak": Player.shared.save.streak])
                 Haptic.win()
@@ -387,7 +399,7 @@ struct LevelView: View {
             let chained = !p.back && shelf.chains[p.slot.pos] > 0
             ZStack {
                 Sprite(covered ? "cloth_cover" : p.item.kind)
-                    .brightness(p.back && !covered ? -0.42 : 0)
+                    .brightness(p.back && !covered ? -0.3 : 0)
                     .saturation(p.back ? 0.55 : 1)
                     .opacity(shelf.locked ? 0.55 : 1)
                 if chained {
@@ -457,6 +469,13 @@ struct LevelView: View {
         doMove(sel, to: i, pos: nil)
     }
 
+    private func flushTriples() {
+        guard triplesPending > 0 else { return }
+        lastTriples = triplesPending
+        Player.shared.onTriples(triplesPending)
+        triplesPending = 0
+    }
+
     private func doMove(_ from: Slot, to: Int, pos: Int?) {
         let geoBefore = session.shelves
         let r = session.move(from, to: to, pos: pos)
@@ -465,13 +484,14 @@ struct LevelView: View {
         Haptic.tap()
         if from.shelf != to {
             let n = (noiseFloat?.id ?? 0) + 1
-            withAnimation(.easeOut(duration: 0.2)) { noiseFloat = (r.matchShelf != nil ? "−2" : "+1", n) }
+            withAnimation(.easeOut(duration: 0.2)) { noiseFloat = (r.matchShelf != nil ? (def.isBoss ? "−3" : "−2") : "+1", n) }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                 if noiseFloat?.id == n { withAnimation(.easeIn(duration: 0.25)) { noiseFloat = nil } }
             }
         }
         if let m = r.matchShelf {
-            Player.shared.onTriple()
+            let done = (session.totalItems - session.itemsLeft) / 3
+            if done > tripleCredit { triplesPending += done - tripleCredit; tripleCredit = done }
             Sound.shared.triple(combo: r.combo)
             celebrate(r, shelf: m, shelvesBefore: geoBefore)
         } else {
@@ -697,6 +717,7 @@ struct WinResult: Equatable {
     let streakCoins: Int
     let streakBoosters: [String: Int]
     var gainedPiggy = false
+    var pearls = 0
 }
 
 struct WinPopup: View {
@@ -751,6 +772,14 @@ struct WinPopup: View {
             HStack(spacing: 18) {
                 HStack(spacing: 4) { Sprite("ico_gold").frame(width: 32, height: 32); GameText("+\(result.coins * (doubled ? 2 : 1) + result.streakCoins)", size: 22) }
                 HStack(spacing: 4) { Sprite("ico_star").frame(width: 32, height: 32); GameText("+\(result.gained)", size: 22) }
+            }
+            HStack(spacing: 18) {
+                if result.pearls > 0 {
+                    Button { Router.shared.show(.expedition) } label: {
+                        HStack(spacing: 4) { Sprite("pearl_icon").frame(width: 28, height: 28); GameText("+\(result.pearls)", size: 18) }
+                    }
+                    .buttonStyle(PressStyle())
+                }
                 if level > Piggy.minLevel, result.gainedPiggy {
                     Button { Router.shared.show(.shop) } label: {
                         HStack(spacing: 4) {

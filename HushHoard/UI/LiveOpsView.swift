@@ -55,7 +55,7 @@ struct LiveTiles: View {
 
 // MARK: Reward line
 
-private struct RewardLine: View {
+struct RewardLine: View {
     let r: LiveReward
     var size: CGFloat = 22
     var body: some View {
@@ -189,7 +189,7 @@ struct ExpeditionPopup: View {
                 }
                 .frame(width: w)
             }
-            GameText(L("exp_how"), size: 12, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
+            GameText(L("exp_how"), size: 13, color: Theme.ink, outline: Theme.cream, lines: 3).frame(width: w)
         }
     }
 
@@ -202,11 +202,16 @@ struct ExpeditionPopup: View {
                 }
                 GameText(L("exp_gold_on"), size: 12, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
             } else {
-                ArtButton(art: "btn_gold", title: L("exp_gold"), subtitle: store.price(.goldpath), icon: "chest_gold",
-                          width: min(w, 260), height: 60) {
+                let onSale = Expedition.goldOnSale()
+                GameText(L("exp_gold_gives"), size: 13, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
+                RewardLine(r: Expedition.goldTotal, size: 18)
+                ArtButton(art: onSale ? "btn_gold" : "btn_wood", title: L("exp_gold"), subtitle: onSale ? store.price(.goldpath) : L("exp_gold_late"),
+                          icon: "chest_gold", width: min(w, 240), height: 56, enabled: onSale) {
                     Track.log("offer_tap", ["item": "goldpath"])
                     Task { await store.buy(.goldpath) }
                 }
+                .opacity(onSale ? 1 : 0.5)
+                .onAppear { store.refresh() }
             }
         }
     }
@@ -229,10 +234,9 @@ struct StoryCard: View {
             ZStack {
                 Stretch("dialog_panel", cap: 0.16)
                 GameText(L("exp_story_\(index)", L("exp_theme_" + Expedition.theme())), size: 14, color: Theme.ink, outline: Theme.cream, lines: 5)
-                    .frame(width: w - 40)
-                    .padding(.leading, 12)
+                    .frame(width: w - 64)
             }
-            .frame(width: w, height: 120)
+            .frame(width: w, height: 136)
             ArtButton(art: "btn_green", title: L("next"), width: min(w, 220), height: 54, action: close)
         }
         .onAppear { Track.log("exp_story", ["card": index]) }
@@ -287,9 +291,9 @@ struct SuppliesPopup: View {
         let goal = Supplies.goal(k), n = min(goal, l.supProg[i])
         let claimed = player.supClaimed(i), ready = player.supDone(i) && !claimed
         return HStack(spacing: 6) {
-            Sprite(Self.icons[k] ?? "ico_star").frame(width: 34, height: 34)
+            Sprite(Self.icons[k] ?? "ico_star").frame(width: 34, height: 34).saturation(k == .clean ? 0 : 1)
             VStack(alignment: .leading, spacing: 2) {
-                GameText(L("sup_" + k.rawValue, goal), size: 14, color: Theme.ink, outline: Theme.cream, lines: 2)
+                GameText(L("sup_" + k.rawValue, goal), size: 14, color: Theme.ink, outline: Theme.cream, lines: 3)
                     .frame(width: w - 34 - 84 - 12, alignment: .leading)
                 ZStack(alignment: .leading) {
                     Stretch("meter_frame", cap: 0.3)
@@ -315,14 +319,16 @@ struct SuppliesPopup: View {
 
     private func chest(_ l: LiveSave, _ w: CGFloat) -> some View {
         let ready = l.supClaimed == 7 && !l.supChest
-        return HStack(spacing: 8) {
-            Sprite(l.supChest ? "chest_wood_open" : "chest_wood").frame(width: 52, height: 52)
-            RewardLine(r: Supplies.chest)
-            Spacer(minLength: 0)
+        return VStack(spacing: 4) {
+            HStack(spacing: 8) {
+                Sprite(l.supChest ? "chest_wood_open" : "chest_wood").frame(width: 52, height: 52)
+                RewardLine(r: Supplies.chest)
+            }
+            .frame(width: w)
             if l.supChest {
                 Sprite("seal_check").frame(width: 34, height: 34).frame(width: 84)
             } else {
-                ArtButton(art: ready ? "btn_gold" : "btn_wood", title: L("open_chest_short"), width: 84, height: 40, enabled: ready) {
+                ArtButton(art: ready ? "btn_gold" : "btn_wood", title: L("open_chest_short"), width: 150, height: 44, enabled: ready) {
                     if let r = player.supChestClaim() { Sound.shared.play(.chest); withAnimation(.easeInOut(duration: 0.25)) { got = r } }
                 }
                 .opacity(ready ? 1 : 0.5)
@@ -363,7 +369,7 @@ struct RacePopup: View {
                         GameText(player.save.level < Race.minLevel ? L("live_locked", Race.minLevel) : L("race_wait", LiveClock.left(until: nextFriday(), now: now)),
                                  size: 15, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
                     }
-                    GameText(L("race_how", Race.goal), size: 12, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
+                    GameText(L("race_how", Race.goal), size: 13, color: Theme.ink, outline: Theme.cream, lines: 3).frame(width: w)
                 }
             }
         }
@@ -388,7 +394,7 @@ struct RacePopup: View {
     }
 
     private func row(_ i: Int, _ r: Racer, _ w: CGFloat) -> some View {
-        let bar = w - 26 - 36 - 64 - 18
+        let bar = w - 26 - 36 - 88 - 18
         return HStack(spacing: 6) {
             GameText("\(i + 1)", size: 16, color: Theme.ink, outline: Theme.cream).frame(width: 26)
             Sprite(r.avatar).frame(width: 36, height: 36)
@@ -401,7 +407,7 @@ struct RacePopup: View {
                 }
                 .frame(width: bar, height: 16)
             }
-            RewardLine(r: Race.rewards[i], size: 16).frame(width: 64, alignment: .leading)
+            RewardLine(r: Race.rewards[i], size: 15).frame(width: 88, alignment: .leading)
         }
         .frame(width: w, height: 44)
         .background(r.me ? Stretch("plate", cap: 0.3).opacity(0.35) : nil)

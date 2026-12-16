@@ -42,7 +42,7 @@ struct ArtButton: View {
                     if let i = icon { Sprite(i).frame(width: height * 0.5, height: height * 0.5) }
                     VStack(spacing: 0) {
                         GameText(title, size: height * 0.3)
-                        if let s = subtitle { GameText(s, size: height * 0.18) }
+                        if let s = subtitle { GameText(s, size: max(12, height * 0.2)) }
                     }
                 }
                 .padding(.horizontal, height * 0.3)

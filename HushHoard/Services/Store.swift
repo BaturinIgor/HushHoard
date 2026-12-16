@@ -75,6 +75,10 @@ final class Store: ObservableObject {
 
     func buy(_ item: ShopItem) async {
         guard busy == nil else { return }
+        if products[item.id] == nil, !Services.isTesting,
+           let ps = try? await Product.products(for: ShopItem.all.map(\.id)), !ps.isEmpty {
+            products = Dictionary(uniqueKeysWithValues: ps.map { ($0.id, $0) })   // offline at launch: load now
+        }
         guard let p = products[item.id] else { Router.shared.say(L("store_off")); return }
         busy = item.id
         defer { busy = nil }

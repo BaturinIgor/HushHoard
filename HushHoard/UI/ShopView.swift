@@ -102,7 +102,7 @@ struct ShopPopup: View {
                 HStack(spacing: 6) {
                     Sprite("offer_starter").frame(width: 56, height: 50)
                     VStack(spacing: 2) {
-                        GameText(L("starter"), size: 14)
+                        GameText(L("starter"), size: 14, lines: 2)
                         GameText(L("starter_sub"), size: 12, lines: 2)
                     }
                     .frame(width: width - 56 - 72 - 30)
@@ -196,7 +196,7 @@ struct StarterOffer: View {
 
     var body: some View {
         PanelPopup(maxWidth: 340, close: close) { w in
-            GameText(L("starter"), size: 26, title: true)
+            GameText(L("starter"), size: 26, title: true).onAppear { store.refresh() }
             ZStack {
                 Sprite("victory_rays").frame(width: w * 0.9, height: w * 0.9).opacity(0.6)
                 Sprite("offer_starter").frame(width: w * 0.72, height: w * 0.6).bob(4, period: 2.2)
@@ -237,7 +237,7 @@ struct RescueOffer: View {
 
     var body: some View {
         PanelPopup(maxWidth: 330, close: close) { w in
-            GameText(L("rescue_bag"), size: 24, title: true)
+            GameText(L("rescue_bag"), size: 24, title: true).onAppear { store.refresh() }
             ZStack {
                 Sprite("victory_rays").frame(width: w * 0.8, height: w * 0.8).opacity(0.5)
                 Sprite(item.art).frame(width: w * 0.6, height: w * 0.46).bob(4, period: 2.2)
@@ -371,7 +371,7 @@ struct DailyPopup: View {
                     .saturation(done ? 0 : 1).opacity(done ? 0.55 : 1)
                 GameText(r.coins > 0 ? fmt(r.coins) : "+\(r.boosters.values.reduce(0, +))", size: 13)
             }
-            if done { Sprite("seal_check").frame(width: 26, height: 26).offset(x: size / 2 - 10, y: -34) }
+            if done { Sprite("seal_check").frame(width: 34, height: 34).offset(y: 6) }
         }
         .frame(width: size, height: 96)
     }

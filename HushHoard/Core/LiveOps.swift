@@ -56,7 +56,7 @@ enum LiveClock {
 // MARK: Expedition
 
 enum Expedition {
-    static let minLevel = 10
+    static var minLevel: Int { RC.int("exp_min_level") }
     static let days = 14
     static let steps = 25
     static let storyAfter = [0, 8, 16, 24]   // story card when the step with this index is reached
@@ -66,7 +66,7 @@ enum Expedition {
     static func id(_ d: Date = Date()) -> Int { LiveClock.day(d) / days }
     static func theme(_ d: Date = Date()) -> String { themes[id(d) % themes.count] }
     static func end(_ d: Date = Date()) -> Date { LiveClock.start(ofDay: (id(d) + 1) * days) }
-    static func cost(_ step: Int) -> Int { 4 + step / 3 }
+    static func cost(_ step: Int) -> Int { max(2, RC.int("exp_cost_base")) + step / 2 }
     /// Pearls needed in total to have claimed `n` steps.
     static func need(_ n: Int) -> Int { (0..<max(0, min(n, steps))).reduce(0) { $0 + cost($1) } }
 
@@ -76,27 +76,36 @@ enum Expedition {
             let b = ["undo", "shuffle", "lullaby", "undo"][(step + 1) / 5 - 1]
             return LiveReward(coins: 40, boosters: [b: 1])
         }
-        return LiveReward(coins: 20 + 2 * step)
+        return LiveReward(coins: 15 + step)
     }
+
+    /// Everything the golden path adds over a whole expedition (shown before buying).
+    static var goldTotal: LiveReward {
+        var r = LiveReward()
+        for s in 0..<steps { let g = goldReward(s); r.coins += g.coins; for (k, v) in g.boosters { r.boosters[k, default: 0] += v } }
+        return r
+    }
+    /// The golden path is not sold in the last two days (too little left to earn).
+    static func goldOnSale(_ d: Date = Date()) -> Bool { end(d).timeIntervalSince(d) > 48 * 3600 }
 
     static func goldReward(_ step: Int) -> LiveReward {
         if step == steps - 1 { return LiveReward(coins: 2000, boosters: ["undo": 3, "shuffle": 3, "lullaby": 3]) }
-        if step % 3 == 2 { return LiveReward(coins: 60 + 4 * step, boosters: [["undo", "shuffle", "lullaby"][step / 3 % 3]: 1]) }
-        return LiveReward(coins: 60 + 4 * step)
+        if step % 3 == 2 { return LiveReward(coins: 40 + 3 * step, boosters: [["undo", "shuffle", "lullaby"][step / 3 % 3]: 1]) }
+        return LiveReward(coins: 40 + 3 * step)
     }
 }
 
 // MARK: Supplies
 
 enum Supplies {
-    static let minLevel = 6
+    static var minLevel: Int { RC.int("sup_min_level") }
     static let days = 3
     enum Kind: String, CaseIterable { case triples, wins, stars3, clean }
     static func goal(_ k: Kind) -> Int {
-        switch k { case .triples: return 40; case .wins: return 6; case .stars3: return 3; case .clean: return 3 }
+        switch k { case .triples: return 60; case .wins: return 8; case .stars3: return 4; case .clean: return 3 }
     }
-    static let taskCoins = 100
-    static let chest = LiveReward(coins: 300, boosters: ["undo": 1, "shuffle": 1, "lullaby": 1])
+    static var taskCoins: Int { RC.int("sup_task_coins") }
+    static var chest: LiveReward { LiveReward(coins: RC.int("sup_chest_coins"), boosters: ["undo": 1, "shuffle": 1, "lullaby": 1]) }
 
     static func id(_ d: Date = Date()) -> Int { LiveClock.day(d) / days }
     static func end(_ d: Date = Date()) -> Date { LiveClock.start(ofDay: (id(d) + 1) * days) }
@@ -111,13 +120,13 @@ enum Supplies {
 // MARK: Race
 
 enum Race {
-    static let minLevel = 12
-    static let goal = 20
+    static var minLevel: Int { RC.int("race_min_level") }
+    static var goal: Int { max(10, RC.int("race_goal")) }
     static let rivals = ["Ember", "Moss", "Pip", "Saffron"]
     static let avatars = ["race_0", "race_1", "race_2", "race_3"]
     static let rewards: [LiveReward] = [
-        LiveReward(coins: 500, boosters: ["lullaby": 2]), LiveReward(coins: 250, boosters: ["undo": 1]),
-        LiveReward(coins: 120), LiveReward(coins: 50), LiveReward(coins: 50),
+        LiveReward(coins: 300, boosters: ["lullaby": 1]), LiveReward(coins: 150, boosters: ["undo": 1]),
+        LiveReward(coins: 80), LiveReward(coins: 40), LiveReward(coins: 40),
     ]
 
     /// Friday 00:00 of this weekend, when it is Fri, Sat or Sun; nil on weekdays.
@@ -131,7 +140,8 @@ enum Race {
     /// Hours each rival needs for the whole goal, the same for everyone in a weekend.
     static func finishHours(_ id: String) -> [Double] {
         var rng = SplitMix(UInt64(stableHash(id)) + 1)
-        return rivals.indices.map { _ in Double(Int.random(in: 20...60, using: &rng)) }
+        let lo = max(4, RC.int("race_bot_min_h")), hi = max(lo + 1, RC.int("race_bot_max_h"))
+        return rivals.indices.map { _ in Double(Int.random(in: lo...hi, using: &rng)) }
     }
     static func rivalProgress(_ id: String, start: Date, now: Date = Date()) -> [Int] {
         let h = max(0, now.timeIntervalSince(start) / 3600)
@@ -143,17 +153,17 @@ enum Race {
 // MARK: Player
 
 extension Player {
-    var expOn: Bool { save.level >= Expedition.minLevel }
-    var supOn: Bool { save.level >= Supplies.minLevel }
-    var raceOn: Bool { save.level >= Race.minLevel && Race.start() != nil }
+    var expOn: Bool { RC.int("exp_on") == 1 && save.level >= Expedition.minLevel }
+    var supOn: Bool { RC.int("sup_on") == 1 && save.level >= Supplies.minLevel }
+    var raceOn: Bool { RC.int("race_on") == 1 && save.level >= Race.minLevel && Race.start() != nil }
 
     /// The live save brought up to the current cycles (old cycles drop away).
     func live(_ now: Date = Date()) -> LiveSave {
         var l = save.live
         let e = Expedition.id(now)
-        if l.expId != e { l.expId = e; l.expPearls = 0; l.expStep = 0; l.expGoldStep = 0; l.expStory = 0 }
+        if e > l.expId { l.expId = e; l.expPearls = 0; l.expStep = 0; l.expGoldStep = 0; l.expStory = 0 }
         let s = Supplies.id(now)
-        if l.supId != s { l.supId = s; l.supProg = [0, 0, 0]; l.supClaimed = 0; l.supChest = false }
+        if s > l.supId { l.supId = s; l.supProg = [0, 0, 0]; l.supClaimed = 0; l.supChest = false }
         let r = Race.id(now)
         if l.raceId != r { l.raceId = r; l.raceTriples = 0; l.raceDoneAt = 0; l.raceClaimed = false }
         return l
@@ -169,17 +179,66 @@ extension Player {
 
     // Hooks from the level screen
 
-    func onTriple() {
+    /// Triples sorted in a level, credited once when the level ends (one save, not one per triple).
+    func onTriples(_ n: Int) {
         let exp = expOn, sup = supOn, race = raceOn, now = Date()
-        guard exp || sup || race else { return }
+        guard n > 0, exp || sup || race else { return }
         updateLive { l in
-            if exp { l.expPearls += 1 }
-            if sup, let i = Supplies.tasks(l.supId).firstIndex(of: .triples) { l.supProg[i] += 1 }
+            if exp { l.expPearls += n }
+            if sup, let i = Supplies.tasks(l.supId).firstIndex(of: .triples) { l.supProg[i] += n }
             if race, l.raceTriples < Race.goal {
-                l.raceTriples += 1
+                l.raceTriples = min(Race.goal, l.raceTriples + n)
                 if l.raceTriples == Race.goal { l.raceDoneAt = now.timeIntervalSince1970 }
             }
         }
+    }
+
+    /// Rewards that were earned in a cycle that has ended but never claimed: granted now, never lost.
+    /// Call before `live()` drops the old cycle (on arriving in the hall). Returns what was granted.
+    func settleLive(_ now: Date = Date()) -> LiveReward? {
+        let old = save.live
+        var r = LiveReward()
+        var sDone = false, eDone = false, rDone = false
+        func add(_ x: LiveReward) { r.coins += x.coins; for (k, v) in x.boosters { r.boosters[k, default: 0] += v }; if x.skin != nil { r.skin = x.skin } }
+        // Supplies: finished tasks and a ready chest.
+        if old.supId >= 0, Supplies.id(now) > old.supId {
+            let tasks = Supplies.tasks(old.supId)
+            var claimed = old.supClaimed
+            for i in 0..<3 where claimed & (1 << i) == 0 && old.supProg[i] >= Supplies.goal(tasks[i]) {
+                add(LiveReward(coins: Supplies.taskCoins)); claimed |= 1 << i
+            }
+            if claimed == 7 && !old.supChest { add(Supplies.chest) }
+            sDone = true
+        }
+        // Expedition: steps the pearls already paid for.
+        if old.expId >= 0, Expedition.id(now) > old.expId {
+            var step = old.expStep
+            while step < Expedition.steps && old.expPearls >= Expedition.need(step + 1) {
+                add(Expedition.reward(step))
+                if old.expGold == old.expId { add(Expedition.goldReward(step)) }
+                step += 1
+            }
+            eDone = true
+        }
+        // Race: finished but not claimed.
+        if !old.raceId.isEmpty, old.raceId != Race.id(now), old.raceTriples >= Race.goal, !old.raceClaimed,
+           let day = Int(old.raceId.dropFirst()) {
+            let st = LiveClock.start(ofDay: day).timeIntervalSince1970
+            let mine = (old.raceDoneAt - st) / 3600
+            let place = 1 + Race.finishHours(old.raceId).filter { $0 < mine }.count
+            add(Race.rewards[min(place, 5) - 1])
+            rDone = true
+        }
+        guard r.coins > 0 || !r.boosters.isEmpty || r.skin != nil else { return nil }
+        // Mark the old cycles as paid out, so a second call grants nothing.
+        update { s in
+            if sDone { s.live.supClaimed = 7; s.live.supChest = true }
+            if rDone { s.live.raceClaimed = true }
+            if eDone { s.live.expPearls = 0; s.live.expStep = Expedition.steps }
+        }
+        give(r)
+        Track.log("live_settle", ["coins": r.coins, "boosters": r.boosters.values.reduce(0, +)])
+        return r
     }
 
     func onWin(stars: Int, boosters: Int) {
@@ -291,7 +350,7 @@ extension Player {
         return (p, r)
     }
 
-    private func give(_ r: LiveReward) {
+    func give(_ r: LiveReward) {
         update { s in
             s.coins += r.coins
             for (k, v) in r.boosters { s.boosters[k, default: 0] += v }

@@ -14,7 +14,7 @@ final class LiveOpsTests: XCTestCase {
     }
 
     func testExpeditionCostsAndRewards() {
-        XCTAssertEqual(Expedition.cost(0), 4)
+        XCTAssertEqual(Expedition.cost(0), 6)
         XCTAssertEqual(Expedition.need(Expedition.steps), (0..<Expedition.steps).reduce(0) { $0 + Expedition.cost($1) })
         XCTAssertNotNil(Expedition.reward(Expedition.steps - 1).skin)
         for s in 0..<Expedition.steps { XCTAssertNil(Expedition.goldReward(s).skin, "main prize is never sold") }
@@ -22,9 +22,9 @@ final class LiveOpsTests: XCTestCase {
 
     func testTriplesWalkTheExpedition() {
         let p = player(level: 20)
-        for _ in 0..<3 { p.onTriple() }
+        p.onTriples(Expedition.cost(0) - 1)
         XCTAssertFalse(p.expReady)
-        p.onTriple()
+        p.onTriples(1)
         XCTAssertTrue(p.expReady)
         let coins = p.save.coins
         XCTAssertEqual(p.expClaim()?.step, 0)
@@ -37,7 +37,7 @@ final class LiveOpsTests: XCTestCase {
 
     func testGoldenPathIsRetroactive() {
         let p = player(level: 20)
-        for _ in 0..<Expedition.need(3) { p.onTriple() }
+        p.onTriples(Expedition.need(3))
         for _ in 0..<3 { _ = p.expClaim() }
         p.update { s in var l = p.live(); l.expGold = l.expId; s.live = l }
         let coins = p.save.coins
@@ -49,7 +49,7 @@ final class LiveOpsTests: XCTestCase {
 
     func testLockedBelowMinLevel() {
         let p = player(level: 2)
-        p.onTriple()
+        p.onTriples(1)
         XCTAssertEqual(p.live().expPearls, 0)
         XCTAssertFalse(p.supReady)
     }
@@ -58,8 +58,8 @@ final class LiveOpsTests: XCTestCase {
         let p = player(level: 20)
         let tasks = Supplies.tasks(p.live().supId)
         XCTAssertEqual(tasks.count, 3)
-        for _ in 0..<40 { p.onTriple() }
-        for _ in 0..<6 { p.onWin(stars: 3, boosters: 0) }
+        p.onTriples(60)
+        for _ in 0..<8 { p.onWin(stars: 3, boosters: 0) }
         for i in 0..<3 { XCTAssertTrue(p.supDone(i), "\(tasks[i])"); XCTAssertNotNil(p.supClaim(i)) }
         XCTAssertNil(p.supClaim(0))
         XCTAssertNotNil(p.supChestClaim())
@@ -75,9 +75,23 @@ final class LiveOpsTests: XCTestCase {
         XCTAssertEqual(Race.id(sat), Race.id(cal.date(byAdding: .day, value: 1, to: sat)!))
         let h = Race.finishHours(Race.id(sat))
         XCTAssertEqual(h, Race.finishHours(Race.id(sat)), "bots are stable across launches")
-        XCTAssertTrue(h.allSatisfy { (20...60).contains($0) })
+        XCTAssertTrue(h.allSatisfy { (10...40).contains($0) })
         let end = Race.rivalProgress(Race.id(sat), start: Race.start(sat)!, now: Race.end(sat)!)
         XCTAssertTrue(end.allSatisfy { $0 == Race.goal })
+    }
+
+    func testEarnedRewardsSurviveTheCycleEnd() {
+        let p = player(level: 30)
+        p.onTriples(60)
+        for _ in 0..<8 { p.onWin(stars: 3, boosters: 0) }
+        // The supplies cycle and the expedition end with everything unclaimed.
+        p.update { s in var l = p.live(); l.supId -= 1; l.expId -= 1; s.live = l }
+        let coins = p.save.coins
+        let r = p.settleLive()
+        XCTAssertNotNil(r)
+        XCTAssertEqual(p.save.coins, coins + (r?.coins ?? 0))
+        XCTAssertGreaterThanOrEqual(r?.coins ?? 0, 3 * Supplies.taskCoins + Supplies.chest.coins)
+        XCTAssertNil(p.settleLive(), "paid out once")
     }
 
     func testOldSaveDecodes() throws {

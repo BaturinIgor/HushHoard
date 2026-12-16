@@ -28,6 +28,7 @@ struct HallView: View {
     @ObservedObject private var player = Player.shared
     @State private var popped: String?
     @State private var poofFrame = 0
+    @State private var settled: LiveReward?
 
     var body: some View {
         ZStack {
@@ -37,6 +38,19 @@ struct HallView: View {
             .ignoresSafeArea()
             GeometryReader { g in
                 ui(width: g.size.width)
+            }
+        }
+        .overlay {
+            if let r = settled {
+                PanelPopup(maxWidth: 340, close: { withAnimation(.easeInOut(duration: 0.25)) { settled = nil } }) { w in
+                    GameText(L("live_settled"), size: 24, title: true)
+                    GameText(L("live_settled_sub"), size: 14, color: Theme.ink, outline: Theme.cream, lines: 3).frame(width: w)
+                    RewardLine(r: r)
+                    ArtButton(art: "btn_green", title: L("great"), width: min(w, 220), height: 54) {
+                        withAnimation(.easeInOut(duration: 0.25)) { settled = nil }
+                    }
+                }
+                .transition(.opacity)
             }
         }
         .onAppear { arrive() }
@@ -149,6 +163,12 @@ struct HallView: View {
 
     private func arrive() {
         Sound.shared.music(.hall)
+        if !Services.isTesting { CloudSave.applyPending() }
+        if let r = player.settleLive() {
+            Sound.shared.play(.coin)
+            withAnimation(.easeInOut(duration: 0.25)) { settled = r }
+            return
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             guard Router.shared.popup == nil, Router.shared.screen == .hall, !Services.isTesting else { return }
             if player.dailyReady && player.save.level >= 3 { Router.shared.show(.daily) }

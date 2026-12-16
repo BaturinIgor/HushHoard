@@ -45,10 +45,16 @@ enum Services {
         guard firebaseOn else { return }
         // Where GDPR applies, both follow the player's answer in the Google form (TCF purpose 1 = storage).
         let d = UserDefaults.standard
+        // Until the form has run once (no TCF data yet), everything stays denied.
+        let known = ads || d.object(forKey: "IABTCF_gdprApplies") != nil
         let gdpr = d.integer(forKey: "IABTCF_gdprApplies") == 1
-        let storage = !gdpr || (d.string(forKey: "IABTCF_PurposeConsents") ?? "").hasPrefix("1")
+        let p = Array(d.string(forKey: "IABTCF_PurposeConsents") ?? "")
+        func purpose(_ n: Int) -> Bool { !gdpr || (p.count >= n && p[n - 1] == "1") }
+        let storage = known && purpose(1)
         let ad: ConsentStatus = ads && storage ? .granted : .denied
-        Analytics.setConsent([.analyticsStorage: storage ? .granted : .denied, .adStorage: ad, .adUserData: ad, .adPersonalization: ad])
+        let userData: ConsentStatus = ads && storage && purpose(7) ? .granted : .denied
+        // Ads are always non-personalised (npa=1), so ad personalisation is never granted.
+        Analytics.setConsent([.analyticsStorage: storage ? .granted : .denied, .adStorage: ad, .adUserData: userData, .adPersonalization: .denied])
         #endif
     }
 }

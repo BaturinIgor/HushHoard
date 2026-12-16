@@ -18,6 +18,13 @@ enum RC {
         "daily_coins_x": 1,        // multiplier for coin days of the daily gift
         "win_coins_bonus": 0,      // flat bonus on every win
         "event_on": 1,             // weekly event switch
+        // Live layers (switches, unlock levels, pacing, rewards)
+        "exp_on": 1, "sup_on": 1, "race_on": 1,
+        "exp_min_level": 14, "sup_min_level": 8, "race_min_level": 20,
+        "exp_cost_base": 6,        // pearls per step = base + step / 2
+        "race_goal": 50,           // triples to finish the weekend race
+        "race_bot_min_h": 10, "race_bot_max_h": 40,
+        "sup_task_coins": 60, "sup_chest_coins": 200,
     ]
 
     /// A text value set in the console (empty when not set), e.g. event_theme = "ev_lunar" to force this week's theme.

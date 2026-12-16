@@ -78,9 +78,24 @@ enum CloudSave {
     private static let key = "hush.save.v1"
     private static var kv: NSUbiquitousKeyValueStore { .default }
 
+    /// iCloud had a newer save while a level was running: merge it when the player is back in the hall.
+    static var pending = false
+
     static func write(_ s: PlayerSave) {
         guard let d = try? JSONEncoder().encode(s), d.count < 900_000 else { return }
+        // Never overwrite a save that is further ahead (a reinstall whose first sync came mid-level).
+        if newer(than: s) != nil { pending = true; return }
         kv.set(d, forKey: key)
+    }
+
+    /// Called on arriving in the hall.
+    static func applyPending() {
+        guard pending else { return }
+        pending = false
+        if let c = newer(than: Player.shared.save) {
+            Player.shared.replace(merge(c, into: Player.shared.save))
+            Track.log("icloud_restore", ["level": Player.shared.save.level, "late": 1])
+        }
     }
 
     /// Returns the iCloud save when it is ahead of the local one (more levels, or same level and more stars).
@@ -125,7 +140,7 @@ enum CloudSave {
         NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
                                                object: kv, queue: .main) { _ in
             // Never swap the save under a level in progress; the next launch or change picks it up.
-            if case .level = Router.shared.screen { return }
+            if case .level = Router.shared.screen { pending = true; return }
             if let c = newer(than: Player.shared.save) { Player.shared.replace(merge(c, into: Player.shared.save)) }
         }
     }
