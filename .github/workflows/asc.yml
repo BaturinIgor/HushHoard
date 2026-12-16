@@ -20,7 +20,7 @@ jobs:
           B: ${{ secrets.ASC_ISSUER_ID }}
           C: ${{ secrets.ASC_KEY_P8 }}
           D: ${{ secrets.APPLE_TEAM_ID }}
-          E: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}
+          E: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 || secrets.FIREBASE_PLIST_BASE64 }}
           F: ${{ secrets.FIREBASE_SA_JSON }}
         run: |
           {
