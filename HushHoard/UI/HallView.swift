@@ -101,13 +101,13 @@ struct HallView: View {
             }
             .frame(width: width - 32)
             HStack(spacing: 0) {
-                IconButton(icon: "act_settings", label: L("lbl_settings"), size: iconSize(width), labelWidth: (width - 32) / 6) { Router.shared.show(.settings) }
-                IconButton(icon: "act_map", label: L("lbl_map"), size: iconSize(width), labelWidth: (width - 32) / 6) { Router.shared.show(.chapters) }
-                IconButton(icon: "act_album", label: L("lbl_album"), size: iconSize(width), labelWidth: (width - 32) / 6, dot: player.save.stars >= Album.chestCost && player.nextHallStep == nil) { Router.shared.show(.album) }
-                IconButton(icon: "act_gift", label: L("lbl_gift"), size: iconSize(width), labelWidth: (width - 32) / 6, dot: player.dailyReady) { Router.shared.show(.daily) }
-                IconButton(icon: "ico_trophy", label: L("lbl_event"), size: iconSize(width), labelWidth: (width - 32) / 6, dot: player.eventClaimable) { Router.shared.show(.event) }
+                IconButton(icon: "act_settings", label: L("lbl_settings"), size: iconSize(width), labelWidth: (width - 32) / 6, plaque: true) { Router.shared.show(.settings) }
+                IconButton(icon: "act_map", label: L("lbl_map"), size: iconSize(width), labelWidth: (width - 32) / 6, plaque: true) { Router.shared.show(.chapters) }
+                IconButton(icon: "act_album", label: L("lbl_album"), size: iconSize(width), labelWidth: (width - 32) / 6, plaque: true, dot: player.save.stars >= Album.chestCost && player.nextHallStep == nil) { Router.shared.show(.album) }
+                IconButton(icon: "act_gift", label: L("lbl_gift"), size: iconSize(width), labelWidth: (width - 32) / 6, plaque: true, dot: player.dailyReady) { Router.shared.show(.daily) }
+                IconButton(icon: "ico_trophy", label: L("lbl_event"), size: iconSize(width), labelWidth: (width - 32) / 6, plaque: true, dot: player.eventClaimable) { Router.shared.show(.event) }
                     .opacity(player.eventOn ? 1 : 0.5)
-                IconButton(icon: "act_shop", label: L("lbl_shop"), size: iconSize(width), labelWidth: (width - 32) / 6, dot: player.save.piggy >= Piggy.open) { Router.shared.show(.shop) }
+                IconButton(icon: "act_shop", label: L("lbl_shop"), size: iconSize(width), labelWidth: (width - 32) / 6, plaque: true, dot: player.save.piggy >= Piggy.open) { Router.shared.show(.shop) }
             }
             .frame(width: width - 32)
             ZStack {

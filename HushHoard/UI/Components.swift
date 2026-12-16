@@ -110,6 +110,7 @@ struct IconButton: View {
     var label: String? = nil
     var size: CGFloat = 48
     var labelWidth: CGFloat? = nil
+    var plaque = false
     var dot = false
     let action: () -> Void
 
@@ -117,7 +118,9 @@ struct IconButton: View {
         Button(action: { Haptic.tap(); Sound.shared.play(.click); action() }) {
             VStack(spacing: 0) {
                 ZStack(alignment: .topTrailing) {
-                    Sprite(icon).frame(width: size, height: size)
+                    if plaque { Sprite("icon_plaque").frame(width: size + 4, height: size + 4) }
+                    Sprite(icon).frame(width: plaque ? size * 0.78 : size, height: plaque ? size * 0.78 : size)
+                        .frame(width: size + 4, height: size + 4)
                     if dot {
                         Sprite("badge").frame(width: size * 0.36, height: size * 0.36)
                             .pulse(0.12)
