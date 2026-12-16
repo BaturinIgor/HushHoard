@@ -90,7 +90,7 @@ struct LevelView: View {
 
     @State private var selected: Slot?
     @State private var dragging: Slot?
-    @State private var dragPoint: CGPoint = .zero
+    @StateObject private var drag = DragPoint()
     @State private var flies: [Fly] = []
     @State private var bursts: [Burst] = []
     @State private var comboText: String?
@@ -125,9 +125,7 @@ struct LevelView: View {
                 hintGlove(geo)
                 bar(geo, width: g.size.width)
                 if let d = dragging, let it = session.shelves[safe: d.shelf]?.front[d.pos] {
-                    Sprite(it.kind)
-                        .frame(width: geo.sw * 0.34, height: geo.sw * 0.34)
-                        .position(dragPoint)
+                    DraggedItem(kind: it.kind, size: geo.sw * 0.34, drag: drag)
                         .allowsHitTesting(false)
                         .zIndex(30)
                 }
@@ -392,7 +390,7 @@ struct LevelView: View {
                     selected = nil
                     Haptic.tap()
                 }
-                if dragging != nil { dragPoint = CGPoint(x: v.location.x, y: v.location.y - geo.sw * 0.1) }
+                if dragging != nil { drag.p = CGPoint(x: v.location.x, y: v.location.y - geo.sw * 0.1) }
             }
             .onEnded { v in
                 if dragging != nil {
@@ -880,4 +878,14 @@ struct IntroCard: View {
             ArtButton(art: "btn_green", title: L("got_it"), width: width * 0.73 - 24, height: 64, action: done)
         }
     }
+}
+
+/// The finger position lives here so only the dragged sprite redraws while dragging, not the whole board.
+final class DragPoint: ObservableObject { @Published var p: CGPoint = .zero }
+
+private struct DraggedItem: View {
+    let kind: String
+    let size: CGFloat
+    @ObservedObject var drag: DragPoint
+    var body: some View { Sprite(kind).frame(width: size, height: size).position(drag.p) }
 }
