@@ -107,7 +107,7 @@ struct HallView: View {
                 IconButton(icon: "act_gift", label: L("lbl_gift"), size: iconSize(width), labelWidth: (width - 32) / 6, dot: player.dailyReady) { Router.shared.show(.daily) }
                 IconButton(icon: "ico_trophy", label: L("lbl_event"), size: iconSize(width), labelWidth: (width - 32) / 6, dot: player.eventClaimable) { Router.shared.show(.event) }
                     .opacity(player.eventOn ? 1 : 0.5)
-                IconButton(icon: "act_shop", label: L("lbl_shop"), size: iconSize(width), labelWidth: (width - 32) / 6, dot: !player.save.starterBought && player.save.level >= 6) { Router.shared.show(.shop) }
+                IconButton(icon: "act_shop", label: L("lbl_shop"), size: iconSize(width), labelWidth: (width - 32) / 6, dot: player.save.piggy >= Piggy.open) { Router.shared.show(.shop) }
             }
             .frame(width: width - 32)
             ZStack {

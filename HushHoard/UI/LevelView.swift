@@ -746,9 +746,15 @@ struct WinPopup: View {
                              color: Theme.ink, outline: Theme.cream)
                 }
             }
+            // After a replay "next" means the player's current level, not level + 1.
+            let next = max(level + 1, Player.shared.save.level)
+            ArtButton(art: "btn_green", title: L("next_level", next), width: width * 0.73 - 24, height: 72) {
+                Router.shared.go(.level(next))
+            }
+            .pulse(0.04)
             if !doubled {
                 ArtButton(art: "btn_gold", title: L("ad_double"), subtitle: L(ads.rewardedReady ? "ad_watch" : "ad_loading"),
-                          icon: "act_video", width: width * 0.73 - 24, height: 60, enabled: ads.rewardedReady) {
+                          icon: "act_video", width: width * 0.73 - 24, height: 54, enabled: ads.rewardedReady) {
                     ads.showRewarded(placement: "win_double") { ok in
                         guard ok else { return }
                         Player.shared.update { $0.coins += result.coins }
@@ -759,12 +765,6 @@ struct WinPopup: View {
                 }
                 .opacity(ads.rewardedReady ? 1 : 0.55)
             }
-            // After a replay "next" means the player's current level, not level + 1.
-            let next = max(level + 1, Player.shared.save.level)
-            ArtButton(art: "btn_green", title: L("next_level", next), width: width * 0.73 - 24, height: 72) {
-                Router.shared.go(.level(next))
-            }
-            .pulse(0.04)
             Button { Router.shared.go(.hall) } label: {
                 GameText(Player.shared.nextHallStep.map { Player.shared.save.stars >= $0.cost } == true ? L("home_restore") : L("home"),
                          size: 16, color: Theme.ink, outline: Theme.cream)
