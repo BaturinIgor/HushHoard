@@ -100,15 +100,14 @@ struct HallView: View {
                 CurrencyPill(icon: "ico_star", value: fmt(player.save.stars), width: 104)
             }
             .frame(width: width - 32)
-            HStack(spacing: 6) {
-                IconButton(icon: "act_settings", label: L("lbl_settings")) { Router.shared.show(.settings) }
-                IconButton(icon: "act_map", label: L("lbl_map")) { Router.shared.show(.chapters) }
-                IconButton(icon: "act_album", label: L("lbl_album"), dot: player.save.stars >= Album.chestCost && player.nextHallStep == nil) { Router.shared.show(.album) }
-                Spacer(minLength: 0)
-                IconButton(icon: "act_gift", label: L("lbl_gift"), dot: player.dailyReady) { Router.shared.show(.daily) }
-                IconButton(icon: "ico_trophy", label: L("lbl_event"), dot: player.eventClaimable) { Router.shared.show(.event) }
+            HStack(spacing: 0) {
+                IconButton(icon: "act_settings", label: L("lbl_settings"), size: iconSize(width), labelWidth: (width - 32) / 6) { Router.shared.show(.settings) }
+                IconButton(icon: "act_map", label: L("lbl_map"), size: iconSize(width), labelWidth: (width - 32) / 6) { Router.shared.show(.chapters) }
+                IconButton(icon: "act_album", label: L("lbl_album"), size: iconSize(width), labelWidth: (width - 32) / 6, dot: player.save.stars >= Album.chestCost && player.nextHallStep == nil) { Router.shared.show(.album) }
+                IconButton(icon: "act_gift", label: L("lbl_gift"), size: iconSize(width), labelWidth: (width - 32) / 6, dot: player.dailyReady) { Router.shared.show(.daily) }
+                IconButton(icon: "ico_trophy", label: L("lbl_event"), size: iconSize(width), labelWidth: (width - 32) / 6, dot: player.eventClaimable) { Router.shared.show(.event) }
                     .opacity(player.eventOn ? 1 : 0.5)
-                IconButton(icon: "act_shop", label: L("lbl_shop"), dot: !player.save.starterBought && player.save.level >= 6) { Router.shared.show(.shop) }
+                IconButton(icon: "act_shop", label: L("lbl_shop"), size: iconSize(width), labelWidth: (width - 32) / 6, dot: !player.save.starterBought && player.save.level >= 6) { Router.shared.show(.shop) }
             }
             .frame(width: width - 32)
             ZStack {
@@ -143,6 +142,9 @@ struct HallView: View {
         .frame(width: width)
         .padding(.top, 8)
     }
+
+    /// Six icons always fit inside the 16 pt margins.
+    private func iconSize(_ width: CGFloat) -> CGFloat { min(48, (width - 32) / 6 - 12) }
 
     private func arrive() {
         Sound.shared.music(.hall)

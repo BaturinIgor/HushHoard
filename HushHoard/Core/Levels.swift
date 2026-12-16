@@ -81,7 +81,9 @@ enum LevelGen {
     /// Level n from the file; past the end the file repeats (with the chapter art of level n).
     static func fromFile(_ n: Int) -> LevelDef? {
         guard !file.isEmpty, n >= 1 else { return nil }
-        let src = file[(n - 1) % file.count]
+        // Past the end, repeat the file from level 41 on (never the tutorial levels again).
+        let skip = min(40, file.count - 1)
+        let src = n <= file.count ? file[n - 1] : file[skip + (n - 1 - file.count) % (file.count - skip)]
         let chapter = Chapters.index(level: n)
         let kinds = Chapters.all[chapter].kinds
         var id = 0

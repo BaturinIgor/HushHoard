@@ -64,7 +64,7 @@ struct BoosterButton: View {
     var action: () -> Void
 
     var body: some View {
-        Button(action: { Haptic.tap(); action() }) {
+        Button(action: { guard enabled || (count == 0 && price != nil) else { Haptic.thud(); return }; Haptic.tap(); action() }) {
             ZStack {
                 Sprite(icon)
                     .frame(width: size, height: size)
@@ -100,6 +100,7 @@ struct IconButton: View {
     let icon: String
     var label: String? = nil
     var size: CGFloat = 48
+    var labelWidth: CGFloat? = nil
     var dot = false
     let action: () -> Void
 
@@ -115,7 +116,7 @@ struct IconButton: View {
                     }
                 }
                 .frame(width: size + 4, height: size + 4)
-                if let l = label { GameText(l, size: 12).frame(width: size + 12) }
+                if let l = label { GameText(l, size: 12).frame(width: labelWidth ?? size + 12) }
             }
         }
         .buttonStyle(PressStyle())
@@ -187,7 +188,7 @@ struct Popup<Content: View>: View {
         ZStack {
             Scrim()
             VStack(spacing: 14) { content() }
-                .padding(.horizontal, 46)
+                .padding(.horizontal, width * 0.135 + 12)
                 .padding(.vertical, 30)
                 .frame(width: width)
                 .background(Stretch("panel_parchment", cap: 0.3))

@@ -223,7 +223,8 @@ final class GameSession: ObservableObject {
 
     /// Lullaby: the dragon falls asleep again.
     func lullaby() {
-        noise = 0
+        history.removeAll()   // a booster can't be undone
+        noise = noise / 2
         if state == .woke { state = .playing }
     }
 
@@ -237,6 +238,7 @@ final class GameSession: ObservableObject {
     @discardableResult
     func rescue() -> [Item] {
         rescued = true
+        history.removeAll()
         switch state {
         case .woke:
             noise = def.noise / 3; state = .playing

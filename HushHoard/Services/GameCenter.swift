@@ -91,14 +91,31 @@ enum CloudSave {
         return a > b ? s : nil
     }
 
+    /// Progress from the save that is further ahead; purchases and currencies are never lost from either side.
+    static func merge(_ cloud: PlayerSave, into local: PlayerSave) -> PlayerSave {
+        var m = cloud
+        m.coins = max(cloud.coins, local.coins)
+        for (k, v) in local.boosters { m.boosters[k] = max(v, cloud.boosters[k] ?? 0) }
+        m.grantedTx = Array(Set(cloud.grantedTx + local.grantedTx))
+        m.starterBought = cloud.starterBought || local.starterBought
+        m.firstPackBought = cloud.firstPackBought || local.firstPackBought
+        m.paidCount = max(cloud.paidCount, local.paidCount)
+        for (k, v) in local.levelStars { m.levelStars[k] = max(v, cloud.levelStars[k] ?? 0) }
+        for (k, v) in local.cards { m.cards[k] = max(v, cloud.cards[k] ?? 0) }
+        m.backgrounds = Array(Set(cloud.backgrounds + local.backgrounds)).sorted()
+        m.sound = local.sound; m.music = local.music; m.vibration = local.vibration
+        return m
+    }
+
     static func start() {
-        if let s = newer(than: Player.shared.save) {
+        if let c = newer(than: Player.shared.save) {
+            let s = merge(c, into: Player.shared.save)
             Player.shared.replace(s)
             Track.log("icloud_restore", ["level": s.level])
         }
         NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
                                                object: kv, queue: .main) { _ in
-            if let s = newer(than: Player.shared.save) { Player.shared.replace(s) }
+            if let c = newer(than: Player.shared.save) { Player.shared.replace(merge(c, into: Player.shared.save)) }
         }
     }
 }

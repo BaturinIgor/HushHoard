@@ -108,7 +108,9 @@ final class Ads: NSObject, ObservableObject {
     /// Shows a rewarded ad. `done(true)` only when the reward was earned.
     func showRewarded(placement: String, done: @escaping (Bool) -> Void) {
         #if canImport(GoogleMobileAds)
+        guard onReward == nil else { return }   // a second tap while the video opens
         guard let ad = rewarded, let vc = Self.topVC() else {
+            if !started { bootstrap() }
             Track.ad("not_ready", placement: placement)
             done(false); return
         }

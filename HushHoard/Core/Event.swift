@@ -26,10 +26,20 @@ enum Event {
         return String(format: "%04d-W%02d", c.yearForWeekOfYear ?? 0, c.weekOfYear ?? 0)
     }
 
+    /// Theme by the real calendar (the week's Thursday decides the month).
     static func theme(_ d: Date = Date()) -> String {
-        let c = cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: d)
-        let n = (c.yearForWeekOfYear ?? 0) * 53 + (c.weekOfYear ?? 0)
-        return themes[n % themes.count]
+        let thu = cal.dateInterval(of: .weekOfYear, for: d).map { $0.start.addingTimeInterval(3.5 * 86_400) } ?? d
+        let m = cal.component(.month, from: thu), day = cal.component(.day, from: thu)
+        switch m {
+        case 12: return "ev_newyear"
+        case 1: return day <= 10 ? "ev_newyear" : "ev_lunar"
+        case 2: return day <= 15 ? "ev_valentine" : "ev_lunar"
+        case 3, 4, 5: return "ev_spring"
+        case 6, 7, 8: return "ev_summer"
+        case 9: return day <= 15 ? "ev_summer" : "ev_halloween"
+        case 10: return "ev_halloween"
+        default: return day <= 15 ? "ev_halloween" : "ev_newyear"
+        }
     }
 
     static func daysLeft(_ d: Date = Date()) -> Int {
@@ -63,7 +73,10 @@ extension Player {
             s.eventClaimed += 1
             s.coins += step.coins
             for (k, v) in step.boosters { s.boosters[k, default: 0] += v }
-            if step.bg, !s.backgrounds.contains(theme) { s.backgrounds.append(theme); s.background = theme }
+            if step.bg {
+                if s.backgrounds.contains(theme) { s.coins += 500 }   // already owned: gold instead
+                else { s.backgrounds.append(theme); s.background = theme }
+            }
         }
         Track.log("event_claim", ["step": eventClaimed, "theme": theme, "points": eventPoints, "week": Event.week()])
         return step

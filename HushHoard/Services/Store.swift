@@ -106,14 +106,16 @@ final class Store: ObservableObject {
         Review.lastPurchase = Date()
         let pl = Player.shared
         guard !pl.save.grantedTx.contains(tx) else { return }
-        let doubled = item != .starter && !pl.save.firstPackBought
+        let isPack = ShopItem.coinPacks.contains(item)
+        let doubled = isPack && !pl.save.firstPackBought
         let coins = item.coins * (doubled ? 2 : 1)
         pl.update { s in
             s.grantedTx.append(tx)
             if s.grantedTx.count > 200 { s.grantedTx.removeFirst(s.grantedTx.count - 200) }
             s.coins += coins
             for (k, v) in item.boosters { s.boosters[k, default: 0] += v }
-            if item == .starter { s.starterBought = true } else { s.firstPackBought = true }
+            if item == .starter { s.starterBought = true }
+            if isPack { s.firstPackBought = true }
             s.paidCount += 1
         }
         Cloud.shared.push(force: true)

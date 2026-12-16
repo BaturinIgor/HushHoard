@@ -84,7 +84,7 @@ struct EventPopup: View {
             GameText(L("backgrounds"), size: 14, color: Theme.ink, outline: Theme.cream)
             HStack(spacing: 6) {
                 thumb("", w)
-                ForEach(player.save.backgrounds.prefix(5), id: \.self) { b in thumb(b, w) }
+                ForEach(player.save.backgrounds.prefix(6), id: \.self) { b in thumb(b, w) }
             }
         }
     }

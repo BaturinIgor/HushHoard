@@ -34,7 +34,7 @@ struct BoardGeo {
     /// Centre and size of an item: front row (back == false) or the dimmed layer behind.
     func item(_ i: Int, pos: Int, back: Bool) -> (CGPoint, CGFloat) {
         let r = shelfRect(i)
-        let size = back ? sw * 0.25 : sw * 0.305
+        let size = back ? sw * 0.26 : sw * 0.335
         let cx = r.minX + sw * (0.15 + 0.70 * (CGFloat(pos) + 0.5) / 3)
         let bottom = r.minY + sh * (back ? 0.625 : 0.885)
         return (CGPoint(x: cx, y: bottom - size / 2), size)
@@ -105,6 +105,7 @@ struct LevelView: View {
     @State private var noiseFloat: (text: String, id: Int)?
     @State private var intro: String?
     @State private var adRescueUsed = false
+    @State private var paused = false
     @ObservedObject private var ads = Ads.shared
 
     private var def: LevelDef { session.def }
@@ -142,6 +143,27 @@ struct LevelView: View {
                         .zIndex(40)
                 }
                 if showEnd { endPopup(width: min(g.size.width - 32, 380)).zIndex(50) }
+                if paused && !showEnd {
+                    let pw = min(g.size.width - 32, 360)
+                    Popup(width: pw) {
+                        GameText(L("pause"), size: 28, color: Theme.cream, title: true)
+                        Sprite("keeper_sleep").frame(width: pw * 0.6, height: pw * 0.24)
+                        if Player.shared.save.streak > 0 {
+                            GameText(L("pause_streak", Player.shared.save.streak), size: 14, color: Theme.ink, outline: Theme.cream, lines: 2)
+                                .frame(width: pw * 0.73 - 24)
+                        }
+                        ArtButton(art: "btn_green", title: L("resume"), width: pw * 0.73 - 24, height: 64) {
+                            withAnimation(.easeInOut(duration: 0.2)) { paused = false }
+                        }
+                        ArtButton(art: "btn_wood", title: L("home"), width: pw * 0.73 - 24, height: 54) {
+                            Track.log("level_quit", ["level": level, "moves": session.moves, "noise": session.noise])
+                            if session.moves > 0 { Player.shared.lose() }
+                            Router.shared.go(.hall)
+                        }
+                    }
+                    .transition(.opacity)
+                    .zIndex(48)
+                }
                 if let m = intro, !showEnd {
                     IntroCard(mechanic: m, width: min(g.size.width - 32, 360)) {
                         Player.shared.update { $0.seenIntros.append(m) }
@@ -204,7 +226,7 @@ struct LevelView: View {
     private func hud(_ geo: BoardGeo, width: CGFloat) -> some View {
         let meterW = min(width - 32 - 2 * 100 - 24, 210)
         return HStack(spacing: 0) {
-            Button(action: { Router.shared.go(.hall) }) {
+            Button(action: { withAnimation(.easeInOut(duration: 0.2)) { paused = true } }) {
                 ZStack {
                     Stretch("plate", cap: 0.3)
                     GameText(def.isBoss ? L("boss_n", level) : L("level_n", level), size: 15)
@@ -544,13 +566,13 @@ struct LevelView: View {
                 }
                 if !session.rescued {
                     ArtButton(art: "btn_gold", title: L(woke ? "rescue_lullaby" : "rescue_helper"), subtitle: L("free"),
-                              width: width - 92, height: 72) { doRescue() }
+                              width: width * 0.73 - 24, height: 72) { doRescue() }
                         .pulse(0.04)
                 } else {
                     if !adRescueUsed {
                         ArtButton(art: "btn_green", title: L(woke ? "rescue_lullaby" : "rescue_helper"),
                                   subtitle: L(Ads.shared.rewardedReady ? "ad_watch" : "ad_loading"),
-                                  icon: "act_video", width: width - 92, height: 64, enabled: Ads.shared.rewardedReady) {
+                                  icon: "act_video", width: width * 0.73 - 24, height: 64, enabled: Ads.shared.rewardedReady) {
                             Ads.shared.showRewarded(placement: woke ? "rescue_woke" : "rescue_stuck") { ok in
                                 guard ok else { return }
                                 adRescueUsed = true
@@ -560,7 +582,7 @@ struct LevelView: View {
                         .opacity(Ads.shared.rewardedReady ? 1 : 0.55)
                     }
                     ArtButton(art: "btn_gold", title: L(woke ? "rescue_lullaby" : "rescue_helper"), subtitle: L("for_coins", price),
-                              icon: "ico_gold", width: width - 92, height: 72) {
+                              icon: "ico_gold", width: width * 0.73 - 24, height: 72) {
                         if Player.shared.spend(price) {
                             Track.spend("coins", price, on: "continue")
                             session.continues += 1
@@ -571,11 +593,11 @@ struct LevelView: View {
                     }
                 }
                 HStack(spacing: 10) {
-                    ArtButton(art: "btn_red", title: L("retry"), width: (width - 102) / 2, height: 58) {
+                    ArtButton(art: "btn_red", title: L("retry"), width: (width * 0.73 - 34) / 2, height: 58) {
                         Player.shared.lose()
                         Router.shared.replay(level)
                     }
-                    ArtButton(art: "btn_wood", title: L("home"), width: (width - 102) / 2, height: 58) {
+                    ArtButton(art: "btn_wood", title: L("home"), width: (width * 0.73 - 34) / 2, height: 58) {
                         Player.shared.lose()
                         Router.shared.go(.hall)
                     }
@@ -698,7 +720,7 @@ struct WinPopup: View {
             }
             if !doubled {
                 ArtButton(art: "btn_gold", title: L("ad_double"), subtitle: L(ads.rewardedReady ? "ad_watch" : "ad_loading"),
-                          icon: "act_video", width: width - 92, height: 60, enabled: ads.rewardedReady) {
+                          icon: "act_video", width: width * 0.73 - 24, height: 60, enabled: ads.rewardedReady) {
                     ads.showRewarded(placement: "win_double") { ok in
                         guard ok else { return }
                         Player.shared.update { $0.coins += result.coins }
@@ -709,14 +731,14 @@ struct WinPopup: View {
                 }
                 .opacity(ads.rewardedReady ? 1 : 0.55)
             }
-            ArtButton(art: "btn_green", title: L("next_level", level + 1), width: width - 92, height: 72) {
+            ArtButton(art: "btn_green", title: L("next_level", level + 1), width: width * 0.73 - 24, height: 72) {
                 Router.shared.go(.level(level + 1))
             }
             .pulse(0.04)
             Button { Router.shared.go(.hall) } label: {
                 GameText(Player.shared.nextHallStep.map { Player.shared.save.stars >= $0.cost } == true ? L("home_restore") : L("home"),
                          size: 16, color: Theme.ink, outline: Theme.cream)
-                    .frame(width: width - 92, height: 36)
+                    .frame(width: width * 0.73 - 24, height: 36)
             }
             .buttonStyle(PressStyle())
         }
@@ -855,7 +877,7 @@ struct IntroCard: View {
                 .font(Theme.font(17)).foregroundColor(Theme.ink)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            ArtButton(art: "btn_green", title: L("got_it"), width: width - 80, height: 64, action: done)
+            ArtButton(art: "btn_green", title: L("got_it"), width: width * 0.73 - 24, height: 64, action: done)
         }
     }
 }

@@ -20,8 +20,8 @@ struct PanelPopup<Content: View>: View {
             ZStack {
                 Scrim().onTapGesture { close() }
                 ZStack(alignment: .topTrailing) {
-                    VStack(spacing: 10) { content(w - 84) }
-                        .padding(.horizontal, 42)
+                    VStack(spacing: 10) { content(w - 2 * (w * 0.135 + 12)) }
+                        .padding(.horizontal, w * 0.135 + 12)
                         .padding(.vertical, 22)
                         .frame(width: w)
                         .background(Stretch("panel_parchment", cap: 0.3))
