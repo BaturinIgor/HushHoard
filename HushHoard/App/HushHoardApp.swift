@@ -25,6 +25,7 @@ struct HushHoardApp: App {
                 .task {
                     Track.log("app_open", ["level": Player.shared.save.level])
                     Cloud.shared.push(force: true)
+                    Store.shared.start()
                 }
         }
         .onChange(of: phase) { p in
@@ -39,16 +40,33 @@ enum Screen: Equatable {
     case level(Int)
 }
 
+/// Popups that can open over any screen.
+enum Sheet: Equatable { case shop, starter, daily, settings, chapters }
+
 final class Router: ObservableObject {
     static let shared = Router()
     @Published var screen: Screen = Player.shared.save.level <= 1 ? .level(1) : .hall
     @Published var toast: String?
+    @Published var popup: Sheet?
+
+    func show(_ s: Sheet?) {
+        if let s { Track.screen("\(s)") }
+        withAnimation(.easeInOut(duration: 0.25)) { popup = s }
+    }
+
+    /// The starter chest offer, at most once a day, from level 6 on, until it is bought.
+    func maybeOffer(minLevel: Int = 6) {
+        let p = Player.shared
+        guard p.save.level >= minLevel, !p.save.starterBought, p.save.offerShownDay != Daily.today(), popup == nil else { return }
+        p.update { $0.offerShownDay = Daily.today() }
+        show(.starter)
+    }
     private var toastTask: Task<Void, Never>?
 
     func go(_ s: Screen) {
         switch s {
         case .hall: Track.screen("hall")
-        case .level: Track.screen("level")
+        case .level(let n): Track.screen("level"); _ = n
         }
         withAnimation(.easeInOut(duration: 0.35)) { screen = s }
     }
@@ -71,6 +89,7 @@ final class Router: ObservableObject {
 
 struct RootView: View {
     @StateObject private var router = Router.shared
+    @ObservedObject private var store = Store.shared
 
     var body: some View {
         ZStack {
@@ -81,6 +100,27 @@ struct RootView: View {
             case .level(let n):
                 LevelScreen(level: n).id(n).transition(.opacity)
             }
+            if let p = router.popup {
+                Group {
+                    switch p {
+                    case .shop: ShopPopup { router.show(nil) }
+                    case .starter: StarterOffer { router.show(nil) }
+                    case .daily: DailyPopup { router.show(nil) }
+                    case .settings: SettingsPopup { router.show(nil) }
+                    case .chapters: ChaptersPopup { router.show(nil) }
+                    }
+                }
+                .id(p)
+                .transition(.opacity)
+                .zIndex(80)
+            }
+            if let g = store.granted {
+                RewardPopup(art: g.item.art, coins: g.coins, boosters: g.item.boosters) {
+                    withAnimation(.easeInOut(duration: 0.25)) { store.granted = nil }
+                }
+                .transition(.opacity)
+                .zIndex(90)
+            }
             if let t = router.toast {
                 VStack {
                     Spacer()
@@ -88,6 +128,7 @@ struct RootView: View {
                 }
                 .transition(.opacity)
                 .allowsHitTesting(false)
+                .zIndex(100)
             }
         }
     }

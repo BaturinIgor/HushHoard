@@ -44,6 +44,13 @@ final class ScreenshotTests: XCTestCase {
             woke.move(f, to: t)
         }
         list.append(("lose", AnyView(LevelView(level: 9, session: woke))))
+        func over(_ v: some View) -> AnyView { AnyView(ZStack { HallView(); v }) }
+        list.append(("shop", over(ShopPopup {})))
+        list.append(("starter", over(StarterOffer {})))
+        list.append(("daily", over(DailyPopup {})))
+        list.append(("settings", over(SettingsPopup {})))
+        list.append(("chapters", over(ChaptersPopup {})))
+        list.append(("reward", over(RewardPopup(art: "shop_coin_packs_2", coins: 12000, boosters: [:]) {})))
         return list
     }
 
@@ -55,7 +62,7 @@ final class ScreenshotTests: XCTestCase {
         let saved = Player.shared.save
         defer { Player.shared.replace(saved) }
         var mid = PlayerSave()
-        mid.level = 24; mid.stars = 3; mid.coins = 1240
+        mid.level = 24; mid.stars = 3; mid.coins = 1240; mid.dailyDay = 2
         mid.hall = ["carpet": 2, "chandelier": 2, "banners": 1, "window": 1, "armor": 1, "showcase": 1, "fountain": 1, "throne": 1]
         Player.shared.replace(mid)
 

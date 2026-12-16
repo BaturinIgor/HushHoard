@@ -39,6 +39,7 @@ struct HallView: View {
                 ui(width: g.size.width)
             }
         }
+        .onAppear { arrive() }
     }
 
     // MARK: art layer (full screen, mapped onto the background like scaledToFill)
@@ -91,9 +92,20 @@ struct HallView: View {
         let next = player.nextHallStep
         return VStack(spacing: 10) {
             HStack {
-                CurrencyPill(icon: "ico_gold", value: fmt(player.save.coins), width: 104)
+                Button { Sound.shared.play(.click); Router.shared.show(.shop) } label: {
+                    CurrencyPill(icon: "ico_gold", value: fmt(player.save.coins), width: 104)
+                }
+                .buttonStyle(PressStyle())
                 Spacer(minLength: 0)
                 CurrencyPill(icon: "ico_star", value: fmt(player.save.stars), width: 104)
+            }
+            .frame(width: width - 32)
+            HStack(spacing: 6) {
+                IconButton(icon: "act_settings") { Router.shared.show(.settings) }
+                IconButton(icon: "act_map") { Router.shared.show(.chapters) }
+                Spacer(minLength: 0)
+                IconButton(icon: "act_gift", dot: player.dailyReady) { Router.shared.show(.daily) }
+                IconButton(icon: "act_shop", dot: !player.save.starterBought && player.save.level >= 6) { Router.shared.show(.shop) }
             }
             .frame(width: width - 32)
             ZStack {
@@ -123,6 +135,14 @@ struct HallView: View {
         .padding(.top, 8)
     }
 
+    private func arrive() {
+        Sound.shared.music(.hall)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            guard Router.shared.popup == nil, Router.shared.screen == .hall, !Services.isTesting else { return }
+            if player.dailyReady && player.save.level >= 3 { Router.shared.show(.daily) } else { Router.shared.maybeOffer() }
+        }
+    }
+
     private func restore() {
         guard let n = player.nextHallStep else { return }
         withAnimation(.spring(response: 0.45, dampingFraction: 0.6)) {
@@ -132,6 +152,8 @@ struct HallView: View {
         Track.hall(n.obj, stage: n.stage, stars: n.cost)
         Track.spend("stars", n.cost, on: "hall_\(n.obj)")
         Haptic.win()
+        Sound.shared.play(.stamp)
+        Sound.shared.play(.reveal, volume: 0.7)
         poofFrame = 0
         for f in 1...3 {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.09 * Double(f)) {

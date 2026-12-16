@@ -33,9 +33,12 @@ targets:
       - path: UI
       - path: Services
       - path: Resources
-        excludes: ["*.md", "Fonts", "Fonts/**", "Art", "Art/**", "Secrets", "Secrets/**", "Info.plist"]
+        excludes: ["*.md", "Fonts", "Fonts/**", "Art", "Art/**", "Audio", "Audio/**", "Secrets", "Secrets/**", "Info.plist"]
       # cut Gemini art (tools/cut_art.py): looked up in subdirectory "Art"
       - path: Resources/Art
+        type: folder
+        buildPhase: resources
+      - path: Resources/Audio
         type: folder
         buildPhase: resources
       - path: Resources/Fonts

@@ -83,6 +83,29 @@ struct BoosterButton: View {
     }
 }
 
+/// Round action icon (settings, map, gift, shop) with an optional red dot.
+struct IconButton: View {
+    let icon: String
+    var size: CGFloat = 52
+    var dot = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: { Haptic.tap(); Sound.shared.play(.click); action() }) {
+            ZStack(alignment: .topTrailing) {
+                Sprite(icon).frame(width: size, height: size)
+                if dot {
+                    Sprite("badge").frame(width: size * 0.36, height: size * 0.36)
+                        .pulse(0.12)
+                        .offset(x: 4, y: -4)
+                }
+            }
+            .frame(width: size + 4, height: size + 4)
+        }
+        .buttonStyle(PressStyle())
+    }
+}
+
 /// Noise meter: frame, fill clipped to the noise, sleeping / awake dragon badge on the left.
 struct NoiseMeter: View {
     let fraction: Double

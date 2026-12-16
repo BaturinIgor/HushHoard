@@ -146,6 +146,7 @@ struct LevelView: View {
             if session.state != .playing { dragonHappy = session.state == .won; showEnd = true }
             if level <= 2, let m = LevelGen.solution(def)?.first { hintSlot = Slot(shelf: m.0, pos: m.1) }
             Track.levelStart(level, items: session.totalItems, noise: def.noise)
+            Sound.shared.music(def.isBoss ? .boss : .level)
         }
         .onChange(of: session.state) { st in
             guard st != .playing else { return }
@@ -158,8 +159,13 @@ struct LevelView: View {
                 Player.shared.win(level: level, coins: coins)
                 Track.earn("coins", coins, from: "level_win")
                 Haptic.win()
+                Sound.shared.duck(3)
+                Sound.shared.play(.fanfare)
             } else {
                 Haptic.thud()
+                Sound.shared.play(.fail)
+                Player.shared.lose()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { Router.shared.maybeOffer(minLevel: 3) }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + (st == .won ? 0.9 : 0.5)) {
                 withAnimation(.easeOut(duration: 0.25)) { showEnd = true }
@@ -332,6 +338,7 @@ struct LevelView: View {
             return
         }
         Haptic.tap()
+        Sound.shared.play(.pick, volume: 0.6)
         withAnimation { selected = (selected == s) ? nil : s }
     }
 
@@ -346,7 +353,13 @@ struct LevelView: View {
         selected = nil
         guard r.placed else { Haptic.thud(); return }
         Haptic.tap()
-        if let m = r.matchShelf { celebrate(r, shelf: m, shelvesBefore: geoBefore) }
+        if let m = r.matchShelf {
+            Sound.shared.triple(combo: r.combo)
+            celebrate(r, shelf: m, shelvesBefore: geoBefore)
+        } else {
+            Sound.shared.play(.drop, volume: 0.5)
+        }
+        if !r.stepped.isEmpty { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { Sound.shared.play(.step, volume: 0.6) } }
     }
 
     // MARK: triple → fly to the dragon
@@ -371,6 +384,7 @@ struct LevelView: View {
         for i in r.iceCracked where session.shelves[i].ice == 0 {
             iceBreaks.append(Burst(rect: geo.shelfRect(i), combo: 0))
             Haptic.thud()
+            Sound.shared.play(.ice)
         }
         let ids = Set(list.map(\.id))
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
@@ -431,8 +445,10 @@ struct LevelView: View {
             apply()
             boostersUsed += 1
             Track.booster(id, level: level)
+            Sound.shared.play(.chime, volume: 0.7, pitch: 1.2)
         } else {
             Router.shared.say(L("no_coins"))
+            Router.shared.show(.shop)
         }
     }
 
@@ -498,6 +514,7 @@ struct WinPopup: View {
             .onAppear {
                 withAnimation(.linear(duration: 14).repeatForever(autoreverses: false)) { spin = true }
                 withAnimation(.spring(response: 0.6, dampingFraction: 0.55).delay(0.2)) { fountain = true }
+                for k in 0..<5 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 + Double(k) * 0.09) { Sound.shared.play(.coin, volume: 0.5, pitch: 1 + Float(k) * 0.06) } }
             }
             ZStack {
                 Sprite("victory_ribbon").frame(width: width - 20)

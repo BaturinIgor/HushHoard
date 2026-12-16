@@ -1,0 +1,384 @@
+//
+//  ShopView.swift
+//  Popups over the hall and the level: coin shop, starter chest offer, "you got" after a purchase,
+//  7-day daily reward, settings (sound, music, restore, credits) and the chapter doors.
+//  All pictures are Gemini art; popups fade and scale in. Nothing scrolls.
+//
+
+import SwiftUI
+
+/// Parchment panel with a close button in the top right corner, centred, never wider than the screen.
+struct PanelPopup<Content: View>: View {
+    var maxWidth: CGFloat = 380
+    let close: () -> Void
+    @ViewBuilder var content: (CGFloat) -> Content
+    @State private var shown = false
+
+    var body: some View {
+        GeometryReader { g in
+            let w = min(g.size.width - Theme.margin * 2, maxWidth)
+            ZStack {
+                Scrim().onTapGesture { close() }
+                ZStack(alignment: .topTrailing) {
+                    VStack(spacing: 10) { content(w - 40) }
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 22)
+                        .frame(width: w)
+                        .background(Stretch("panel_parchment", cap: 0.3))
+                    Button(action: { Sound.shared.play(.click); close() }) {
+                        Sprite("btn_close").frame(width: 46, height: 46)
+                    }
+                    .buttonStyle(PressStyle())
+                    .offset(x: 8, y: -8)
+                }
+                .frame(width: w)
+                .scaleEffect(shown ? 1 : 0.85)
+                .opacity(shown ? 1 : 0)
+                .position(x: g.size.width / 2, y: g.size.height / 2)
+            }
+        }
+        .onAppear { withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { shown = true } }
+    }
+}
+
+/// Small wooden tag with a word ("Popular", "×2").
+struct Tag: View {
+    let text: String
+    var width: CGFloat = 80
+    var body: some View {
+        ZStack {
+            Stretch("plate", cap: 0.3)
+            GameText(text, size: 12).padding(.horizontal, 4)
+        }
+        .frame(width: width, height: 26)
+    }
+}
+
+// MARK: - shop
+
+struct ShopPopup: View {
+    let close: () -> Void
+    @ObservedObject private var store = Store.shared
+    @ObservedObject private var player = Player.shared
+
+    var body: some View {
+        PanelPopup(close: close) { w in
+            let cell = floor((w - 16) / 3)
+            HStack(spacing: 8) {
+                GameText(L("shop"), size: 26, title: true)
+                Sprite("ico_gold").frame(width: 28, height: 28)
+                GameText(fmt(player.save.coins), size: 18).frame(width: 70, alignment: .leading)
+            }
+            if !player.save.starterBought { starterBanner(width: w) }
+            if !player.save.firstPackBought {
+                GameText(L("first_x2"), size: 14, color: Theme.ink, outline: Theme.cream)
+            }
+            VStack(spacing: 12) {
+                ForEach(0..<2) { r in
+                    HStack(spacing: 8) {
+                        ForEach(0..<3) { c in packCell(ShopItem.coinPacks[r * 3 + c], size: cell) }
+                    }
+                }
+            }
+            Button { Task { await store.restore() } } label: {
+                GameText(L("restore_purchases"), size: 13, color: Theme.ink, outline: Theme.cream)
+                    .frame(width: 220, height: 28)
+            }
+            .buttonStyle(PressStyle())
+        }
+        .onAppear { Track.log("shop_open", ["level": Player.shared.save.level]) }
+    }
+
+    private func starterBanner(width: CGFloat) -> some View {
+        Button { Sound.shared.play(.click); Router.shared.show(.starter) } label: {
+            ZStack {
+                Stretch("panel_stone", cap: 0.3)
+                HStack(spacing: 8) {
+                    Sprite("offer_starter").frame(width: 72, height: 62)
+                    VStack(alignment: .leading, spacing: 2) {
+                        GameText(L("starter"), size: 17)
+                        GameText(L("starter_sub"), size: 12)
+                    }
+                    .frame(width: width - 72 - 80 - 36, alignment: .leading)
+                    ZStack {
+                        Stretch("btn_green", cap: 0.3)
+                        GameText(store.price(.starter), size: 15)
+                    }
+                    .frame(width: 80, height: 42)
+                }
+            }
+            .frame(width: width, height: 84)
+        }
+        .buttonStyle(PressStyle())
+        .pulse(0.03)
+    }
+
+    private func packCell(_ item: ShopItem, size: CGFloat) -> some View {
+        let busy = store.busy != nil
+        let coins = item.coins * (player.save.firstPackBought ? 1 : 2)
+        return Button { Sound.shared.play(.click); Task { await store.buy(item) } } label: {
+            ZStack(alignment: .top) {
+                Stretch("panel_frame", cap: 0.3)
+                VStack(spacing: 2) {
+                    Sprite(item.art).frame(width: size * 0.74, height: size * 0.6)
+                    GameText(fmt(coins), size: 16)
+                    GameText(item.bonus > 0 ? "+\(item.bonus)%" : " ", size: 12)
+                    ZStack {
+                        Stretch("btn_green", cap: 0.3)
+                        GameText(store.price(item), size: 14)
+                    }
+                    .frame(width: size - 12, height: 34)
+                    .saturation(busy ? 0 : 1)
+                }
+                .padding(.top, 12)
+                if let l = item.label {
+                    Tag(text: L(l), width: size - 6).offset(y: -12)
+                } else if !player.save.firstPackBought {
+                    Tag(text: "×2", width: 46).offset(y: -12)
+                }
+            }
+            .frame(width: size, height: size * 0.6 + 108)
+        }
+        .buttonStyle(PressStyle())
+    }
+}
+
+/// The one-time starter chest: big art, what is inside, one green buy button.
+struct StarterOffer: View {
+    let close: () -> Void
+    @ObservedObject private var store = Store.shared
+    private let item = ShopItem.starter
+
+    var body: some View {
+        PanelPopup(maxWidth: 340, close: close) { w in
+            GameText(L("starter"), size: 26, title: true)
+            ZStack {
+                Sprite("victory_rays").frame(width: w * 0.9, height: w * 0.9).opacity(0.6)
+                Sprite("offer_starter").frame(width: w * 0.72, height: w * 0.6).bob(4, period: 2.2)
+            }
+            .frame(height: w * 0.62)
+            HStack(spacing: 6) {
+                Sprite("ico_gold").frame(width: 38, height: 38)
+                GameText(fmt(item.coins), size: 22, color: Theme.ink, outline: Theme.cream)
+            }
+            HStack(spacing: 12) {
+                content("act_undo", "×3")
+                content("act_shuffle", "×3")
+                content("booster_lullaby", "×3")
+            }
+            GameText(L("starter_value"), size: 14, color: Theme.ink, outline: Theme.cream)
+            ArtButton(art: "btn_green", title: store.price(item), width: min(240, w), height: 66,
+                      enabled: store.busy == nil) { Task { await store.buy(item) } }
+                .pulse(0.04)
+            GameText(L("once_only"), size: 12, color: Theme.ink, outline: Theme.cream)
+        }
+        .onAppear { Track.log("offer_view", ["offer": "starter", "level": Player.shared.save.level]) }
+    }
+
+    private func content(_ icon: String, _ text: String) -> some View {
+        HStack(spacing: 2) {
+            Sprite(icon).frame(width: 40, height: 40)
+            GameText(text, size: 17, color: Theme.ink, outline: Theme.cream)
+        }
+        .frame(width: 78)
+    }
+}
+
+/// After a purchase or a daily chest: what arrived.
+struct RewardPopup: View {
+    let art: String
+    let coins: Int
+    let boosters: [String: Int]
+    var title: String = L("thanks")
+    let close: () -> Void
+    @State private var pop = false
+
+    var body: some View {
+        PanelPopup(maxWidth: 320, close: close) { w in
+            GameText(title, size: 26, title: true)
+            ZStack {
+                Sprite("victory_rays").frame(width: w, height: w).rotationEffect(.degrees(pop ? 40 : 0)).opacity(0.7)
+                Sprite(art).frame(width: w * 0.6, height: w * 0.5)
+                    .scaleEffect(pop ? 1 : 0.3)
+            }
+            .frame(height: w * 0.6)
+            if coins > 0 {
+                HStack(spacing: 4) {
+                    Sprite("ico_gold").frame(width: 36, height: 36)
+                    GameText("+" + fmt(coins), size: 22, color: Theme.ink, outline: Theme.cream)
+                }
+            }
+            if !boosters.isEmpty {
+                HStack(spacing: 10) {
+                    ForEach(boosters.keys.sorted(), id: \.self) { k in
+                        HStack(spacing: 2) {
+                            Sprite(Boosters.icon(k)).frame(width: 36, height: 36)
+                            GameText("+\(boosters[k] ?? 0)", size: 17, color: Theme.ink, outline: Theme.cream)
+                        }
+                    }
+                }
+            }
+            ArtButton(art: "btn_green", title: L("great"), width: min(220, w), height: 62, action: close)
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.5)) { pop = true }
+            Sound.shared.play(.coin)
+            Haptic.win()
+        }
+    }
+}
+
+enum Boosters {
+    static func icon(_ id: String) -> String {
+        switch id {
+        case "undo": return "act_undo"
+        case "shuffle": return "act_shuffle"
+        default: return "booster_lullaby"
+        }
+    }
+}
+
+// MARK: - daily reward
+
+struct DailyPopup: View {
+    let close: () -> Void
+    @ObservedObject private var player = Player.shared
+    @State private var claimed: Daily.Reward?
+
+    var body: some View {
+        if let r = claimed {
+            RewardPopup(art: r.art, coins: r.coins, boosters: r.boosters, title: L("daily_got"), close: close)
+        } else {
+            PanelPopup(close: close) { w in
+                GameText(L("daily"), size: 26, title: true)
+                GameText(L("daily_sub"), size: 14, color: Theme.ink, outline: Theme.cream)
+                let cell = floor((w - 24) / 4)
+                VStack(spacing: 8) {
+                    HStack(spacing: 8) { ForEach(0..<4) { dayCell($0, size: cell) } }
+                    HStack(spacing: 8) {
+                        ForEach(4..<6) { dayCell($0, size: cell) }
+                        dayCell(6, size: cell * 2 + 8)
+                    }
+                }
+                ArtButton(art: "btn_gold", title: player.dailyReady ? L("claim") : L("come_tomorrow"),
+                          width: min(260, w), height: 66, enabled: player.dailyReady) {
+                    guard let r = player.claimDaily() else { return }
+                    Track.log("daily_claim", ["day": player.save.dailyDay == 0 ? 7 : player.save.dailyDay])
+                    Track.earn("coins", r.coins, from: "daily")
+                    Sound.shared.play(.chest)
+                    withAnimation(.easeInOut(duration: 0.25)) { claimed = r }
+                }
+                .pulse(0.04, active: player.dailyReady)
+            }
+        }
+    }
+
+    private func dayCell(_ i: Int, size: CGFloat) -> some View {
+        let r = Daily.rewards[i]
+        let day = player.save.dailyDay
+        let done = i < day
+        let now = i == day && player.dailyReady
+        return ZStack {
+            Stretch(now ? "tab_active" : "panel_frame", cap: 0.3)
+            VStack(spacing: 0) {
+                GameText(L("day_n", i + 1), size: 12)
+                Sprite(done ? "chest_gold_open" : r.art).frame(width: min(size, 90) * 0.7, height: 46)
+                    .saturation(done ? 0 : 1).opacity(done ? 0.6 : 1)
+                GameText(r.coins > 0 ? fmt(r.coins) : "+\(r.boosters.values.reduce(0, +))", size: 13)
+            }
+            if done { Sprite("seal_0").frame(width: 34, height: 34).offset(x: size / 2 - 14, y: -28) }
+        }
+        .frame(width: size, height: 96)
+        .scaleEffect(now ? 1.04 : 1)
+    }
+}
+
+// MARK: - settings
+
+struct SettingsPopup: View {
+    let close: () -> Void
+    @ObservedObject private var player = Player.shared
+
+    var body: some View {
+        PanelPopup(maxWidth: 340, close: close) { w in
+            GameText(L("settings"), size: 26, title: true)
+            toggle(L("sound"), on: player.save.sound, width: w) {
+                player.update { $0.sound.toggle() }
+                Sound.shared.play(.click)
+            }
+            toggle(L("music"), on: player.save.music, width: w) {
+                player.update { $0.music.toggle() }
+                if player.save.music { Sound.shared.music(.hall) } else { Sound.shared.stopMusic() }
+            }
+            ArtButton(art: "btn_wood", title: L("restore_purchases"), width: w, height: 54) {
+                Task { await Store.shared.restore() }
+            }
+            Text(L("credits"))
+                .font(Theme.font(12)).foregroundColor(Theme.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: w)
+            GameText("v" + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
+                     + " (" + (Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1") + ")",
+                     size: 12, color: Theme.ink, outline: Theme.cream)
+        }
+    }
+
+    private func toggle(_ title: String, on: Bool, width: CGFloat, _ action: @escaping () -> Void) -> some View {
+        HStack {
+            GameText(title, size: 20, color: Theme.ink, outline: Theme.cream)
+            Spacer(minLength: 0)
+            ArtButton(art: on ? "btn_green" : "btn_red", title: L(on ? "on" : "off"), width: 110, height: 50, action: action)
+        }
+        .frame(width: width)
+    }
+}
+
+// MARK: - chapter doors
+
+struct ChaptersPopup: View {
+    let close: () -> Void
+    @ObservedObject private var player = Player.shared
+    static let doorArt = ["cave": "door_0", "pirate": "door_2", "tomb": "door_3", "ice": "door_4",
+                          "sky": "door_5", "ship": "door_6", "haunted": "door_7", "forge": "door_1"]
+
+    var body: some View {
+        PanelPopup(close: close) { w in
+            GameText(L("chapters"), size: 26, title: true)
+            let cell = floor((w - 24) / 4)
+            VStack(spacing: 10) {
+                ForEach(0..<2) { r in
+                    HStack(spacing: 8) {
+                        ForEach(0..<4) { c in door(Chapters.all[r * 4 + c], index: r * 4 + c, size: cell) }
+                    }
+                }
+            }
+            GameText(L("chapters_sub"), size: 13, color: Theme.ink, outline: Theme.cream)
+                .frame(width: w)
+        }
+    }
+
+    private func door(_ ch: Chapter, index: Int, size: CGFloat) -> some View {
+        let first = index * Chapters.levelsPerChapter + 1
+        let last = first + Chapters.levelsPerChapter - 1
+        let lvl = player.save.level
+        let open = lvl >= first
+        let done = lvl > last
+        return VStack(spacing: 2) {
+            ZStack {
+                Sprite(Self.doorArt[ch.id] ?? "door_0")
+                    .frame(width: size, height: size * 1.2)
+                    .saturation(open ? 1 : 0).opacity(open ? 1 : 0.55)
+                if done {
+                    Sprite("seal_0").frame(width: size * 0.5, height: size * 0.5).offset(y: size * 0.36)
+                } else if !open {
+                    Sprite("seal_2").frame(width: size * 0.42, height: size * 0.42)
+                }
+            }
+            GameText(L("chapter_\(ch.id)"), size: 12, color: Theme.ink, outline: Theme.cream)
+                .lineLimit(2).minimumScaleFactor(1).multilineTextAlignment(.center)
+                .frame(width: size, height: 34)
+            GameText("\(first)–\(last)", size: 12, color: Theme.ink, outline: Theme.cream)
+        }
+    }
+}

@@ -1,0 +1,121 @@
+{
+ "prefix": "com.dawnwell.hushhoard.",
+ "iaps": [
+  {
+   "productId": "com.dawnwell.hushhoard.starter",
+   "ref": "starter",
+   "type": "NON_CONSUMABLE",
+   "usd": "0.99",
+   "locs": {
+    "en-US": {
+     "name": "Starter chest",
+     "description": "1000 coins and 9 boosters, once"
+    },
+    "ru": {
+     "name": "Сундук новичка",
+     "description": "1000 монет и 9 бустеров, один раз"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.hushhoard.coins500",
+   "ref": "coins500",
+   "type": "CONSUMABLE",
+   "usd": "0.99",
+   "locs": {
+    "en-US": {
+     "name": "500 coins",
+     "description": "Coins for boosters"
+    },
+    "ru": {
+     "name": "500 монет",
+     "description": "Монеты для бустеров"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.hushhoard.coins2800",
+   "ref": "coins2800",
+   "type": "CONSUMABLE",
+   "usd": "4.99",
+   "locs": {
+    "en-US": {
+     "name": "2800 coins",
+     "description": "Coins for boosters"
+    },
+    "ru": {
+     "name": "2800 монет",
+     "description": "Монеты для бустеров"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.hushhoard.coins6000",
+   "ref": "coins6000",
+   "type": "CONSUMABLE",
+   "usd": "9.99",
+   "locs": {
+    "en-US": {
+     "name": "6000 coins",
+     "description": "Coins for boosters"
+    },
+    "ru": {
+     "name": "6000 монет",
+     "description": "Монеты для бустеров"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.hushhoard.coins13000",
+   "ref": "coins13000",
+   "type": "CONSUMABLE",
+   "usd": "19.99",
+   "locs": {
+    "en-US": {
+     "name": "13000 coins",
+     "description": "Coins for boosters"
+    },
+    "ru": {
+     "name": "13000 монет",
+     "description": "Монеты для бустеров"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.hushhoard.coins28000",
+   "ref": "coins28000",
+   "type": "CONSUMABLE",
+   "usd": "39.99",
+   "locs": {
+    "en-US": {
+     "name": "28000 coins",
+     "description": "Coins for boosters"
+    },
+    "ru": {
+     "name": "28000 монет",
+     "description": "Монеты для бустеров"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.hushhoard.coins75000",
+   "ref": "coins75000",
+   "type": "CONSUMABLE",
+   "usd": "99.99",
+   "locs": {
+    "en-US": {
+     "name": "75000 coins",
+     "description": "Coins for boosters"
+    },
+    "ru": {
+     "name": "75000 монет",
+     "description": "Монеты для бустеров"
+    }
+   }
+  }
+ ],
+ "subscriptions": [],
+ "leaderboards": [],
+ "achievements": [],
+ "subscriptionGroup": null
+}

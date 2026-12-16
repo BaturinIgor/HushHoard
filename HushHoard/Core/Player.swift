@@ -17,6 +17,52 @@ struct PlayerSave: Codable, Equatable {
     var sound = true
     var music = true
     var firstWinSeen = false
+    // shop
+    var grantedTx: [String] = []
+    var paidCount = 0
+    var starterBought = false
+    var firstPackBought = false
+    var offerShownDay = ""
+    // daily reward: day 0…6 of the 7-day calendar, last claim date "yyyy-MM-dd"
+    var dailyDay = 0
+    var dailyLast = ""
+    // win streak (bonus coins), best combo
+    var streak = 0
+    var bestCombo = 0
+
+    init() {}
+
+    /// Missing keys keep their defaults, so old saves load after an update.
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        let z = PlayerSave()
+        func v<T: Decodable>(_ k: CodingKeys, _ def: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? def }
+        level = v(.level, z.level); coins = v(.coins, z.coins); stars = v(.stars, z.stars)
+        boosters = v(.boosters, z.boosters); hall = v(.hall, z.hall); sound = v(.sound, z.sound)
+        music = v(.music, z.music); firstWinSeen = v(.firstWinSeen, z.firstWinSeen)
+        grantedTx = v(.grantedTx, z.grantedTx); paidCount = v(.paidCount, z.paidCount)
+        starterBought = v(.starterBought, z.starterBought); firstPackBought = v(.firstPackBought, z.firstPackBought); offerShownDay = v(.offerShownDay, z.offerShownDay)
+        dailyDay = v(.dailyDay, z.dailyDay); dailyLast = v(.dailyLast, z.dailyLast)
+        streak = v(.streak, z.streak); bestCombo = v(.bestCombo, z.bestCombo)
+    }
+}
+
+/// 7-day login calendar. Day 7 is a gold chest. Missing a day never resets progress (no punishment).
+enum Daily {
+    struct Reward { let coins: Int; let boosters: [String: Int]; let art: String }
+    static let rewards: [Reward] = [
+        Reward(coins: 50, boosters: [:], art: "shop_coin_packs_0"),
+        Reward(coins: 0, boosters: ["undo": 1], art: "act_undo"),
+        Reward(coins: 100, boosters: [:], art: "shop_coin_packs_1"),
+        Reward(coins: 0, boosters: ["shuffle": 1], art: "act_shuffle"),
+        Reward(coins: 150, boosters: [:], art: "shop_coin_packs_2"),
+        Reward(coins: 0, boosters: ["lullaby": 1], art: "booster_lullaby"),
+        Reward(coins: 300, boosters: ["undo": 1, "shuffle": 1, "lullaby": 1], art: "chest_gold"),
+    ]
+    static func today(_ date: Date = Date()) -> String {
+        let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"; return f.string(from: date)
+    }
 }
 
 /// The treasure hall meta: 8 objects × 3 stages, paid with stars from wins.
@@ -66,6 +112,7 @@ final class Player: ObservableObject {
             if level == s.level { s.level += 1 }
             s.stars += 1
             s.coins += coins
+            s.streak += 1
         }
         Cloud.shared.push()
     }
@@ -83,6 +130,26 @@ final class Player: ObservableObject {
         guard save.coins >= price else { return false }
         update { s in s.coins -= price; s.boosters[id, default: 0] += 1 }
         return true
+    }
+
+    func lose() { update { $0.streak = 0 } }
+
+    // MARK: daily
+
+    var dailyReady: Bool { save.dailyLast != Daily.today() }
+
+    @discardableResult
+    func claimDaily() -> Daily.Reward? {
+        guard dailyReady else { return nil }
+        let r = Daily.rewards[save.dailyDay % 7]
+        update { s in
+            s.coins += r.coins
+            for (k, n) in r.boosters { s.boosters[k, default: 0] += n }
+            s.dailyDay = (s.dailyDay + 1) % 7
+            s.dailyLast = Daily.today()
+        }
+        Cloud.shared.push()
+        return r
     }
 
     // MARK: hall

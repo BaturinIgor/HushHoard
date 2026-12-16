@@ -45,3 +45,13 @@ print(len(os.listdir(OUT)), "files")
 for f in glob.glob(f"{H}/fx/*.png"): put(f, "fx_" + os.path.basename(f)[:-4].replace("fx_", ""), 520)
 for n in ["keeper_breath", "keeper_yawn", "keeper_cheer_1", "keeper_cheer_2"]: put(f"{H}/{n}.png", n, 960)
 print(len(os.listdir(OUT)), "files after fx")
+# Shop, daily reward, chapters, extra actions
+for f in glob.glob(f"{H}/shop/*.png"): put(f, os.path.basename(f)[:-4], 360)
+for i in range(8): put(f"{H}/ui/vault_doors_{i}.png", f"door_{i}", 300)
+for n in ["chest_wood", "chest_wood_open", "chest_silver", "chest_silver_open", "chest_gold", "chest_gold_open"]:
+    put(f"{C}/ui_chests/{n}.png", n, 300)
+for n in ["map", "gift", "video"]: put(f"{C}/ui_actions/{n}.png", "act_" + n, 192)
+for n in ["panel_frame", "panel_stone", "tab_active", "tab_inactive", "btn_round"]: put(f"{C}/ui_kit/{n}.png", n, 480)
+for n in ["clock", "trophy", "chest_key"]: put(f"{C}/ui_icons/{n}.png", "ico_" + n, 128)
+print(len(os.listdir(OUT)), "files after shop")
+for i in range(3): put(f"{H}/ui/chapter_seals_{i}.png", f"seal_{i}", 200)
