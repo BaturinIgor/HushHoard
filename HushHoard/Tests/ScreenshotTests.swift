@@ -34,7 +34,7 @@ final class ScreenshotTests: XCTestCase {
     private func screens() -> [(String, AnyView)] {
         var list: [(String, AnyView)] = [("hall", AnyView(HallView()))]
         list.append(("level1", AnyView(LevelView(level: 1, session: session(level: 1, moves: 0)))))
-        list.append(("level", AnyView(LevelView(level: 24, session: session(level: 24, moves: 6)))))
+        list.append(("level", AnyView(LevelView(level: 24, session: session(level: 24, moves: Self.device == "store" ? 1 : 6)))))
         list.append(("mech", AnyView(LevelView(level: 75, session: session(level: 75, moves: 2)))))
         list.append(("intro", AnyView(ZStack { LevelView(level: 75, session: session(level: 75, moves: 0))
             IntroCard(mechanic: "lock", width: min(Self.size.width - 32, 360)) {} })))
@@ -89,6 +89,16 @@ final class ScreenshotTests: XCTestCase {
         for device in (sizeNames.isEmpty ? ["phone", "se", "promax", "ipad"] : sizeNames) {
             let spec = Self.devices[device]!
             Self.device = device; Self.size = spec.0; Self.insets = (spec.1, spec.2)
+            if device == "store" {
+                // Store set: a believable mid-game player, not test numbers.
+                var st = mid
+                st.level = 87; st.coins = 3420; st.stars = 9; st.streak = 6
+                st.hall = ["carpet": 3, "chandelier": 3, "banners": 2, "window": 2, "armor": 2, "showcase": 1, "fountain": 1, "throne": 1]
+                st.eventPoints = 27; st.eventClaimed = 3
+                Player.shared.replace(st)
+            } else {
+                Player.shared.replace(mid)
+            }
             for lang in langs {
                 Loc.lang = lang
                 for (name, view) in screens() where names.isEmpty || names.contains(name) {
@@ -99,8 +109,8 @@ final class ScreenshotTests: XCTestCase {
                         tooWide.append("\(name) [\(lang) \(device)]: \(Int(width)) > \(Int(Self.size.width))")
                     }
                     guard let img = snapshot(view, settle: name == "win" || name == "chest" ? 2.5 : 1.2),
-                          let data = img.jpegData(compressionQuality: 0.75) else { continue }
-                    let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang)__\(device).jpg")
+                          let data = device == "store" ? img.pngData() : img.jpegData(compressionQuality: 0.75) else { continue }
+                    let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang)__\(device)." + (device == "store" ? "png" : "jpg"))
                     try data.write(to: url)
                     written += 1
                 }
@@ -137,7 +147,7 @@ final class ScreenshotTests: XCTestCase {
         host.view.layoutIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(settle))
         let fmt = UIGraphicsImageRendererFormat()
-        fmt.scale = 1.5
+        fmt.scale = Self.device == "store" ? 3 : 1.5
         let img = UIGraphicsImageRenderer(size: Self.size, format: fmt).image { ctx in
             if !host.view.drawHierarchy(in: frame, afterScreenUpdates: true) { host.view.layer.render(in: ctx.cgContext) }
         }
