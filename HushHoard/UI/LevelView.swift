@@ -598,7 +598,7 @@ struct LevelView: View {
             let price = Player.continuePrice(session.continues)
             Popup(width: width) {
                 GameText(L(woke ? "woke_title" : "stuck_title"), size: 28, color: Theme.cream, title: true)
-                Sprite(woke ? "keeper_awake" : "keeper_stir").frame(width: width * 0.62, height: width * 0.26)
+                Sprite(woke ? "keeper_wake_4" : "keeper_wake_1").frame(width: width * 0.62, height: width * 0.26)
                 Text(L(woke ? "woke_text" : "stuck_text"))
                     .font(Theme.font(17)).foregroundColor(Theme.ink)
                     .multilineTextAlignment(.center)
