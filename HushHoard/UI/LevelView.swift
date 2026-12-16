@@ -34,9 +34,11 @@ struct BoardGeo {
     /// Centre and size of an item: front row (back == false) or the dimmed layer behind.
     func item(_ i: Int, pos: Int, back: Bool) -> (CGPoint, CGFloat) {
         let r = shelfRect(i)
-        let size = back ? sw * 0.26 : sw * 0.335
-        let cx = r.minX + sw * (0.15 + 0.70 * (CGFloat(pos) + 0.5) / 3)
-        let bottom = r.minY + sh * (back ? 0.625 : 0.885)
+        // Three slots spread over the whole compartment so neighbours never overlap;
+        // the back layer is smaller and sits higher, peeking over the front row.
+        let size = back ? sw * 0.22 : sw * 0.285
+        let cx = r.minX + sw * (0.07 + 0.86 * (CGFloat(pos) + 0.5) / 3)
+        let bottom = r.minY + sh * (back ? 0.56 : 0.885)
         return (CGPoint(x: cx, y: bottom - size / 2), size)
     }
 
@@ -49,7 +51,7 @@ struct BoardGeo {
     func pos(at p: CGPoint, shelf i: Int) -> Int {
         let r = shelfRect(i)
         let lx = (p.x - r.minX) / sw
-        return max(0, min(2, Int(floor((lx - 0.15) / 0.70 * 3))))
+        return max(0, min(2, Int(floor((lx - 0.07) / 0.86 * 3))))
     }
 
     static func make(size: CGSize, top: CGFloat, bottom: CGFloat, rows: Int, cols: Int, shelfArt: String) -> BoardGeo {
@@ -97,6 +99,7 @@ struct LevelView: View {
     @State private var comboBadge = 1
     @State private var iceBreaks: [Burst] = []
     @State private var hintSlot: Slot?
+    @State private var landing: [Int: CGPoint] = [:]
     @State private var dragonHappy = false
     @State private var showEnd = false
     @State private var started = Date()
@@ -125,7 +128,7 @@ struct LevelView: View {
                 hintGlove(geo)
                 bar(geo, width: g.size.width)
                 if let d = dragging, let it = session.shelves[safe: d.shelf]?.front[d.pos] {
-                    DraggedItem(kind: it.kind, size: geo.sw * 0.34, drag: drag)
+                    DraggedItem(kind: it.kind, size: geo.sw * 0.31, drag: drag)
                         .allowsHitTesting(false)
                         .zIndex(30)
                 }
@@ -234,16 +237,19 @@ struct LevelView: View {
     // MARK: top bar
 
     private func hud(_ geo: BoardGeo, width: CGFloat) -> some View {
-        let meterW = min(width - 32 - 2 * 100 - 24, 210)
+        let meterW = min(width - 32 - 108 - 100 - 24, 210)
         return HStack(spacing: 0) {
             Button(action: { withAnimation(.easeInOut(duration: 0.2)) { paused = true } }) {
+                // Pause / exit: the plate carries a pause icon so the way out is visible.
                 ZStack {
                     Stretch("plate", cap: 0.3)
-                    GameText(def.isBoss ? L("boss_n", level) : L("level_n", level), size: 15)
-                        .padding(.horizontal, 8)
+                    HStack(spacing: 2) {
+                        Sprite("act_pause").frame(width: 24, height: 24)
+                        GameText(def.isBoss ? L("boss_n", level) : L("level_short", level), size: 14)
+                            .frame(width: 74)
+                    }
                 }
-                .frame(width: 96, height: 40)
-                .overlay(alignment: .bottomLeading) { Sprite("act_pause").frame(width: 22, height: 22).offset(x: -6, y: 8) }
+                .frame(width: 108, height: 40)
             }
             .buttonStyle(PressStyle())
             Spacer(minLength: 0)
@@ -267,18 +273,20 @@ struct LevelView: View {
 
     private func keeper(_ geo: BoardGeo) -> some View {
         let f = session.noiseFraction
-        return TimelineView(.periodic(from: .now, by: 0.7)) { ctx in
-            let tick = Int(ctx.date.timeIntervalSinceReferenceDate / 0.7)
-            let name: String = dragonHappy ? (tick % 2 == 0 ? "keeper_cheer_1" : "keeper_cheer_2")
-                : session.state == .woke ? "keeper_awake"
-                : f >= 0.85 ? (tick % 4 < 2 ? "keeper_yawn" : "keeper_stir")
-                : f >= 0.6 ? "keeper_stir"
-                : (tick % 4 < 2 ? "keeper_sleep" : "keeper_breath")
+        // One picture per mood (Gemini frames differ in pose, so swapping them makes the dragon jump);
+        // moods cross-fade, and life comes from a slow breathing scale.
+        let name: String = dragonHappy ? "keeper_happy"
+            : session.state == .woke ? "keeper_awake"
+            : f >= 0.6 ? "keeper_stir"
+            : "keeper_sleep"
+        return ZStack {
             Sprite(name)
                 .frame(width: geo.keeper.width, height: geo.keeper.height)
-                .modifier(Shake(active: name == "keeper_stir"))
+                .id(name)
+                .transition(.opacity)
         }
-        .modifier(Breathe(active: !dragonHappy && f < 0.6))
+        .animation(.easeInOut(duration: 0.35), value: name)
+        .modifier(Breathe(active: session.state == .playing))
         .position(x: geo.keeper.midX, y: geo.keeper.midY)
         .allowsHitTesting(false)
         .zIndex(3)
@@ -386,12 +394,12 @@ struct LevelView: View {
                 .frame(width: size, height: size)
                 .scaleEffect(isSel ? 1.14 : 1, anchor: .bottom)
                 .offset(y: isSel ? -size * 0.14 : 0)
-                .opacity(isDrag ? 0.3 : 1)
-                .position(c)
+                .opacity(isDrag ? 0 : 1)
+                .position(landing[p.item.id] ?? c)
                 .zIndex(p.back ? 1 : 2)
                 .allowsHitTesting(!p.back && !shelf.blocked && !chained)
                 .gesture(dragGesture(p.slot, geo: geo))
-                .animation(.spring(response: 0.32, dampingFraction: 0.72), value: c)
+                .animation(.spring(response: 0.3, dampingFraction: 0.82), value: c)
                 .animation(.spring(response: 0.25, dampingFraction: 0.6), value: isSel)
                 .transition(.scale.combined(with: .opacity))
         }
@@ -402,17 +410,29 @@ struct LevelView: View {
             .onChanged { v in
                 guard session.canPick(slot) else { return }
                 if dragging == nil && hypot(v.translation.width, v.translation.height) > 8 {
+                    // Keep the point where the finger grabbed the item, so it doesn't jump under the finger.
+                    let (c, _) = geo.item(slot.shelf, pos: slot.pos, back: false)
+                    drag.grab = CGSize(width: c.x - v.startLocation.x, height: c.y - v.startLocation.y)
                     dragging = slot
                     selected = nil
                     Haptic.tap()
                 }
-                if dragging != nil { drag.p = CGPoint(x: v.location.x, y: v.location.y - geo.sw * 0.1) }
+                if dragging != nil { drag.p = CGPoint(x: v.location.x + drag.grab.width, y: v.location.y + drag.grab.height) }
             }
             .onEnded { v in
                 if dragging != nil {
-                    dragging = nil
                     let p = CGPoint(x: v.location.x, y: v.location.y + geo.sh * 0.1)
-                    if let to = geo.shelf(at: p) { doMove(slot, to: to, pos: geo.pos(at: p, shelf: to)) }
+                    let id = session.shelves[slot.shelf].front[slot.pos]?.id
+                    // The item lands from where it was let go, not from its old slot.
+                    var t = Transaction(); t.disablesAnimations = true
+                    withTransaction(t) {
+                        if let id { landing[id] = drag.p }
+                        dragging = nil
+                        if let to = geo.shelf(at: p) { doMove(slot, to: to, pos: geo.pos(at: p, shelf: to)) }
+                    }
+                    DispatchQueue.main.async {
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.8)) { landing.removeAll() }
+                    }
                 } else {
                     tapItem(slot)
                 }
@@ -693,10 +713,7 @@ struct WinPopup: View {
                     .scaleEffect(x: 1, y: fountain ? 1 : 0.05, anchor: .bottom)
                     .opacity(fountain ? 1 : 0)
                     .offset(y: -width * 0.06)
-                TimelineView(.periodic(from: .now, by: 0.35)) { ctx in
-                    let t = Int(ctx.date.timeIntervalSinceReferenceDate / 0.35)
-                    Sprite(t % 2 == 0 ? "keeper_cheer_1" : "keeper_cheer_2").frame(width: width * 0.62)
-                }
+                Sprite("keeper_happy").frame(width: width * 0.62).bob(4, period: 1.2)
             }
             .frame(height: width * 0.44)
             .onAppear {
@@ -848,14 +865,14 @@ struct Breathe: ViewModifier {
     @State private var on = false
     func body(content: Content) -> some View {
         content
-            .scaleEffect(x: 1, y: active && on ? 1.035 : 1, anchor: .bottom)
+            .scaleEffect(x: 1, y: on ? 1.025 : 1, anchor: .bottom)
             .onAppear { start() }
             .onChange(of: active) { _ in start() }
     }
     private func start() {
-        on = false
-        guard active else { return }
-        withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { on = true }
+        // Settle smoothly instead of snapping when breathing stops.
+        guard active else { withAnimation(.easeOut(duration: 0.3)) { on = false }; return }
+        withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { on = true }
     }
 }
 
@@ -918,7 +935,7 @@ struct IntroCard: View {
 }
 
 /// The finger position lives here so only the dragged sprite redraws while dragging, not the whole board.
-final class DragPoint: ObservableObject { @Published var p: CGPoint = .zero }
+final class DragPoint: ObservableObject { @Published var p: CGPoint = .zero; var grab: CGSize = .zero }
 
 private struct DraggedItem: View {
     let kind: String

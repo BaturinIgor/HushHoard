@@ -14,6 +14,7 @@ enum Loc {
     static let table: [String: (ru: String, en: String)] = [
         "play": ("Играть", "Play"),
         "level_n": ("Уровень %d", "Level %d"),
+        "level_short": ("Ур. %d", "Lv %d"),
         "boss_n": ("Босс %d", "Boss %d"),
         "win_title": ("Клад собран!", "Hoard sorted!"),
         "next": ("Дальше", "Continue"),
