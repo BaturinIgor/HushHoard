@@ -17,7 +17,7 @@ struct LiveTiles: View {
     var body: some View {
         let w = (width - 32 - 12) / 3
         HStack(spacing: 6) {
-            tile(icon: "lg_moon_pearl", title: L("live_exp"), sub: player.expOn ? LiveClock.left(until: Expedition.end(now), now: now) : L("from_level", Expedition.minLevel),
+            tile(icon: "pearl_icon", title: L("live_exp"), sub: player.expOn ? LiveClock.left(until: Expedition.end(now), now: now) : L("from_level", Expedition.minLevel),
                  on: player.expOn, dot: player.expReady || player.expStoryDue != nil, w: w) { Router.shared.show(.expedition) }
             tile(icon: "chest_wood", title: L("live_sup"), sub: player.supOn ? LiveClock.left(until: Supplies.end(now), now: now) : L("from_level", Supplies.minLevel),
                  on: player.supOn, dot: player.supReady, w: w) { Router.shared.show(.supplies) }
@@ -144,7 +144,7 @@ struct ExpeditionPopup: View {
                 }
                 .position(p)
                 if s == l.expStep {
-                    Sprite("keeper_sleep").frame(width: 46, height: 46).position(x: p.x, y: p.y - 30)
+                    Sprite("exp_token").frame(width: 50, height: 50).position(x: p.x, y: p.y - 32)
                         .animation(.spring(response: 0.5, dampingFraction: 0.75), value: l.expStep)
                 }
             }
@@ -166,7 +166,7 @@ struct ExpeditionPopup: View {
         let cost = done ? 0 : Expedition.cost(l.expStep)
         return VStack(spacing: 6) {
             HStack(spacing: 6) {
-                Sprite("lg_moon_pearl").frame(width: 30, height: 30)
+                Sprite("pearl_icon").frame(width: 30, height: 30)
                 GameText(done ? L("exp_done") : "\(min(have, cost)) / \(cost)", size: 16, color: Theme.ink, outline: Theme.cream)
                     .frame(width: 80, alignment: .leading)
                 Spacer(minLength: 0)
