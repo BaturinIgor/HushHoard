@@ -61,3 +61,8 @@ for n in ["common", "rare", "epic", "legendary"]: put(f"{C}/ui_card_frames/frame
 put(f"{H}/logo.png", "logo", 900)
 for i in (0, 1, 2, 4): put(f"{H}/ui/map_nodes_{i}.png", f"node_{i}", 128)
 for n, m in [('por_owl', 480), ('por_goblin', 480), ('por_mama', 480), ('dialog_panel', 800)]: put(f"{H}/ui/{n}.png", n, m)
+# Expedition (prompts 96–103)
+for f in glob.glob(f"{H}/maps/map_*.png"): put(f, os.path.basename(f)[:-4], 1400, jpg=True)
+put(f"{H}/ui/node_big.png", "node_big", 200)
+for n in ["map_locked", "map_current", "map_done"]: put(f"{H}/ui/{n}.png", n, 160)
+for n, m in [("exp_token", 240), ("pearl_icon", 128), ("pearl_item", 176)]: put(f"{H}/ui/{n}.png", n, m)
