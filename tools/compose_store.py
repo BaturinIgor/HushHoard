@@ -7,13 +7,13 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT = os.path.join(ROOT, "HushHoard", "Resources", "Fonts", "YesevaOne-Regular.ttf")
 W, H = 1320, 2868
-ORDER = [  # (raw screen, EN caption, RU caption)
-    ("level", "Sort treasure\nonto the shelves", "Разложи клад\nпо полкам"),
-    ("boss", "Don't wake\nthe dragon!", "Не разбуди\nдракона!"),
+ORDER = [  # (raw screen, EN caption, RU caption): the hook first
+    ("boss", "Shh! Don't wake\nthe dragon", "Тсс! Не разбуди\nдракона"),
+    ("lose", "Too loud?\nHe wakes up!", "Шумно?\nОн проснётся!"),
+    ("level", "Sort treasure\nby threes", "Собирай клад\nпо три"),
     ("mech", "Ice, chains\nand padlocks", "Лёд, цепи\nи замки"),
-    ("win", "Three alike\nhit the hoard", "Три одинаковых\nи клад твой"),
+    ("expedition", "Quest for the\ngolden egg", "Поход за\nзолотым яйцом"),
     ("hall", "Restore the\ntreasure hall", "Восстанови\nзал сокровищ"),
-    ("event", "New treasure\nweek every week", "Неделя клада\nкаждую неделю"),
 ]
 LANGS = {"en": "en-US", "ru": "ru"}
 
@@ -44,7 +44,7 @@ def compose(raw, back, text):
 def main(raw_dir, backdrop, out):
     b = Image.open(backdrop).convert("RGB")
     r = max(W / b.width, H / b.height)
-    b = b.resize((int(b.width * r + 1), int(b.height * r + 1)), Image.LANCZOS)
+    b = b.resize((int(b.width * r + 1), int(b.height * r + 1)), Image.NEAREST)   # pixel art stays crisp
     b = b.crop(((b.width - W) // 2, (b.height - H) // 2, (b.width - W) // 2 + W, (b.height - H) // 2 + H))
     n = 0
     for lang, loc in LANGS.items():

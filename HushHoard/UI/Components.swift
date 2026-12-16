@@ -204,7 +204,7 @@ struct Popup<Content: View>: View {
                 .padding(.vertical, 30)
                 .frame(width: width)
                 .background(Stretch("panel_parchment", cap: 0.3))
-                .scaleEffect(shown ? 1 : 0.85)
+                .scaleEffect(shown ? 1 : 0.97)
                 .opacity(shown ? 1 : 0)
         }
         .onAppear { withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { shown = true } }

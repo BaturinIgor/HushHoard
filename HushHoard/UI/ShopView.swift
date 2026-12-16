@@ -32,7 +32,7 @@ struct PanelPopup<Content: View>: View {
                     .offset(x: 8, y: -8)
                 }
                 .frame(width: w)
-                .scaleEffect(shown ? 1 : 0.85)
+                .scaleEffect(shown ? 1 : 0.97)
                 .opacity(shown ? 1 : 0)
                 .position(x: g.size.width / 2, y: g.size.height / 2)
             }
