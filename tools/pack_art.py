@@ -41,3 +41,7 @@ for n in ["gold", "gem", "star", "heart"]: put(f"{C}/ui_icons/{n}.png", "ico_" +
 for n in ["undo", "shuffle", "settings", "shop", "album", "pause", "play"]: put(f"{C}/ui_actions/{n}.png", "act_" + n, 192)
 put(f"{C}/ui_badges/badge_number.png", "badge", 96)
 print(len(os.listdir(OUT)), "files")
+# Part 9 animation frames (dopamine FX)
+for f in glob.glob(f"{H}/fx/*.png"): put(f, "fx_" + os.path.basename(f)[:-4].replace("fx_", ""), 520)
+for n in ["keeper_breath", "keeper_yawn", "keeper_cheer_1", "keeper_cheer_2"]: put(f"{H}/{n}.png", n, 960)
+print(len(os.listdir(OUT)), "files after fx")

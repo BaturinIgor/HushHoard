@@ -94,6 +94,9 @@ struct LevelView: View {
     @State private var flies: [Fly] = []
     @State private var bursts: [Burst] = []
     @State private var comboText: String?
+    @State private var comboBadge = 1
+    @State private var iceBreaks: [Burst] = []
+    @State private var hintSlot: Slot?
     @State private var dragonHappy = false
     @State private var showEnd = false
     @State private var started = Date()
@@ -109,9 +112,11 @@ struct LevelView: View {
                 Backdrop(def.background)
                 hud(geo, width: g.size.width)
                 keeper(geo)
+                hoardPile(geo)
                 shelves(geo)
                 items(geo)
                 fx(geo)
+                hintGlove(geo)
                 bar(geo, width: g.size.width)
                 if let d = dragging, let it = session.shelves[safe: d.shelf]?.front[d.pos] {
                     Sprite(it.kind)
@@ -121,7 +126,10 @@ struct LevelView: View {
                         .zIndex(30)
                 }
                 if let t = comboText {
-                    GameText(t, size: 34, color: Color(red: 1, green: 0.86, blue: 0.35), title: true)
+                    HStack(spacing: 6) {
+                        Sprite("fx_combo_\(comboBadge)").frame(width: 58, height: 58)
+                        GameText(t, size: 32, color: Color(red: 1, green: 0.86, blue: 0.35), title: true)
+                    }
                         .frame(width: g.size.width - 32)
                         .position(x: g.size.width / 2, y: geo.keeper.midY)
                         .transition(.scale.combined(with: .opacity))
@@ -136,6 +144,7 @@ struct LevelView: View {
         .onAppear {
             started = Date()
             if session.state != .playing { dragonHappy = session.state == .won; showEnd = true }
+            if level <= 2, let m = LevelGen.solution(def)?.first { hintSlot = Slot(shelf: m.0, pos: m.1) }
             Track.levelStart(level, items: session.totalItems, noise: def.noise)
         }
         .onChange(of: session.state) { st in
@@ -185,16 +194,56 @@ struct LevelView: View {
 
     private func keeper(_ geo: BoardGeo) -> some View {
         let f = session.noiseFraction
-        let name: String = dragonHappy ? "keeper_happy"
-            : session.state == .woke ? "keeper_awake"
-            : f >= 0.6 ? "keeper_stir" : "keeper_sleep"
-        return Sprite(name)
-            .frame(width: geo.keeper.width, height: geo.keeper.height)
-            .modifier(Breathe(active: name == "keeper_sleep"))
-            .modifier(Shake(active: name == "keeper_stir"))
-            .position(x: geo.keeper.midX, y: geo.keeper.midY)
-            .allowsHitTesting(false)
-            .zIndex(3)
+        return TimelineView(.periodic(from: .now, by: 0.7)) { ctx in
+            let tick = Int(ctx.date.timeIntervalSinceReferenceDate / 0.7)
+            let name: String = dragonHappy ? (tick % 2 == 0 ? "keeper_cheer_1" : "keeper_cheer_2")
+                : session.state == .woke ? "keeper_awake"
+                : f >= 0.85 ? (tick % 4 < 2 ? "keeper_yawn" : "keeper_stir")
+                : f >= 0.6 ? "keeper_stir"
+                : (tick % 4 < 2 ? "keeper_sleep" : "keeper_breath")
+            Sprite(name)
+                .frame(width: geo.keeper.width, height: geo.keeper.height)
+                .modifier(Shake(active: name == "keeper_stir"))
+        }
+        .modifier(Breathe(active: !dragonHappy && f < 0.6))
+        .position(x: geo.keeper.midX, y: geo.keeper.midY)
+        .allowsHitTesting(false)
+        .zIndex(3)
+    }
+
+    /// Pile of treasure next to the dragon grows as the level is cleared.
+    private func hoardPile(_ geo: BoardGeo) -> some View {
+        let total = max(1, session.totalItems)
+        let p = 1 - Double(session.itemsLeft) / Double(total)
+        let stage = p >= 0.9 ? 4 : p >= 0.62 ? 3 : p >= 0.3 ? 2 : p > 0 ? 1 : 0
+        let w = geo.keeper.width * 0.24
+        return ZStack {
+            if stage > 0 {
+                Sprite("fx_hoard_pile_\(stage)")
+                    .id(stage)
+                    .transition(.scale(scale: 0.5, anchor: .bottom).combined(with: .opacity))
+            }
+        }
+        .frame(width: w, height: w * 0.8, alignment: .bottom)
+        .position(x: geo.keeper.minX + w * 0.45, y: geo.keeper.maxY - geo.keeper.height * 0.2 - w * 0.4)
+        .animation(.spring(response: 0.45, dampingFraction: 0.55), value: stage)
+        .allowsHitTesting(false)
+        .zIndex(2.5)
+    }
+
+    /// Golden glove pointing at the first good move on the first levels.
+    @ViewBuilder
+    private func hintGlove(_ geo: BoardGeo) -> some View {
+        if let h = hintSlot, session.moves == 0, session.state == .playing, !showEnd {
+            let (c, size) = geo.item(h.shelf, pos: h.pos, back: false)
+            Sprite("fx_hint_1")
+                .frame(width: size * 0.9, height: size * 0.9)
+                .rotationEffect(.degrees(-20))
+                .bob(8, period: 0.6)
+                .position(x: c.x + size * 0.35, y: c.y + size * 0.55)
+                .allowsHitTesting(false)
+                .zIndex(7)
+        }
     }
 
     // MARK: shelves
@@ -316,13 +365,19 @@ struct LevelView: View {
         bursts.append(Burst(rect: geo.shelfRect(shelf), combo: r.combo))
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         if r.combo >= 2 {
+            comboBadge = min(4, r.combo - 1)
             withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { comboText = L("combo_\(min(5, r.combo))") }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { withAnimation(.easeIn(duration: 0.25)) { comboText = nil } }
+        }
+        for i in r.iceCracked where session.shelves[i].ice == 0 {
+            iceBreaks.append(Burst(rect: geo.shelfRect(i), combo: 0))
+            Haptic.thud()
         }
         let ids = Set(list.map(\.id))
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
             flies.removeAll { ids.contains($0.id) }
             bursts.removeAll { $0.rect == geo.shelfRect(shelf) }
+            iceBreaks.removeAll()
         }
     }
 
@@ -331,6 +386,9 @@ struct LevelView: View {
             Color.clear.onAppear { lastGeo = geo }.onChange(of: geo.sw) { _ in lastGeo = geo }
             ForEach(bursts) { b in
                 BurstView(rect: b.rect)
+            }
+            ForEach(iceBreaks) { b in
+                IceBreakView(rect: b.rect)
             }
             ForEach(flies) { f in
                 FlyView(kind: f.kind, from: f.from, to: CGPoint(x: geo.keeper.midX, y: geo.keeper.midY + geo.keeper.height * 0.1),
@@ -418,6 +476,7 @@ struct WinPopup: View {
     let coins: Int
     let width: CGFloat
     @State private var spin = false
+    @State private var fountain = false
 
     var body: some View {
         Popup(width: width) {
@@ -426,10 +485,21 @@ struct WinPopup: View {
                     .frame(width: width * 0.9, height: width * 0.9)
                     .rotationEffect(.degrees(spin ? 360 : 0))
                     .opacity(0.9)
-                Sprite("keeper_happy").frame(width: width * 0.62)
+                Sprite("fx_coin_fountain")
+                    .frame(width: width * 0.5, height: width * 0.62)
+                    .scaleEffect(x: 1, y: fountain ? 1 : 0.05, anchor: .bottom)
+                    .opacity(fountain ? 1 : 0)
+                    .offset(y: -width * 0.06)
+                TimelineView(.periodic(from: .now, by: 0.35)) { ctx in
+                    let t = Int(ctx.date.timeIntervalSinceReferenceDate / 0.35)
+                    Sprite(t % 2 == 0 ? "keeper_cheer_1" : "keeper_cheer_2").frame(width: width * 0.66)
+                }
             }
             .frame(height: width * 0.5)
-            .onAppear { withAnimation(.linear(duration: 14).repeatForever(autoreverses: false)) { spin = true } }
+            .onAppear {
+                withAnimation(.linear(duration: 14).repeatForever(autoreverses: false)) { spin = true }
+                withAnimation(.spring(response: 0.6, dampingFraction: 0.55).delay(0.2)) { fountain = true }
+            }
             ZStack {
                 Sprite("victory_ribbon").frame(width: width - 20)
                 GameText(L("win_title"), size: 26, title: true).offset(y: -4).frame(width: width - 110)
@@ -485,6 +555,28 @@ private struct BurstView: View {
                 .position(x: rect.midX, y: rect.minY + rect.height * 0.3)
         }
         .onAppear { withAnimation(.easeOut(duration: 0.6)) { go = true } }
+    }
+}
+
+/// Ice cracks, then bursts into shards.
+private struct IceBreakView: View {
+    let rect: CGRect
+    @State private var burst = false
+    @State private var go = false
+
+    var body: some View {
+        ZStack {
+            Sprite("fx_ice_1").opacity(burst ? 0 : 1)
+            Sprite("fx_ice_2").scaleEffect(go ? 1.35 : 0.8).opacity(burst ? (go ? 0 : 1) : 0)
+        }
+        .frame(width: rect.width * 0.9, height: rect.height * 0.8)
+        .position(x: rect.midX, y: rect.midY + rect.height * 0.1)
+        .onAppear {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                burst = true
+                withAnimation(.easeOut(duration: 0.5)) { go = true }
+            }
+        }
     }
 }
 
