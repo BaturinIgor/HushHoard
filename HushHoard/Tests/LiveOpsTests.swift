@@ -84,14 +84,15 @@ final class LiveOpsTests: XCTestCase {
         let p = player(level: 30)
         p.onTriples(60)
         for _ in 0..<8 { p.onWin(stars: 3, boosters: 0) }
-        // The supplies cycle and the expedition end with everything unclaimed.
-        p.update { s in var l = p.live(); l.supId -= 1; l.expId -= 1; s.live = l }
+        // Fifteen days later: the supplies cycle and the expedition ended with everything unclaimed.
+        p.update { $0.live = p.live() }
+        let later = Date().addingTimeInterval(15 * 86_400)
         let coins = p.save.coins
-        let r = p.settleLive()
+        let r = p.settleLive(later)
         XCTAssertNotNil(r)
         XCTAssertEqual(p.save.coins, coins + (r?.coins ?? 0))
         XCTAssertGreaterThanOrEqual(r?.coins ?? 0, 3 * Supplies.taskCoins + Supplies.chest.coins)
-        XCTAssertNil(p.settleLive(), "paid out once")
+        XCTAssertNil(p.settleLive(later), "paid out once")
     }
 
     func testOldSaveDecodes() throws {
