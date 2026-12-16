@@ -150,7 +150,8 @@ enum LevelGen {
         var rng = SplitMix(seed &+ UInt64(def.number))
         var best: Int?
         for _ in 0..<4 {
-            if let p = Sim(def.shelves).play(&rng), best == nil || p < best! { best = p }
+            var sim = Sim(def.shelves)
+            if let p = sim.play(&rng), best == nil || p < best! { best = p }
         }
         return best
     }
