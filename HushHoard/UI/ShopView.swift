@@ -99,7 +99,7 @@ struct ShopPopup: View {
                 HStack(spacing: 6) {
                     Sprite("offer_starter").frame(width: 56, height: 50)
                     VStack(spacing: 2) {
-                        GameText(L("starter"), size: 15, lines: 2)
+                        GameText(L("starter"), size: 14)
                         GameText(L("starter_sub"), size: 12, lines: 2)
                     }
                     .frame(width: width - 56 - 72 - 30)
@@ -333,7 +333,7 @@ struct DailyPopup: View {
         } else {
             PanelPopup(close: close) { w in
                 GameText(L("daily"), size: 26, title: true)
-                GameText(L("daily_sub"), size: 14, color: Theme.ink, outline: Theme.cream)
+                GameText(L("daily_sub"), size: 14, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
                 let cell = floor((w - 24) / 4)
                 VStack(spacing: 8) {
                     HStack(spacing: 8) { ForEach(0..<4) { dayCell($0, size: cell) } }
