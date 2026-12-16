@@ -1,0 +1,32 @@
+{
+ "app": "Hush Hoard",
+ "version": "1.0",
+ "updated": "2026-12-16",
+ "limits": {
+  "name": 30,
+  "subtitle": 30,
+  "promotional_text": 170,
+  "description": 4000,
+  "keywords_utf8_bytes": 100
+ },
+ "support_url": "https://baturinigor.github.io/hush-hoard/",
+ "privacy_url": "https://baturinigor.github.io/hush-hoard/privacy.html",
+ "locales": {
+  "en-US": {
+   "language": "English (U.S.)",
+   "name": "Hush Hoard: Treasure Sort",
+   "subtitle": "Sort gold, let the dragon nap",
+   "promotional_text": "A sleepy dragon, a messy hoard and 600 cozy levels. Sort crowns, gems and goblets into threes, but keep it quiet or the dragon wakes up!",
+   "keywords": "sort,puzzle,match 3,goods,triple,tidy,organize,dragon,treasure,cozy,pixel,relax,shelf,merge,brain",
+   "description": "Shh... the dragon is asleep on its hoard. Can you tidy the treasure without waking it?\n\nHush Hoard is a cozy pixel-art sorting puzzle. Drag crowns, goblets, gems and rings between the shelves and line up three of a kind to clear them. Every move without a match makes a little noise. Fill the noise meter and the dragon wakes up!\n\nWHY YOU'LL LOVE IT\n• A calm, satisfying sort: three in a row, pop, and the next row steps forward\n• A sleepy dragon who yawns, stirs, peeks and cheers when you win\n• 600 checked levels in 8 worlds: forge, ice cave, pirate cove, tomb, sky, ship and a haunted crypt\n• New twists as you go: ice, hidden back rows, chains and padlocked shelves opened with golden keys\n• Restore the treasure hall: chandeliers, banners, a fountain and a throne, all bought with your stars\n• Treasure album: open chests, collect cards and finish sets for big rewards\n• Daily gifts, win streaks and Game Center ranks\n• Free rescue when you get stuck, plus undo, shuffle and lullaby boosters\n\nPlay offline, no timer, no rush. Just you, the treasure and a dragon who really needs its nap.\n\nHush Hoard is free to play. Optional in-app purchases are available."
+  },
+  "ru": {
+   "language": "Russian",
+   "name": "Hush Hoard: Treasure Sort",
+   "subtitle": "Сортируй клад, не буди дракона",
+   "promotional_text": "Сонный дракон, гора сокровищ и 600 уютных уровней. Собирай короны, камни и кубки по три, но тихо, иначе дракон проснётся!",
+   "keywords": "сортировка,головоломка,три в ряд,дракон,клад,полки",
+   "description": "Тсс... дракон спит на своём кладе. Сможешь навести порядок в сокровищах и не разбудить его?\n\nHush Hoard — уютная пиксельная головоломка-сортировка. Перетаскивай короны, кубки, камни и кольца между полками и собирай по три одинаковых, чтобы они исчезли. Каждый ход без тройки немного шумит. Заполнишь шкалу шума, и дракон проснётся!\n\nЗА ЧТО ЕЁ ЛЮБЯТ\n• Спокойная и приятная сортировка: три в ряд, хлоп, и следующий ряд выходит вперёд\n• Сонный дракон зевает, ворочается, подглядывает и радуется твоей победе\n• 600 проверенных уровней в 8 мирах: кузня, ледяная пещера, пиратская бухта, гробница, небо, корабль и склеп с привидениями\n• Новые фишки по ходу игры: лёд, скрытые задние ряды, цепи и полки под замком, которые открывают золотые ключи\n• Восстанови зал сокровищ: люстры, знамёна, фонтан и трон за звёзды\n• Альбом сокровищ: открывай сундуки, собирай карточки и наборы с большими наградами\n• Ежедневные подарки, серии побед и рейтинги Game Center\n• Бесплатное спасение, когда застрял, и бустеры: отмена, перемешивание и колыбельная\n\nИграй без интернета, без таймера и спешки. Только ты, сокровища и дракон, которому очень нужно поспать.\n\nИгра бесплатная, есть необязательные покупки."
+  }
+ }
+}

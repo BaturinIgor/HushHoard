@@ -56,3 +56,4 @@ for n in ["clock", "trophy", "chest_key"]: put(f"{C}/ui_icons/{n}.png", "ico_" +
 print(len(os.listdir(OUT)), "files after shop")
 for i in range(3): put(f"{H}/ui/chapter_seals_{i}.png", f"seal_{i}", 200)
 for n in ["common", "rare", "epic", "legendary"]: put(f"{C}/ui_card_frames/frame_{n}.png", "card_" + n, 220)
+put(f"{H}/logo.png", "logo", 900)

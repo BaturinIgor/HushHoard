@@ -100,6 +100,7 @@ final class Router: ObservableObject {
 struct RootView: View {
     @StateObject private var router = Router.shared
     @ObservedObject private var store = Store.shared
+    @State private var splash = !Track.isTesting
 
     var body: some View {
         ZStack {
@@ -140,6 +141,23 @@ struct RootView: View {
                 .transition(.opacity)
                 .allowsHitTesting(false)
                 .zIndex(100)
+            }
+            if splash {
+                ZStack {
+                    Backdrop("bg_cave")
+                    Color.black.opacity(0.35).ignoresSafeArea()
+                    GeometryReader { g in
+                        Sprite("logo").frame(width: min(g.size.width - 32, 520))
+                            .position(x: g.size.width / 2, y: g.size.height * 0.42)
+                    }
+                }
+                .transition(.opacity)
+                .zIndex(200)
+                .onAppear {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+                        withAnimation(.easeInOut(duration: 0.5)) { splash = false }
+                    }
+                }
             }
         }
     }
