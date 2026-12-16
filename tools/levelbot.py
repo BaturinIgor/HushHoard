@@ -68,8 +68,21 @@ def shape(n):
     hidden=1 if n>=21 and inch%2==1 else 0
     chains=0 if n<41 else (0 if inch%3==1 else 1+(n>100)+(boss))
     locks=0 if n<61 else (1 if inch%4 in (2,3) or boss else 0)+(1 if n>120 and boss else 0)
-    margin=(5 if n<20 else 5 if n<60 else 5)+(2 if rest else 0)+(1 if chains or locks else 0)-(1 if boss else 0)
-    return (4,3,k,6 if n<100 else 5 if n<300 else 4,ice,margin,hidden,chains,locks)
+    if n>60:
+        # at most two obstacle kinds per level, rotating, so boards stay readable on small phones
+        mix=[('ice','hidden'),('chains','hidden'),('ice','locks'),('chains','locks'),('ice','chains')][(n//7+inch)%5]
+        if boss: mix=('chains','locks')
+        if 'ice' not in mix: ice=0
+        elif ice==0: ice=1
+        if 'hidden' not in mix: hidden=0
+        if 'chains' not in mix: chains=0
+        elif chains==0: chains=1
+        if 'locks' not in mix: locks=0
+        elif locks==0: locks=1
+    rows=4
+    if n>40 and (rest or inch%5==1): rows=3; k=max(7,k-3)   # small deep cabinet: big items, fewer kinds
+    margin=5+(2 if rest else 0)+(1 if chains or locks else 0)-(1 if boss else 0)
+    return (rows,3,k,6 if n<100 else 5 if n<300 else 4,ice,margin,hidden,chains,locks)
 def build(sh,rng):
     r,c,kn,empty,ice,_,hidden,chains,locks=sh; cells=r*c
     pool=rng.sample(range(16),kn)
