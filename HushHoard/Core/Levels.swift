@@ -86,15 +86,15 @@ enum LevelGen {
         let chapter = Chapters.index(level: n)
         let kinds = Chapters.all[chapter].kinds
         var best: (LevelDef, Int)?
-        for attempt in 0..<40 {
+        for attempt in 0..<12 {
             var rng = SplitMix(UInt64(n) * 7919 + UInt64(attempt) * 104_729)
             guard let shelves = build(sh, kinds: kinds, rng: &rng) else { continue }
             let probe = LevelDef(number: n, rows: sh.r, cols: sh.c, shelves: shelves, noise: 999, chapter: chapter)
-            guard let peak = botPeak(probe) else { continue }
+            guard let peak = botPeak(probe, seed: UInt64(attempt)) else { continue }
             let def = LevelDef(number: n, rows: sh.r, cols: sh.c, shelves: shelves, noise: max(8, peak + sh.margin), chapter: chapter)
             // prefer a level whose bot run is tense but not silly
             if best == nil || abs(peak - 10) < abs(best!.1 - 10) { best = (def, peak) }
-            if peak >= 6 && peak <= 14 { break }
+            if n <= 10 || (peak >= 5 && peak <= 14) { break }
         }
         if let b = best { return b.0 }
         // never expected: an easy fallback level
@@ -145,16 +145,113 @@ enum LevelGen {
         return shelves
     }
 
-    /// Plays the level with the hint bot. Returns the loudest noise reached, nil if the bot gets stuck.
-    static func botPeak(_ def: LevelDef) -> Int? {
-        let s = GameSession(def: def)
-        var peak = 0
-        for _ in 0..<400 {
-            guard s.state == .playing else { break }
-            guard let (from, to) = s.hintMove() else { return nil }
-            s.move(from, to: to)
-            peak = max(peak, s.noise)
+    /// Plays the level with a careful bot (4 tries). Returns the quietest loudest-noise of a won run, nil if never won.
+    static func botPeak(_ def: LevelDef, seed: UInt64 = 1) -> Int? {
+        var rng = SplitMix(seed &+ UInt64(def.number))
+        var best: Int?
+        for _ in 0..<4 {
+            if let p = Sim(def.shelves).play(&rng), best == nil || p < best! { best = p }
         }
-        return s.state == .won ? peak : nil
+        return best
+    }
+}
+
+extension LevelGen {
+    /// A winning move list for the level (tests, screenshots), or nil.
+    static func solution(_ def: LevelDef) -> [(Int, Int, Int)]? {
+        for seed in 0..<12 {
+            var rng = SplitMix(UInt64(seed) &+ UInt64(def.number))
+            var sim = Sim(def.shelves)
+            if sim.play(&rng) != nil { return sim.path }
+        }
+        return nil
+    }
+}
+
+/// Light copy of the rules for the level bot (no UI, no history).
+struct Sim {
+    var shelves: [Shelf]
+    var noise = 0
+    var path: [(Int, Int, Int)] = []
+    var won: Bool { shelves.allSatisfy { $0.itemCount == 0 } }
+
+    init(_ s: [Shelf]) { shelves = s }
+
+    func canDrop(_ i: Int) -> Bool { shelves[i].ice == 0 && shelves[i].freeSlot != nil }
+
+    mutating func apply(_ m: (Int, Int, Int)) {
+        let (a, k, t) = m
+        path.append(m)
+        let slot = shelves[t].freeSlot!
+        shelves[t].front[slot] = shelves[a].front[k]
+        shelves[a].front[k] = nil
+        step(a)
+        if LevelGen.isTriple(shelves[t].front) {
+            shelves[t].front = [nil, nil, nil]
+            noise = max(0, noise - 2)
+            for i in shelves.indices where shelves[i].ice > 0 { shelves[i].ice -= 1 }
+            step(t)
+        } else {
+            noise += 1
+        }
+    }
+
+    private mutating func step(_ i: Int) {
+        while shelves[i].isFrontEmpty, !shelves[i].backs.isEmpty { shelves[i].front = shelves[i].backs.removeFirst() }
+    }
+
+    func moves() -> [(Int, Int, Int)] {
+        var out: [(Int, Int, Int)] = []
+        let targets = shelves.indices.filter(canDrop)
+        for a in shelves.indices where shelves[a].ice == 0 {
+            for k in 0..<3 where shelves[a].front[k] != nil {
+                for t in targets where t != a { out.append((a, k, t)) }
+            }
+        }
+        return out
+    }
+
+    /// How good a move looks to a careful player.
+    func score(_ m: (Int, Int, Int)) -> Double {
+        let (a, k, t) = m
+        guard let kind = shelves[a].front[k]?.kind else { return -999 }
+        let src = shelves[a].front.compactMap { $0?.kind }, dst = shelves[t].front.compactMap { $0?.kind }
+        var sc = 0.0
+        if dst.count == 2 && dst[0] == kind && dst[1] == kind { sc += 100 }
+        else if dst.count == 1 && dst[0] == kind { sc += 25 }
+        else if dst.isEmpty { sc += 4 }
+        else { sc -= 12 }
+        if src.count == 1 && !shelves[a].backs.isEmpty { sc += 18 }
+        if src.filter({ $0 == kind }).count == 2 { sc -= 30 }
+        if src.count == 3 && src.filter({ $0 == kind }).count == 1 && Set(src).count == 2 { sc += 20 }
+        return sc
+    }
+
+    private var key: [Int] {
+        var h: [Int] = []
+        for s in shelves { h += s.front.map { $0.map { $0.kind.hashValue } ?? 0 }; h.append(s.backs.count); h.append(s.ice) }
+        return h
+    }
+
+    /// One run; returns the loudest noise if won.
+    mutating func play(_ rng: inout SplitMix, limit: Int = 300) -> Int? {
+        var peak = 0
+        var seen = Set<[Int]>()
+        for _ in 0..<limit {
+            if won { return peak }
+            let ms = moves()
+            if ms.isEmpty { return nil }
+            let ranked = ms.map { ($0, score($0) + Double(rng.next() % 3000) / 1000) }.sorted { $0.1 > $1.1 }
+            var done = false
+            for (m, _) in ranked.prefix(6) {
+                var next = self
+                next.apply(m)
+                let k = next.key
+                if !seen.contains(k) { seen.insert(k); self = next; done = true; break }
+            }
+            if !done { apply(ranked[0].0) }
+            peak = max(peak, noise)
+        }
+        return won ? peak : nil
     }
 }

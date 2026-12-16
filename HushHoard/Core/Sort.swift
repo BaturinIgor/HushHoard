@@ -193,32 +193,11 @@ final class GameSession: ObservableObject {
 
     // MARK: test / bot helpers
 
-    /// The best move a careful player sees: complete a triple, else build a pair, else any legal move.
+    /// The move a careful player would make next (used by tests and screenshots).
     func hintMove() -> (Slot, Int)? {
-        let fronts: [(Slot, Item)] = shelves.indices.flatMap { i in
-            shelves[i].ice > 0 ? [] : (0..<3).compactMap { k in shelves[i].front[k].map { (Slot(shelf: i, pos: k), $0) } }
-        }
-        for i in shelves.indices where canDrop(on: i) {
-            let f = shelves[i].front.compactMap { $0 }
-            if f.count == 2, f[0].kind == f[1].kind, let src = fronts.first(where: { $0.1.kind == f[0].kind && $0.0.shelf != i }) {
-                return (src.0, i)
-            }
-        }
-        for i in shelves.indices where canDrop(on: i) {
-            let f = shelves[i].front.compactMap { $0 }
-            if f.count == 1, let src = fronts.first(where: { $0.1.kind == f[0].kind && $0.0.shelf != i
-                && shelves[$0.0.shelf].front.compactMap({ $0 }).count != 2 }) {
-                return (src.0, i)
-            }
-        }
-        // free a shelf: move a lone item from a shelf that would then step forward
-        for (s, _) in fronts where shelves[s.shelf].front.compactMap({ $0 }).count == 1 && !shelves[s.shelf].backs.isEmpty {
-            if let t = shelves.indices.first(where: { $0 != s.shelf && canDrop(on: $0) }) { return (s, t) }
-        }
-        for (s, _) in fronts {
-            if let t = shelves.indices.first(where: { $0 != s.shelf && canDrop(on: $0) }) { return (s, t) }
-        }
-        return nil
+        let sim = Sim(shelves)
+        guard let m = sim.moves().max(by: { sim.score($0) < sim.score($1) }) else { return nil }
+        return (Slot(shelf: m.0, pos: m.1), m.2)
     }
 }
 

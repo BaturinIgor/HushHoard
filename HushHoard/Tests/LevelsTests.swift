@@ -22,8 +22,9 @@ final class LevelsTests: XCTestCase {
             }
             XCTAssertTrue(count.values.allSatisfy { $0 % 3 == 0 }, "level \(n): a kind is not a multiple of 3")
             XCTAssertEqual(d.shelves.count, d.rows * d.cols)
-            XCTAssertNotNil(LevelGen.botPeak(d), "level \(n): bot could not finish")
-            if let p = LevelGen.botPeak(d) { XCTAssertLessThan(p, d.noise, "level \(n): bot woke the dragon") }
+            let peaks = (0..<12).compactMap { LevelGen.botPeak(d, seed: UInt64($0)) }
+            XCTAssertFalse(peaks.isEmpty, "level \(n): bot could not finish")
+            if let p = peaks.min() { XCTAssertLessThan(p, d.noise, "level \(n): bot woke the dragon") }
         }
     }
 

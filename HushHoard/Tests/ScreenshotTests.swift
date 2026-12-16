@@ -25,7 +25,9 @@ final class ScreenshotTests: XCTestCase {
 
     private func session(level: Int, moves: Int) -> GameSession {
         let s = GameSession(def: LevelGen.level(level))
-        for _ in 0..<moves { if let (f, t) = s.hintMove(), s.state == .playing { s.move(f, to: t) } }
+        for m in (LevelGen.solution(s.def) ?? []).prefix(moves) where s.state == .playing {
+            s.move(Slot(shelf: m.0, pos: m.1), to: m.2)
+        }
         return s
     }
 
