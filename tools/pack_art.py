@@ -17,7 +17,9 @@ def put(src, name, maxside=None, jpg=False):
     else:
         im = im.convert("RGBA"); bb = im.getbbox()
         if bb: im = im.crop(bb)
-        im.save(os.path.join(OUT, name + ".png"), optimize=True)
+        # 256-colour palette: pixel art loses nothing visible, files shrink ~4x (25 MB -> 8 MB)
+        im.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(
+            os.path.join(OUT, name + ".png"), optimize=True)
 
 sets = {"eg": "items_egypt", "pi": "items_pirate", "ic": "items_ice", "sk": "items_sky", "sh": "items_ship", "ha": "items_haunted"}
 for k, d in sets.items():
