@@ -101,6 +101,8 @@ struct LevelView: View {
     @State private var showEnd = false
     @State private var started = Date()
     @State private var boostersUsed = 0
+    @State private var result: WinResult?
+    @State private var noiseFloat: (text: String, id: Int)?
 
     private var def: LevelDef { session.def }
 
@@ -155,9 +157,13 @@ struct LevelView: View {
                            boosters: boostersUsed, seconds: Int(Date().timeIntervalSince(started)))
             if st == .won {
                 dragonHappy = true
-                let coins = Player.winCoins(level: level, noiseLeftFraction: 1 - session.noiseFraction)
-                Player.shared.win(level: level, coins: coins)
+                let stars = session.stars
+                let coins = Player.winCoins(level: level, stars: stars)
+                let r = Player.shared.win(level: level, coins: coins, stars: stars)
+                result = WinResult(coins: coins, stars: stars, gained: r.stars, streak: Player.shared.save.streak,
+                                   streakCoins: r.streakReward?.coins ?? 0, streakBoosters: r.streakReward?.boosters ?? [:])
                 Track.earn("coins", coins, from: "level_win")
+                Track.log("level_stars", ["level": level, "stars": stars, "streak": Player.shared.save.streak])
                 Haptic.win()
                 Sound.shared.duck(3)
                 Sound.shared.play(.fanfare)
@@ -165,7 +171,6 @@ struct LevelView: View {
                 Haptic.thud()
                 Sound.shared.play(.fail)
                 Player.shared.lose()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { Router.shared.maybeOffer(minLevel: 3) }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + (st == .won ? 0.9 : 0.5)) {
                 withAnimation(.easeOut(duration: 0.25)) { showEnd = true }
@@ -188,7 +193,15 @@ struct LevelView: View {
             }
             .buttonStyle(PressStyle())
             Spacer(minLength: 0)
-            NoiseMeter(fraction: session.noiseFraction, width: meterW)
+            NoiseMeter(fraction: session.noiseFraction, width: meterW, value: session.noise, limit: session.maxNoise)
+                .overlay(alignment: .bottom) {
+                    if let f = noiseFloat {
+                        GameText(f.text, size: 18, color: f.text == "+1" ? Color(red: 1, green: 0.55, blue: 0.45) : Color(red: 0.6, green: 1, blue: 0.6))
+                            .offset(y: 22)
+                            .id(f.id)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                }
             Spacer(minLength: 0)
             CurrencyPill(icon: "ico_gold", value: fmt(player.save.coins), width: 96)
         }
@@ -353,6 +366,13 @@ struct LevelView: View {
         selected = nil
         guard r.placed else { Haptic.thud(); return }
         Haptic.tap()
+        if from.shelf != to {
+            let n = (noiseFloat?.id ?? 0) + 1
+            withAnimation(.easeOut(duration: 0.2)) { noiseFloat = (r.matchShelf != nil ? "−2" : "+1", n) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                if noiseFloat?.id == n { withAnimation(.easeIn(duration: 0.25)) { noiseFloat = nil } }
+            }
+        }
         if let m = r.matchShelf {
             Sound.shared.triple(combo: r.combo)
             celebrate(r, shelf: m, shelvesBefore: geoBefore)
@@ -416,13 +436,13 @@ struct LevelView: View {
 
     private func bar(_ geo: BoardGeo, width: CGFloat) -> some View {
         HStack(spacing: 22) {
-            BoosterButton(icon: "act_undo", count: player.booster("undo"), enabled: session.canUndo) {
+            BoosterButton(icon: "act_undo", count: player.booster("undo"), enabled: session.canUndo, price: 60) {
                 useBooster("undo", price: 60) { session.undo() }
             }
-            BoosterButton(icon: "act_shuffle", count: player.booster("shuffle"), enabled: session.state == .playing) {
+            BoosterButton(icon: "act_shuffle", count: player.booster("shuffle"), enabled: session.state == .playing, price: 90) {
                 useBooster("shuffle", price: 90) { withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) { session.shuffle() } }
             }
-            BoosterButton(icon: "booster_lullaby", count: player.booster("lullaby"), enabled: session.noise > 0 && session.state == .playing) {
+            BoosterButton(icon: "booster_lullaby", count: player.booster("lullaby"), enabled: session.noise > 0 && session.state == .playing, price: 120) {
                 useBooster("lullaby", price: 120) { session.lullaby() }
             }
         }
@@ -458,9 +478,11 @@ struct LevelView: View {
     private func endPopup(width: CGFloat) -> some View {
         switch session.state {
         case .won:
-            WinPopup(level: level, coins: Player.winCoins(level: level, noiseLeftFraction: 1 - session.noiseFraction), width: width)
+            WinPopup(level: level, result: result ?? WinResult(coins: 0, stars: session.stars, gained: 0, streak: 0,
+                                                                 streakCoins: 0, streakBoosters: [:]), width: width)
         case .woke, .stuck:
             let woke = session.state == .woke
+            let price = Player.continuePrice(session.continues)
             Popup(width: width) {
                 GameText(L(woke ? "woke_title" : "stuck_title"), size: 28, color: Theme.cream, title: true)
                 Sprite(woke ? "keeper_awake" : "keeper_stir").frame(width: width * 0.62, height: width * 0.26)
@@ -468,30 +490,87 @@ struct LevelView: View {
                     .font(Theme.font(17)).foregroundColor(Theme.ink)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                if session.matches > 0 {
+                    GameText(L("cleared_pct", Int(100 * (1 - Double(session.itemsLeft) / Double(max(1, session.totalItems))))),
+                             size: 15, color: Theme.ink, outline: Theme.cream)
+                }
                 if !session.rescued {
-                    ArtButton(art: "btn_gold", title: L(woke ? "rescue_lullaby" : "rescue_shuffle"), subtitle: L("free"),
-                              width: width - 64, height: 72) {
-                        withAnimation { showEnd = false }
-                        session.rescue()
+                    ArtButton(art: "btn_gold", title: L(woke ? "rescue_lullaby" : "rescue_helper"), subtitle: L("free"),
+                              width: width - 64, height: 72) { doRescue() }
+                        .pulse(0.04)
+                } else {
+                    ArtButton(art: "btn_gold", title: L(woke ? "rescue_lullaby" : "rescue_helper"), subtitle: L("for_coins", price),
+                              icon: "ico_gold", width: width - 64, height: 72) {
+                        if Player.shared.spend(price) {
+                            Track.spend("coins", price, on: "continue")
+                            session.continues += 1
+                            doRescue()
+                        } else {
+                            Router.shared.show(.shop)
+                        }
                     }
                 }
-                ArtButton(art: "btn_red", title: L("retry"), width: width - 64, height: 62) {
-                    Router.shared.go(.hall)
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { Router.shared.go(.level(level)) }
+                HStack(spacing: 10) {
+                    ArtButton(art: "btn_red", title: L("retry"), width: (width - 74) / 2, height: 58) {
+                        Router.shared.replay(level)
+                    }
+                    ArtButton(art: "btn_wood", title: L("home"), width: (width - 74) / 2, height: 58) {
+                        Router.shared.go(.hall)
+                    }
+                }
+                if !Player.shared.save.starterBought && level >= 3 {
+                    Button { Router.shared.show(.starter) } label: {
+                        HStack(spacing: 6) {
+                            Sprite("offer_starter").frame(width: 40, height: 34)
+                            GameText(L("starter") + " · " + Store.shared.price(.starter), size: 14, color: Theme.ink, outline: Theme.cream)
+                        }
+                    }
+                    .buttonStyle(PressStyle())
                 }
             }
         case .playing:
             EmptyView()
         }
     }
+
+    private func doRescue() {
+        withAnimation(.easeOut(duration: 0.2)) { showEnd = false }
+        let taken = session.rescue()
+        Track.log("rescue_use", ["level": level, "paid": session.continues])
+        if !taken.isEmpty {
+            Sound.shared.triple(combo: 1)
+            let geo = lastGeo
+            flies += taken.enumerated().map { k, it in
+                Fly(id: it.id, kind: it.kind, from: CGPoint(x: geo.keeper.midX + CGFloat(k - 1) * geo.sw * 0.4, y: geo.gy + geo.sh),
+                    size: geo.sw * 0.3, delay: Double(k) * 0.06)
+            }
+            let ids = Set(taken.map(\.id))
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { flies.removeAll { ids.contains($0.id) } }
+        } else {
+            Sound.shared.play(.reveal)
+        }
+        if session.state != .playing {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { withAnimation { showEnd = true } }
+        }
+    }
+}
+
+struct WinResult: Equatable {
+    let coins: Int
+    let stars: Int
+    let gained: Int
+    let streak: Int
+    let streakCoins: Int
+    let streakBoosters: [String: Int]
 }
 
 struct WinPopup: View {
     let level: Int
-    let coins: Int
+    let result: WinResult
     let width: CGFloat
     @State private var spin = false
     @State private var fountain = false
+    @State private var shownStars = 0
 
     var body: some View {
         Popup(width: width) {
@@ -507,27 +586,55 @@ struct WinPopup: View {
                     .offset(y: -width * 0.06)
                 TimelineView(.periodic(from: .now, by: 0.35)) { ctx in
                     let t = Int(ctx.date.timeIntervalSinceReferenceDate / 0.35)
-                    Sprite(t % 2 == 0 ? "keeper_cheer_1" : "keeper_cheer_2").frame(width: width * 0.66)
+                    Sprite(t % 2 == 0 ? "keeper_cheer_1" : "keeper_cheer_2").frame(width: width * 0.62)
                 }
             }
-            .frame(height: width * 0.5)
+            .frame(height: width * 0.44)
             .onAppear {
                 withAnimation(.linear(duration: 14).repeatForever(autoreverses: false)) { spin = true }
                 withAnimation(.spring(response: 0.6, dampingFraction: 0.55).delay(0.2)) { fountain = true }
-                for k in 0..<5 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 + Double(k) * 0.09) { Sound.shared.play(.coin, volume: 0.5, pitch: 1 + Float(k) * 0.06) } }
+                for k in 0..<result.stars {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35 + Double(k) * 0.28) {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.45)) { shownStars = k + 1 }
+                        Sound.shared.play(.chime, volume: 0.7, pitch: 1 + Float(k) * 0.12)
+                        Haptic.tap()
+                    }
+                }
+                for k in 0..<5 { DispatchQueue.main.asyncAfter(deadline: .now() + 1.3 + Double(k) * 0.09) { Sound.shared.play(.coin, volume: 0.5, pitch: 1 + Float(k) * 0.06) } }
             }
             ZStack {
                 Sprite("victory_ribbon").frame(width: width - 20)
                 GameText(L("win_title"), size: 26, title: true).offset(y: -4).frame(width: width - 110)
             }
-            HStack(spacing: 18) {
-                HStack(spacing: 4) { Sprite("ico_gold").frame(width: 34, height: 34); GameText(L("coins_won", coins), size: 24) }
-                HStack(spacing: 4) { Sprite("ico_star").frame(width: 34, height: 34); GameText("+1", size: 24) }
+            HStack(spacing: 6) {
+                ForEach(0..<3) { k in
+                    Sprite(k < shownStars ? "ui_stars_0" : "ui_stars_3")
+                        .frame(width: k == 1 ? 58 : 46, height: k == 1 ? 58 : 46)
+                        .scaleEffect(k < shownStars ? 1 : 0.8)
+                        .offset(y: k == 1 ? -8 : 0)
+                }
             }
-            ArtButton(art: "btn_green", title: L("next"), width: width - 64, height: 74) {
-                Router.shared.go(.hall)
+            HStack(spacing: 18) {
+                HStack(spacing: 4) { Sprite("ico_gold").frame(width: 32, height: 32); GameText("+\(result.coins + result.streakCoins)", size: 22) }
+                HStack(spacing: 4) { Sprite("ico_star").frame(width: 32, height: 32); GameText("+\(result.gained)", size: 22) }
+            }
+            if result.streak >= 2 {
+                HStack(spacing: 6) {
+                    Sprite("glow_streak").frame(width: 40, height: 20)
+                    GameText(result.streakCoins > 0 ? L("streak_chest", result.streak) : L("streak", result.streak), size: 15,
+                             color: Theme.ink, outline: Theme.cream)
+                }
+            }
+            ArtButton(art: "btn_green", title: L("next_level", level + 1), width: width - 64, height: 72) {
+                Router.shared.go(.level(level + 1))
             }
             .pulse(0.04)
+            Button { Router.shared.go(.hall) } label: {
+                GameText(Player.shared.nextHallStep.map { Player.shared.save.stars >= $0.cost } == true ? L("home_restore") : L("home"),
+                         size: 16, color: Theme.ink, outline: Theme.cream)
+                    .frame(width: width - 64, height: 36)
+            }
+            .buttonStyle(PressStyle())
         }
     }
 }

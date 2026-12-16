@@ -29,7 +29,7 @@ struct HushHoardApp: App {
                 }
         }
         .onChange(of: phase) { p in
-            if p == .background { Cloud.shared.flush() }
+            if p == .background { Cloud.shared.flush(); Notify.schedule() }
         }
     }
 }
@@ -41,13 +41,20 @@ enum Screen: Equatable {
 }
 
 /// Popups that can open over any screen.
-enum Sheet: Equatable { case shop, starter, daily, settings, chapters }
+enum Sheet: Equatable { case shop, starter, daily, settings, chapters, album }
 
 final class Router: ObservableObject {
     static let shared = Router()
     @Published var screen: Screen = Player.shared.save.level <= 1 ? .level(1) : .hall
     @Published var toast: String?
     @Published var popup: Sheet?
+    /// Bumped by replay() so the same level number builds a fresh session.
+    @Published var round = 0
+
+    func replay(_ n: Int) {
+        Track.log("level_retry", ["level": n])
+        withAnimation(.easeInOut(duration: 0.35)) { round += 1; screen = .level(n) }
+    }
 
     func show(_ s: Sheet?) {
         if let s { Track.screen("\(s)") }
@@ -98,7 +105,7 @@ struct RootView: View {
             case .hall:
                 HallView().transition(.opacity)
             case .level(let n):
-                LevelScreen(level: n).id(n).transition(.opacity)
+                LevelScreen(level: n).id("\(n)-\(router.round)").transition(.opacity)
             }
             if let p = router.popup {
                 Group {
@@ -108,6 +115,7 @@ struct RootView: View {
                     case .daily: DailyPopup { router.show(nil) }
                     case .settings: SettingsPopup { router.show(nil) }
                     case .chapters: ChaptersPopup { router.show(nil) }
+                    case .album: AlbumPopup { router.show(nil) }
                     }
                 }
                 .id(p)

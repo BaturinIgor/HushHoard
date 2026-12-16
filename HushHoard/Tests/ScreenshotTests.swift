@@ -50,6 +50,8 @@ final class ScreenshotTests: XCTestCase {
         list.append(("daily", over(DailyPopup {})))
         list.append(("settings", over(SettingsPopup {})))
         list.append(("chapters", over(ChaptersPopup {})))
+        list.append(("album", over(AlbumPopup {})))
+        list.append(("chest", over(ChestReveal(opening: Album.Opening(cards: ["pi_03", "pi_07", "tr_crown"], newCards: ["pi_03", "pi_07"], dupeCoins: 15, finishedSets: ["cave"])) {})))
         list.append(("reward", over(RewardPopup(art: "shop_coin_packs_2", coins: 12000, boosters: [:]) {})))
         return list
     }
@@ -63,6 +65,8 @@ final class ScreenshotTests: XCTestCase {
         defer { Player.shared.replace(saved) }
         var mid = PlayerSave()
         mid.level = 24; mid.stars = 3; mid.coins = 1240; mid.dailyDay = 2
+        mid.cards = Dictionary(uniqueKeysWithValues: (Chapters.all[0].kinds.prefix(11) + Chapters.all[1].kinds.prefix(5)).map { ($0, 1) })
+        mid.cards["tr_crown"] = 3; mid.streak = 4; mid.stars = 12
         mid.hall = ["carpet": 2, "chandelier": 2, "banners": 1, "window": 1, "armor": 1, "showcase": 1, "fountain": 1, "throne": 1]
         Player.shared.replace(mid)
 
@@ -88,7 +92,7 @@ final class ScreenshotTests: XCTestCase {
                     if width > Self.size.width + 0.5 {
                         tooWide.append("\(name) [\(lang) \(device)]: \(Int(width)) > \(Int(Self.size.width))")
                     }
-                    guard let img = snapshot(view, settle: name == "win" ? 2.5 : 1.2),
+                    guard let img = snapshot(view, settle: name == "win" || name == "chest" ? 2.5 : 1.2),
                           let data = img.jpegData(compressionQuality: 0.75) else { continue }
                     let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang)__\(device).jpg")
                     try data.write(to: url)

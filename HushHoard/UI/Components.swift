@@ -70,12 +70,24 @@ struct BoosterButton: View {
                     .frame(width: size, height: size)
                     .saturation(enabled ? 1 : 0)
                     .opacity(enabled ? 1 : 0.7)
-                ZStack {
-                    Sprite("badge")
-                    GameText(count > 0 ? "\(count)" : "+", size: size * 0.2)
+                if count > 0 || price == nil {
+                    ZStack {
+                        Sprite("badge")
+                        GameText(count > 0 ? "\(count)" : "+", size: size * 0.2)
+                    }
+                    .frame(width: size * 0.36, height: size * 0.36)
+                    .offset(x: size * 0.36, y: size * 0.34)
+                } else if let p = price {
+                    ZStack {
+                        Stretch("plate", cap: 0.3)
+                        HStack(spacing: 2) {
+                            Sprite("ico_gold").frame(width: 14, height: 14)
+                            GameText("\(p)", size: 12)
+                        }
+                    }
+                    .frame(width: 56, height: 24)
+                    .offset(y: size * 0.46)
                 }
-                .frame(width: size * 0.36, height: size * 0.36)
-                .offset(x: size * 0.36, y: size * 0.34)
             }
             .frame(width: size + 10, height: size + 10)
         }
@@ -86,21 +98,25 @@ struct BoosterButton: View {
 /// Round action icon (settings, map, gift, shop) with an optional red dot.
 struct IconButton: View {
     let icon: String
-    var size: CGFloat = 52
+    var label: String? = nil
+    var size: CGFloat = 48
     var dot = false
     let action: () -> Void
 
     var body: some View {
         Button(action: { Haptic.tap(); Sound.shared.play(.click); action() }) {
-            ZStack(alignment: .topTrailing) {
-                Sprite(icon).frame(width: size, height: size)
-                if dot {
-                    Sprite("badge").frame(width: size * 0.36, height: size * 0.36)
-                        .pulse(0.12)
-                        .offset(x: 4, y: -4)
+            VStack(spacing: 0) {
+                ZStack(alignment: .topTrailing) {
+                    Sprite(icon).frame(width: size, height: size)
+                    if dot {
+                        Sprite("badge").frame(width: size * 0.36, height: size * 0.36)
+                            .pulse(0.12)
+                            .offset(x: 4, y: -4)
+                    }
                 }
+                .frame(width: size + 4, height: size + 4)
+                if let l = label { GameText(l, size: 12).frame(width: size + 12) }
             }
-            .frame(width: size + 4, height: size + 4)
         }
         .buttonStyle(PressStyle())
     }
@@ -110,6 +126,8 @@ struct IconButton: View {
 struct NoiseMeter: View {
     let fraction: Double
     var width: CGFloat = 200
+    var value: Int? = nil
+    var limit: Int? = nil
 
     var body: some View {
         let h = width * Art.aspectInv("meter_frame")
@@ -122,6 +140,11 @@ struct NoiseMeter: View {
                 .offset(x: width * 0.08)
                 .animation(.spring(response: 0.45, dampingFraction: 0.7), value: fraction)
             Sprite("meter_frame").frame(width: width, height: h)
+            if let v = value, let l = limit {
+                GameText("\(v)/\(l)", size: max(12, h * 0.42))
+                    .frame(width: width * 0.84)
+                    .offset(x: width * 0.08)
+            }
             Sprite(fraction >= 0.999 ? "meter_icon_awake" : "meter_icon_sleep")
                 .frame(width: h * 1.5, height: h * 1.5)
                 .offset(x: -h * 0.6)

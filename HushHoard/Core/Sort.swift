@@ -51,7 +51,11 @@ final class GameSession: ObservableObject {
     @Published private(set) var matches = 0
     private(set) var history: [SessionSnapshot] = []
     private(set) var moves = 0
+    /// Highest noise reached; the win's stars come from it.
+    @Published private(set) var peakNoise = 0
     var rescued = false
+    /// Paid continues bought in this level (each costs more).
+    var continues = 0
 
     init(def: LevelDef) {
         self.def = def
@@ -79,8 +83,15 @@ final class GameSession: ObservableObject {
         var target = pos.flatMap { shelves[to].front[$0] == nil ? $0 : nil } ?? shelves[to].freeSlot
         if from.shelf == to { target = pos.flatMap { shelves[to].front[$0] == nil ? $0 : nil } }
         guard let t = target, !(from.shelf == to && from.pos == t) else { return r }
-        pushHistory()
         let item = shelves[from.shelf].front[from.pos]
+        if from.shelf == to {
+            // Tidying inside one shelf is free: no noise, no combo reset.
+            shelves[to].front[from.pos] = nil
+            shelves[to].front[t] = item
+            r.placed = true
+            return r
+        }
+        pushHistory()
         shelves[from.shelf].front[from.pos] = nil
         shelves[to].front[t] = item
         moves += 1
@@ -101,6 +112,7 @@ final class GameSession: ObservableObject {
         } else {
             combo = 0
             noise = min(def.noise, noise + 1)
+            peakNoise = max(peakNoise, noise)
         }
         evaluate()
         return r
@@ -181,17 +193,60 @@ final class GameSession: ObservableObject {
         if state == .woke { state = .playing }
     }
 
-    /// Rescue after a loss.
-    func rescue() {
+    /// Stars for a win: 3 if the dragon never got past half, 2 up to three quarters, else 1.
+    var stars: Int {
+        let f = Double(peakNoise) / Double(max(1, def.noise))
+        return f <= 0.5 ? 3 : f <= 0.75 ? 2 : 1
+    }
+
+    /// Rescue after a loss (free once, then paid continues). Returns the items given to the dragon.
+    @discardableResult
+    func rescue() -> [Item] {
         rescued = true
         switch state {
-        case .woke: noise = def.noise / 3; state = .playing
-        case .stuck: shuffle()
-        default: break
+        case .woke:
+            noise = def.noise / 3; state = .playing
+            return []
+        case .stuck:
+            let taken = takeTriple()
+            evaluate()
+            if state == .stuck { shuffle() }
+            return taken
+        default:
+            return []
         }
     }
 
+    /// The dragon's helper carries three alike to the hoard: the kind with most items in front rows.
+    private func takeTriple() -> [Item] {
+        var count: [String: Int] = [:], front: [String: Int] = [:]
+        for s in shelves {
+            for it in s.front.compactMap({ $0 }) { count[it.kind, default: 0] += 1; front[it.kind, default: 0] += 1 }
+            for l in s.backs { for it in l.compactMap({ $0 }) { count[it.kind, default: 0] += 1 } }
+        }
+        guard let kind = count.filter({ $0.value >= 3 }).keys.max(by: { (front[$0] ?? 0, $0) < (front[$1] ?? 0, $1) }) else { return [] }
+        var taken: [Item] = []
+        for i in shelves.indices where taken.count < 3 {
+            for k in 0..<3 where taken.count < 3 { if let it = shelves[i].front[k], it.kind == kind { taken.append(it); shelves[i].front[k] = nil } }
+        }
+        for i in shelves.indices where taken.count < 3 {
+            for l in shelves[i].backs.indices {
+                for k in 0..<3 where taken.count < 3 { if let it = shelves[i].backs[l][k], it.kind == kind { taken.append(it); shelves[i].backs[l][k] = nil } }
+            }
+        }
+        for i in shelves.indices {
+            shelves[i].backs.removeAll { $0.allSatisfy { $0 == nil } }
+            _ = stepForward(i)
+        }
+        state = .playing
+        combo = 0
+        return taken
+    }
+
     // MARK: test / bot helpers
+
+    /// Tests: re-check the board (a full board with no ready triple becomes .stuck).
+    func forceStuckForTest() { evaluate() }
 
     /// The move a careful player would make next (used by tests and screenshots).
     func hintMove() -> (Slot, Int)? {

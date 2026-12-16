@@ -101,11 +101,12 @@ struct HallView: View {
             }
             .frame(width: width - 32)
             HStack(spacing: 6) {
-                IconButton(icon: "act_settings") { Router.shared.show(.settings) }
-                IconButton(icon: "act_map") { Router.shared.show(.chapters) }
+                IconButton(icon: "act_settings", label: L("lbl_settings")) { Router.shared.show(.settings) }
+                IconButton(icon: "act_map", label: L("lbl_map")) { Router.shared.show(.chapters) }
+                IconButton(icon: "act_album", label: L("lbl_album"), dot: player.save.stars >= Album.chestCost && player.nextHallStep == nil) { Router.shared.show(.album) }
                 Spacer(minLength: 0)
-                IconButton(icon: "act_gift", dot: player.dailyReady) { Router.shared.show(.daily) }
-                IconButton(icon: "act_shop", dot: !player.save.starterBought && player.save.level >= 6) { Router.shared.show(.shop) }
+                IconButton(icon: "act_gift", label: L("lbl_gift"), dot: player.dailyReady) { Router.shared.show(.daily) }
+                IconButton(icon: "act_shop", label: L("lbl_shop"), dot: !player.save.starterBought && player.save.level >= 6) { Router.shared.show(.shop) }
             }
             .frame(width: width - 32)
             ZStack {
@@ -117,13 +118,19 @@ struct HallView: View {
             if let n = next {
                 let can = player.save.stars >= n.cost
                 ArtButton(art: "btn_gold", title: L("restore"),
-                          subtitle: can ? "★ \(n.cost)" : L("need_stars", n.cost - player.save.stars),
+                          subtitle: can ? "\(n.cost)" : L("need_stars", n.cost - player.save.stars),
                           icon: "ico_star", width: min(width - 32, 300), height: 70, enabled: can) {
                     restore()
                 }
                 .pulse(0.03, active: can)
             } else {
-                GameText(L("hall_done"), size: 20)
+                let can = player.save.stars >= Album.chestCost
+                ArtButton(art: "btn_gold", title: L("open_chest"),
+                          subtitle: can ? "\(Album.chestCost)" : L("need_stars", Album.chestCost - player.save.stars),
+                          icon: "ico_star", width: min(width - 32, 300), height: 70, enabled: can) {
+                    Router.shared.show(.album)
+                }
+                .pulse(0.03, active: can)
             }
             ArtButton(art: "btn_green", title: L("level_n", player.save.level), width: min(width - 32, 320), height: 84) {
                 Router.shared.go(.level(player.save.level))
@@ -139,7 +146,9 @@ struct HallView: View {
         Sound.shared.music(.hall)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             guard Router.shared.popup == nil, Router.shared.screen == .hall, !Services.isTesting else { return }
-            if player.dailyReady && player.save.level >= 3 { Router.shared.show(.daily) } else { Router.shared.maybeOffer() }
+            if player.dailyReady && player.save.level >= 3 { Router.shared.show(.daily) }
+            else if player.save.level >= 4 && !player.save.notifyAsked { Notify.ask() }
+            else { Router.shared.maybeOffer() }
         }
     }
 

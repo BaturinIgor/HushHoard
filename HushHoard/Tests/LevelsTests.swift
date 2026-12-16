@@ -92,4 +92,53 @@ final class LevelsTests: XCTestCase {
         XCTAssertEqual(n, Hall.objects.count * Hall.stages)
         XCTAssertNil(p.nextHallStep)
     }
+
+    func testStuckRescueFreesRoom() {
+        // Two full shelves, no free slot, no ready triple: stuck. Rescue must free room and play on.
+        var a = Shelf(); a.front = [Item(id: 1, kind: "x"), Item(id: 2, kind: "y"), Item(id: 3, kind: "x")]
+        var b = Shelf(); b.front = [Item(id: 4, kind: "y"), Item(id: 5, kind: "x"), Item(id: 6, kind: "y")]
+        var c = Shelf(); c.front = [Item(id: 7, kind: "z"), Item(id: 8, kind: "z"), nil]
+        var e = Shelf(); e.front = [Item(id: 9, kind: "z"), nil, nil]
+        let d = LevelDef(number: 1, rows: 2, cols: 2, shelves: [a, b, c, e], noise: 20, chapter: 0)
+        let s = GameSession(def: d)
+        s.move(Slot(shelf: 3, pos: 0), to: 2)          // z z z → triple, shelf 3 empty
+        XCTAssertEqual(s.state, .playing)
+        let taken = GameSession(def: LevelDef(number: 1, rows: 1, cols: 2, shelves: [a, b], noise: 20, chapter: 0))
+        taken.move(Slot(shelf: 0, pos: 0), to: 0, pos: 1)  // no free slot: nothing happens
+        XCTAssertEqual(taken.itemsLeft, 6)
+        let stuck = GameSession(def: LevelDef(number: 1, rows: 1, cols: 2, shelves: [a, b], noise: 20, chapter: 0))
+        stuck.forceStuckForTest()
+        XCTAssertEqual(stuck.state, .stuck)
+        let got = stuck.rescue()
+        XCTAssertEqual(got.count, 3)
+        XCTAssertEqual(stuck.state, .playing)
+        XCTAssertEqual(stuck.itemsLeft, 3)
+    }
+
+    func testSameShelfMoveIsFree() {
+        var a = Shelf(); a.front = [Item(id: 1, kind: "x"), nil, nil]
+        let d = LevelDef(number: 1, rows: 1, cols: 2, shelves: [a, Shelf()], noise: 5, chapter: 0)
+        let s = GameSession(def: d)
+        s.move(Slot(shelf: 0, pos: 0), to: 0, pos: 2)
+        XCTAssertEqual(s.noise, 0)
+        XCTAssertEqual(s.shelves[0].front[2]?.id, 1)
+    }
+
+    func testAlbumChestAndStreak() {
+        let p = Player(defaults: UserDefaults(suiteName: "t\(UUID())")!, key: "k")
+        XCTAssertNil(p.openChest())
+        p.update { $0.stars = Album.chestCost * 40 }
+        var opened = 0
+        while p.openChest(seed: UInt64(opened)) != nil { opened += 1 }
+        XCTAssertEqual(opened, 40)
+        XCTAssertEqual(p.save.cards.values.reduce(0, +), 120)
+        XCTAssertTrue(p.save.setsDone.contains("cave"))
+        let w = p.win(level: 1, coins: 10, stars: 3)
+        XCTAssertEqual(w.stars, 3)
+        XCTAssertEqual(p.win(level: 1, coins: 10, stars: 3).stars, 0)   // replay gives no extra stars
+        _ = p.win(level: 2, coins: 10, stars: 1)
+        XCTAssertEqual(p.save.streak, 3)
+        p.lose()
+        XCTAssertEqual(p.save.streak, 1)
+    }
 }

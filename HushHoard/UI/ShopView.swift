@@ -71,8 +71,7 @@ struct ShopPopup: View {
             }
             if !player.save.starterBought { starterBanner(width: w) }
             if !player.save.firstPackBought {
-                GameText(L("first_x2"), size: 13, color: Theme.ink, outline: Theme.cream)
-                    .minimumScaleFactor(0.8).frame(width: w)
+                GameText(L("first_x2"), size: 13, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
             }
             VStack(spacing: 14) {
                 ForEach(0..<3) { r in
@@ -87,7 +86,10 @@ struct ShopPopup: View {
             }
             .buttonStyle(PressStyle())
         }
-        .onAppear { Track.log("shop_open", ["level": Player.shared.save.level]) }
+        .onAppear {
+            Track.log("shop_open", ["level": Player.shared.save.level, "coins": Player.shared.save.coins])
+            Store.shared.refresh()
+        }
     }
 
     private func starterBanner(width: CGFloat) -> some View {
@@ -297,7 +299,7 @@ struct DailyPopup: View {
                     .saturation(done ? 0 : 1).opacity(done ? 0.55 : 1)
                 GameText(r.coins > 0 ? fmt(r.coins) : "+\(r.boosters.values.reduce(0, +))", size: 13)
             }
-            if done { Sprite("seal_0").frame(width: 34, height: 34) }
+            if done { Sprite("seal_0").frame(width: 30, height: 30).offset(x: size / 2 - 12, y: 30) }
         }
         .frame(width: size, height: 96)
     }
@@ -385,9 +387,8 @@ struct ChaptersPopup: View {
                     Sprite("seal_2").frame(width: size * 0.42, height: size * 0.42)
                 }
             }
-            GameText(L("chapter_\(ch.id)"), size: 12, color: Theme.ink, outline: Theme.cream)
-                .lineLimit(2).minimumScaleFactor(1).multilineTextAlignment(.center)
-                .frame(width: size, height: 34)
+            GameText(L("chapter_\(ch.id)"), size: 12, color: Theme.ink, outline: Theme.cream, lines: 2)
+                .frame(width: size + 6, height: 34)
             GameText("\(first)–\(last)", size: 12, color: Theme.ink, outline: Theme.cream)
         }
     }

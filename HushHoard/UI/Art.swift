@@ -59,7 +59,12 @@ struct Stretch: View {
                 // Re-scale the art so its height equals the frame height: the caps keep their
                 // proportions and only the middle stretches sideways (wide buttons, long plaques).
                 let px = CGFloat(cg.height)
-                let scaled = UIImage(cgImage: cg, scale: max(0.01, px / g.size.height), orientation: .up)
+                // Scale to the frame height, but never so big that the side caps eat more than 90% of the width
+                // (tall popups: the caps would spill past the frame).
+                let byH = g.size.height / px
+                let byW = g.size.width * 0.45 / max(1, CGFloat(cg.width) * cap)
+                let k = min(byH, byW)
+                let scaled = UIImage(cgImage: cg, scale: max(0.01, 1 / k), orientation: .up)
                 let w = scaled.size.width * cap, h = scaled.size.height * 0.45
                 Image(uiImage: scaled)
                     .resizable(capInsets: EdgeInsets(top: h, leading: w, bottom: h, trailing: w), resizingMode: .stretch)

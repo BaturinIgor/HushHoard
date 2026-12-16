@@ -55,6 +55,13 @@ final class Store: ObservableObject {
         }
     }
 
+    /// Retry loading products (no network at launch).
+    func refresh() {
+        guard products.isEmpty, !Services.isTesting else { return }
+        Task { if let ps = try? await Product.products(for: ShopItem.all.map(\.id)) {
+            products = Dictionary(uniqueKeysWithValues: ps.map { ($0.id, $0) }) } }
+    }
+
     func price(_ item: ShopItem) -> String { products[item.id]?.displayPrice ?? item.fallbackPrice }
 
     func buy(_ item: ShopItem) async {
@@ -106,7 +113,8 @@ final class Store: ObservableObject {
         Sound.shared.play(.chest)
         withAnimation(.easeInOut(duration: 0.25)) { Router.shared.popup = nil; granted = (item, coins) }
         let usd = price.map { NSDecimalNumber(decimal: $0).doubleValue } ?? 0
-        Track.log("iap_purchase", ["item": short(item.id), "value": usd, "paid_count": pl.save.paidCount,
+        Track.log("iap_purchase", ["item": short(item.id), "value": usd, "currency": products[item.id]?.priceFormatStyle.currencyCode ?? "USD",
+                                   "paid_count": pl.save.paidCount,
                                    "level": pl.save.level, "doubled": doubled ? 1 : 0])
         Track.setUser("payer", "yes")
     }

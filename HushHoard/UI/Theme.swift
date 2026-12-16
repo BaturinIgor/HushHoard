@@ -28,9 +28,10 @@ struct GameText: View {
     var color: Color = Theme.cream
     var outline: Color = Theme.outline
     var title = false
+    var lines = 1
 
-    init(_ text: String, size: CGFloat = 20, color: Color = Theme.cream, outline: Color = Theme.outline, title: Bool = false) {
-        self.text = text; self.size = size; self.color = color; self.outline = outline; self.title = title
+    init(_ text: String, size: CGFloat = 20, color: Color = Theme.cream, outline: Color = Theme.outline, title: Bool = false, lines: Int = 1) {
+        self.text = text; self.size = size; self.color = color; self.outline = outline; self.title = title; self.lines = lines
     }
 
     var body: some View {
@@ -44,8 +45,10 @@ struct GameText: View {
             }
             Text(text).font(f).foregroundColor(color)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
+        .multilineTextAlignment(.center)
+        .lineLimit(lines)
+        // Never below 12 pt (studio rule).
+        .minimumScaleFactor(max(0.6, min(1, 12 / max(1, size))))
         .fixedSize(horizontal: false, vertical: true)
     }
 }

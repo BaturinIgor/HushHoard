@@ -29,6 +29,11 @@ struct PlayerSave: Codable, Equatable {
     // win streak (bonus coins), best combo
     var streak = 0
     var bestCombo = 0
+    /// Album: owned cards (item kinds) and finished sets (chapter ids).
+    var cards: [String: Int] = [:]
+    var setsDone: [String] = []
+    var notifyAsked = false
+    var levelStars: [String: Int] = [:]
 
     init() {}
 
@@ -44,6 +49,8 @@ struct PlayerSave: Codable, Equatable {
         starterBought = v(.starterBought, z.starterBought); firstPackBought = v(.firstPackBought, z.firstPackBought); offerShownDay = v(.offerShownDay, z.offerShownDay)
         dailyDay = v(.dailyDay, z.dailyDay); dailyLast = v(.dailyLast, z.dailyLast)
         streak = v(.streak, z.streak); bestCombo = v(.bestCombo, z.bestCombo)
+        cards = v(.cards, z.cards); setsDone = v(.setsDone, z.setsDone); notifyAsked = v(.notifyAsked, z.notifyAsked)
+        levelStars = v(.levelStars, z.levelStars)
     }
 }
 
@@ -69,7 +76,7 @@ enum Daily {
 enum Hall {
     static let objects = ["carpet", "chandelier", "banners", "window", "armor", "showcase", "fountain", "throne"]
     static let stages = 3
-    static func cost(_ obj: String, stage: Int) -> Int { [1, 2, 3][min(2, stage)] }
+    static func cost(_ obj: String, stage: Int) -> Int { [2, 3, 4][min(2, stage)] }
     /// Hoard pile under the dragon grows with the whole hall.
     static func hoardImage(totalStages: Int) -> String { "hoard_\(min(4, 1 + totalStages / 6))" }
 }
@@ -103,18 +110,37 @@ final class Player: ObservableObject {
 
     // MARK: results
 
-    static func winCoins(level: Int, noiseLeftFraction: Double) -> Int {
-        10 + min(20, level / 5) + Int((noiseLeftFraction * 10).rounded())
+    static func winCoins(level: Int, stars: Int) -> Int {
+        15 + min(25, level / 4) + 5 * stars
     }
 
-    func win(level: Int, coins: Int) {
+    /// Streak chests: after 3, 5 and 10 wins in a row.
+    static func streakReward(_ streak: Int) -> (coins: Int, boosters: [String: Int])? {
+        switch streak {
+        case 3: return (60, [:])
+        case 5: return (100, ["undo": 1])
+        case 10: return (200, ["shuffle": 1, "lullaby": 1])
+        default: return streak > 10 && streak % 5 == 0 ? (150, ["undo": 1]) : nil
+        }
+    }
+
+    /// Records a win. Stars count only the improvement over the best earlier result of this level.
+    @discardableResult
+    func win(level: Int, coins: Int, stars: Int = 1) -> (stars: Int, streakReward: (coins: Int, boosters: [String: Int])?) {
+        let best = save.levelStars["\(level)"] ?? 0
+        let gained = max(0, stars - best)
+        let streak = save.streak + 1
+        let reward = Self.streakReward(streak)
         update { s in
             if level == s.level { s.level += 1 }
-            s.stars += 1
-            s.coins += coins
-            s.streak += 1
+            s.stars += gained
+            s.levelStars["\(level)"] = max(best, stars)
+            s.coins += coins + (reward?.coins ?? 0)
+            for (k, n) in reward?.boosters ?? [:] { s.boosters[k, default: 0] += n }
+            s.streak = streak
         }
         Cloud.shared.push()
+        return (gained, reward)
     }
 
     func booster(_ id: String) -> Int { save.boosters[id] ?? 0 }
@@ -132,7 +158,58 @@ final class Player: ObservableObject {
         return true
     }
 
-    func lose() { update { $0.streak = 0 } }
+    /// A loss halves the streak (a step back, not to zero).
+    func lose() { update { $0.streak /= 2 } }
+
+    static func continuePrice(_ n: Int) -> Int { [250, 500, 900][min(2, n)] }
+
+    func spend(_ coins: Int) -> Bool {
+        guard save.coins >= coins else { return false }
+        update { $0.coins -= coins }
+        return true
+    }
+
+    // MARK: album
+
+    var unlockedChapters: Int { min(Chapters.all.count, Chapters.index(level: max(1, save.level - 1)) + 1 + (save.level > 160 ? 8 : 0)) }
+
+    func owned(_ kind: String) -> Bool { (save.cards[kind] ?? 0) > 0 }
+    func setCount(_ ch: Chapter) -> Int { ch.kinds.filter(owned).count }
+
+    /// Open a treasure chest for stars: 3 cards from unlocked chapters (60% the newest one).
+    /// Duplicates give coins. A finished set gives its reward once.
+    func openChest(seed: UInt64 = UInt64(Date().timeIntervalSince1970 * 1000)) -> Album.Opening? {
+        guard save.stars >= Album.chestCost else { return nil }
+        var rng = SplitMix(seed)
+        let chs = Array(Chapters.all.prefix(max(1, unlockedChapters)))
+        var cards: [String] = []
+        for _ in 0..<3 {
+            let ch = Int.random(in: 0..<100, using: &rng) < 60 ? chs.last! : chs.randomElement(using: &rng)!
+            // Prefer missing cards a little: two tries for a new one.
+            var k = ch.kinds.randomElement(using: &rng)!
+            if owned(k) || cards.contains(k) { k = ch.kinds.randomElement(using: &rng)! }
+            cards.append(k)
+        }
+        var dupeCoins = 0
+        var newCards: [String] = []
+        var finished: [String] = []
+        update { s in
+            s.stars -= Album.chestCost
+            for k in cards {
+                if (s.cards[k] ?? 0) > 0 { dupeCoins += Album.dupeCoins } else { newCards.append(k) }
+                s.cards[k, default: 0] += 1
+            }
+            s.coins += dupeCoins
+            for ch in Chapters.all where !s.setsDone.contains(ch.id) && ch.kinds.allSatisfy({ (s.cards[$0] ?? 0) > 0 }) {
+                s.setsDone.append(ch.id)
+                s.coins += Album.setCoins
+                for b in ["undo", "shuffle", "lullaby"] { s.boosters[b, default: 0] += 1 }
+                finished.append(ch.id)
+            }
+        }
+        Cloud.shared.push()
+        return Album.Opening(cards: cards, newCards: newCards, dupeCoins: dupeCoins, finishedSets: finished)
+    }
 
     // MARK: daily
 
@@ -177,4 +254,12 @@ final class Player: ObservableObject {
         Cloud.shared.push()
         return n.obj
     }
+}
+
+/// Treasure album: one 16-card set per chapter, cards come from star chests.
+enum Album {
+    static let chestCost = 8
+    static let dupeCoins = 15
+    static let setCoins = 400
+    struct Opening: Equatable { let cards: [String]; let newCards: [String]; let dupeCoins: Int; let finishedSets: [String] }
 }
