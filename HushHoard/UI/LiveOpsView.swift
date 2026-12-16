@@ -253,7 +253,15 @@ struct SuppliesPopup: View {
             } else {
                 PanelPopup(maxWidth: 380, close: close) { w in
                     let l = player.live()
-                    GameText(L("live_sup_title"), size: 24, title: true)
+                    HStack(spacing: 8) {
+                        Sprite("por_fox").frame(width: 64, height: 64)
+                        VStack(alignment: .leading, spacing: 2) {
+                            GameText(L("live_sup_title"), size: 24, title: true)
+                            GameText(L("sup_fox"), size: 12, color: Theme.ink, outline: Theme.cream, lines: 2)
+                                .frame(width: w - 72, alignment: .leading)
+                        }
+                    }
+                    .frame(width: w)
                     if player.supOn {
                         HStack(spacing: 4) {
                             Sprite("ico_clock").frame(width: 20, height: 20)

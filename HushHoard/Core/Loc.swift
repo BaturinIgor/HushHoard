@@ -214,6 +214,7 @@ enum Loc {
         "sup_stars3": ("Пройди %d уровня на 3 звезды", "Win %d levels with 3 stars"),
         "sup_clean": ("Пройди %d уровня без бустеров", "Win %d levels without boosters"),
         "sup_how": ("Новые задания каждые 3 дня. Выполни все три и открой сундук.", "New tasks every 3 days. Finish all three to open the chest."),
+        "sup_fox": ("Лиса-торговка привезла задания", "The fox merchant brought new tasks"),
         "open_chest_short": ("Открыть", "Open"),
         "live_race_title": ("Гонка драконов", "Dragon race"),
         "race_fri": ("В пятницу", "On Friday"),
