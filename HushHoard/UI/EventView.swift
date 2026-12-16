@@ -19,7 +19,7 @@ struct EventPopup: View {
             PanelPopup(maxWidth: 360, close: close) { w in
                 GameText(L("event_title"), size: 26, title: true)
                 ZStack(alignment: .bottom) {
-                    Sprite("bg_" + Event.theme()).frame(width: w, height: w * 0.36).clipped()
+                    FillArt("bg_" + Event.theme()).frame(width: w, height: w * 0.36).clipped()
                     GameText(L(Event.theme()), size: 20).padding(.bottom, 6)
                 }
                 .frame(width: w, height: w * 0.36)
@@ -52,26 +52,26 @@ struct EventPopup: View {
     private func row(_ i: Int, _ st: Event.Step, _ w: CGFloat) -> some View {
         let claimed = i < player.eventClaimed
         let ready = i == player.eventClaimed && player.eventPoints >= st.need
-        return HStack(spacing: 8) {
-            Sprite(claimed ? "node_1" : (ready ? "node_0" : (st.bg ? "node_4" : "node_2"))).frame(width: 36, height: 36)
+        return HStack(spacing: 5) {
+            Sprite(claimed ? "node_1" : (ready ? "node_0" : (st.bg ? "node_4" : "node_2"))).frame(width: 30, height: 30)
             HStack(spacing: 2) {
                 Sprite("ico_star").frame(width: 18, height: 18)
                 GameText("\(st.need)", size: 14, color: Theme.ink, outline: Theme.cream).frame(width: 26, alignment: .leading)
             }
             HStack(spacing: 4) {
-                if st.bg { Sprite("bg_" + Event.theme()).frame(width: 22, height: 34).clipShape(RoundedRectangle(cornerRadius: 3)) }
+                if st.bg { FillArt("bg_" + Event.theme()).frame(width: 20, height: 30).clipShape(RoundedRectangle(cornerRadius: 3)) }
                 if st.coins > 0 {
                     Sprite("ico_gold").frame(width: 22, height: 22)
                     GameText(fmt(st.coins), size: 14, color: Theme.ink, outline: Theme.cream)
                 }
                 ForEach(st.boosters.keys.sorted(), id: \.self) { k in
                     Sprite(Boosters.icon(k)).frame(width: 24, height: 24)
-                    GameText("×\(st.boosters[k] ?? 0)", size: 13, color: Theme.ink, outline: Theme.cream)
+                    if (st.boosters[k] ?? 0) > 1 { GameText("×\(st.boosters[k] ?? 0)", size: 13, color: Theme.ink, outline: Theme.cream) }
                 }
             }
             Spacer(minLength: 0)
             ArtButton(art: ready ? "btn_green" : "btn_wood", title: L("event_claim"),
-                      width: 92, height: 40, enabled: ready) {
+                      width: 74, height: 36, enabled: ready) {
                 if let s = player.claimEvent() { Sound.shared.play(.chest); got = s }
             }
             .opacity(ready ? 1 : (claimed ? 0.25 : 0.5))
@@ -92,7 +92,7 @@ struct EventPopup: View {
     private func thumb(_ b: String, _ w: CGFloat) -> some View {
         let on = player.save.background == b
         return Button { Sound.shared.play(.click); player.update { $0.background = b } } label: {
-            Sprite(b.isEmpty ? "bg_cave" : "bg_" + b)
+            FillArt(b.isEmpty ? "bg_cave" : "bg_" + b)
                 .frame(width: 34, height: 52).clipShape(RoundedRectangle(cornerRadius: 4))
                 .overlay(RoundedRectangle(cornerRadius: 4).stroke(on ? Color(red: 1, green: 0.8, blue: 0.2) : Color.clear, lineWidth: 3))
         }

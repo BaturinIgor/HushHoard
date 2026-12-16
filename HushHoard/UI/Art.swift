@@ -95,3 +95,15 @@ struct Backdrop: View {
             .ignoresSafeArea()
     }
 }
+
+/// Art that fills its frame (cropping the edges), for small previews of backgrounds.
+struct FillArt: View {
+    let name: String
+    init(_ name: String) { self.name = name }
+
+    var body: some View {
+        Color.clear
+            .overlay(Group { if let i = Art.image(name) { Image(uiImage: i).resizable().scaledToFill() } })
+            .clipped()
+    }
+}
