@@ -76,6 +76,7 @@ private struct RewardLine: View {
 // MARK: Expedition
 
 struct ExpeditionPopup: View {
+    var autoStory = true
     let close: () -> Void
     @ObservedObject private var player = Player.shared
     @ObservedObject private var store = Store.shared
@@ -98,7 +99,7 @@ struct ExpeditionPopup: View {
         .transition(.opacity)
         .onAppear {
             Track.log("live_open", ["kind": "expedition", "on": player.expOn ? 1 : 0])
-            story = player.expStoryDue
+            if autoStory { story = player.expStoryDue }
         }
     }
 
@@ -111,7 +112,8 @@ struct ExpeditionPopup: View {
                 progress(l, w)
                 gold(w)
             } else {
-                FillArt("bg_" + Expedition.theme()).frame(width: w, height: w * 0.6).clipShape(RoundedRectangle(cornerRadius: 8)).opacity(0.5)
+                Sprite("map_" + Expedition.theme()).frame(width: w, height: w / Art.aspect("map_" + Expedition.theme()))
+                    .frame(width: w, height: w * 0.6, alignment: .bottom).clipped().clipShape(RoundedRectangle(cornerRadius: 8)).opacity(0.5)
                 GameText(L("live_locked", Expedition.minLevel), size: 15, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
                 GameText(L("exp_how"), size: 12, color: Theme.ink, outline: Theme.cream, lines: 3).frame(width: w)
             }
@@ -121,18 +123,21 @@ struct ExpeditionPopup: View {
     private static let xs: [CGFloat] = [0.18, 0.42, 0.68, 0.84, 0.62, 0.36, 0.16, 0.38, 0.64, 0.84]
 
     private func map(_ l: LiveSave, _ w: CGFloat) -> some View {
-        let h = w * 0.95
+        let h = w * 1.2
         let page = min(l.expStep, Expedition.steps - 1) / 10
         let range = Array((page * 10)..<min(Expedition.steps, page * 10 + 10))
+        let name = "map_" + Expedition.theme()
+        let full = w / Art.aspect(name)                       // the tall map at popup width
+        let shift = (full - h) * CGFloat(2 - page) / 2         // page 0 = bottom of the map, page 2 = top
         return ZStack(alignment: .topLeading) {
-            FillArt("bg_" + Expedition.theme()).frame(width: w, height: h).clipped()
+            Sprite(name).frame(width: w, height: full).offset(y: -shift).frame(width: w, height: h, alignment: .top).clipped()
             ForEach(range, id: \.self) { s in
                 let k = s - page * 10
                 let p = CGPoint(x: w * Self.xs[k], y: h * (0.9 - 0.8 * CGFloat(k) / 9))
                 let last = s == Expedition.steps - 1
-                let size: CGFloat = last ? 52 : 36
+                let size: CGFloat = last ? 64 : 36
                 ZStack {
-                    Sprite(s < l.expStep ? "node_1" : (last ? "node_4" : (s == l.expStep ? "node_0" : "node_2")))
+                    Sprite(last ? "node_big" : (s < l.expStep ? "node_1" : (s == l.expStep ? "node_0" : "node_2")))
                         .frame(width: size, height: size)
                         .pulse(0.06, active: s == l.expStep && player.expReady)
                     GameText("\(s + 1)", size: 12).offset(y: size * 0.55)

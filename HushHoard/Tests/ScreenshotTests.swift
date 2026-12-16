@@ -55,6 +55,10 @@ final class ScreenshotTests: XCTestCase {
         list.append(("chapters", over(ChaptersPopup {})))
         list.append(("album", over(AlbumPopup {})))
         list.append(("event", over(EventPopup {})))
+        list.append(("expedition", over(ExpeditionPopup(autoStory: false) {})))
+        list.append(("story", over(StoryCard(index: 0) {})))
+        list.append(("supplies", over(SuppliesPopup {})))
+        list.append(("race", over(RacePopup {})))
         list.append(("chest", over(ChestReveal(opening: Album.Opening(cards: ["pi_03", "pi_07", "tr_crown"], newCards: ["pi_03", "pi_07"], dupeCoins: 15, finishedSets: ["cave"])) {})))
         list.append(("reward", over(RewardPopup(art: "shop_coin_packs_2", coins: 12000, boosters: [:]) {})))
         return list
