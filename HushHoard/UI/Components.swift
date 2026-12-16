@@ -187,7 +187,7 @@ struct Popup<Content: View>: View {
         ZStack {
             Scrim()
             VStack(spacing: 14) { content() }
-                .padding(.horizontal, 38)
+                .padding(.horizontal, 46)
                 .padding(.vertical, 30)
                 .frame(width: width)
                 .background(Stretch("panel_parchment", cap: 0.3))

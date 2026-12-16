@@ -20,7 +20,7 @@ enum GC {
         ("levels_100", { $0.level > 100 }),
         ("levels_300", { $0.level > 300 }),
         ("hall_done", { s in Hall.objects.allSatisfy { (s.hall[$0] ?? 0) >= Hall.stages } }),
-        ("first_set", { $0.setsDone > 0 }),
+        ("first_set", { !$0.setsDone.isEmpty }),
         ("streak_10", { $0.bestStreak >= 10 }),
         ("stars_100", { $0.levelStars.values.reduce(0, +) >= 100 }),
     ]

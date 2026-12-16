@@ -20,8 +20,8 @@ struct PanelPopup<Content: View>: View {
             ZStack {
                 Scrim().onTapGesture { close() }
                 ZStack(alignment: .topTrailing) {
-                    VStack(spacing: 10) { content(w - 64) }
-                        .padding(.horizontal, 32)
+                    VStack(spacing: 10) { content(w - 84) }
+                        .padding(.horizontal, 42)
                         .padding(.vertical, 22)
                         .frame(width: w)
                         .background(Stretch("panel_parchment", cap: 0.3))
@@ -327,6 +327,7 @@ struct SettingsPopup: View {
                 Haptic.tap()
             }
             ArtButton(art: "btn_wood", title: L("leaderboards"), width: w, height: 54) { GC.showBoards() }
+            ArtButton(art: "btn_wood", title: L("privacy_ads"), width: w, height: 54) { Ads.shared.showPrivacyOptions() }
             ArtButton(art: "btn_wood", title: L("restore_purchases"), width: w, height: 54) {
                 Task { await Store.shared.restore() }
             }

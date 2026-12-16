@@ -104,6 +104,8 @@ struct LevelView: View {
     @State private var winResult: WinResult?
     @State private var noiseFloat: (text: String, id: Int)?
     @State private var intro: String?
+    @State private var adRescueUsed = false
+    @ObservedObject private var ads = Ads.shared
 
     private var def: LevelDef { session.def }
 
@@ -182,7 +184,6 @@ struct LevelView: View {
             } else {
                 Haptic.thud()
                 Sound.shared.play(.fail)
-                Player.shared.lose()
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + (st == .won ? 0.9 : 0.5)) {
                 withAnimation(.easeOut(duration: 0.25)) { showEnd = true }
@@ -535,25 +536,39 @@ struct LevelView: View {
                 }
                 if !session.rescued {
                     ArtButton(art: "btn_gold", title: L(woke ? "rescue_lullaby" : "rescue_helper"), subtitle: L("free"),
-                              width: width - 64, height: 72) { doRescue() }
+                              width: width - 92, height: 72) { doRescue() }
                         .pulse(0.04)
                 } else {
+                    if !adRescueUsed {
+                        ArtButton(art: "btn_green", title: L(woke ? "rescue_lullaby" : "rescue_helper"),
+                                  subtitle: L(Ads.shared.rewardedReady ? "ad_watch" : "ad_loading"),
+                                  icon: "act_video", width: width - 92, height: 64, enabled: Ads.shared.rewardedReady) {
+                            Ads.shared.showRewarded(placement: woke ? "rescue_woke" : "rescue_stuck") { ok in
+                                guard ok else { return }
+                                adRescueUsed = true
+                                doRescue()
+                            }
+                        }
+                        .opacity(Ads.shared.rewardedReady ? 1 : 0.55)
+                    }
                     ArtButton(art: "btn_gold", title: L(woke ? "rescue_lullaby" : "rescue_helper"), subtitle: L("for_coins", price),
-                              icon: "ico_gold", width: width - 64, height: 72) {
+                              icon: "ico_gold", width: width - 92, height: 72) {
                         if Player.shared.spend(price) {
                             Track.spend("coins", price, on: "continue")
                             session.continues += 1
-                            doRescue()
+                            doRescue(refund: price)
                         } else {
                             Router.shared.show(.shop)
                         }
                     }
                 }
                 HStack(spacing: 10) {
-                    ArtButton(art: "btn_red", title: L("retry"), width: (width - 74) / 2, height: 58) {
+                    ArtButton(art: "btn_red", title: L("retry"), width: (width - 102) / 2, height: 58) {
+                        Player.shared.lose()
                         Router.shared.replay(level)
                     }
-                    ArtButton(art: "btn_wood", title: L("home"), width: (width - 74) / 2, height: 58) {
+                    ArtButton(art: "btn_wood", title: L("home"), width: (width - 102) / 2, height: 58) {
+                        Player.shared.lose()
                         Router.shared.go(.hall)
                     }
                 }
@@ -572,9 +587,16 @@ struct LevelView: View {
         }
     }
 
-    private func doRescue() {
+    private func doRescue(refund: Int = 0) {
         withAnimation(.easeOut(duration: 0.2)) { showEnd = false }
+        let before = session.state
         let taken = session.rescue()
+        if refund > 0, session.state == before, taken.isEmpty {
+            // Nothing could be helped: the coins go back and the try does not count.
+            Player.shared.update { $0.coins += refund }
+            session.continues -= 1
+            Router.shared.say(L("rescue_none"))
+        }
         Track.log("rescue_use", ["level": level, "paid": session.continues])
         if !taken.isEmpty {
             Sound.shared.triple(combo: 1)
@@ -610,6 +632,8 @@ struct WinPopup: View {
     @State private var spin = false
     @State private var fountain = false
     @State private var shownStars = 0
+    @State private var doubled = false
+    @ObservedObject private var ads = Ads.shared
 
     var body: some View {
         Popup(width: width) {
@@ -654,7 +678,7 @@ struct WinPopup: View {
                 }
             }
             HStack(spacing: 18) {
-                HStack(spacing: 4) { Sprite("ico_gold").frame(width: 32, height: 32); GameText("+\(result.coins + result.streakCoins)", size: 22) }
+                HStack(spacing: 4) { Sprite("ico_gold").frame(width: 32, height: 32); GameText("+\(result.coins * (doubled ? 2 : 1) + result.streakCoins)", size: 22) }
                 HStack(spacing: 4) { Sprite("ico_star").frame(width: 32, height: 32); GameText("+\(result.gained)", size: 22) }
             }
             if result.streak >= 2 {
@@ -664,14 +688,27 @@ struct WinPopup: View {
                              color: Theme.ink, outline: Theme.cream)
                 }
             }
-            ArtButton(art: "btn_green", title: L("next_level", level + 1), width: width - 64, height: 72) {
+            if !doubled {
+                ArtButton(art: "btn_gold", title: L("ad_double"), subtitle: L(ads.rewardedReady ? "ad_watch" : "ad_loading"),
+                          icon: "act_video", width: width - 92, height: 60, enabled: ads.rewardedReady) {
+                    ads.showRewarded(placement: "win_double") { ok in
+                        guard ok else { return }
+                        Player.shared.update { $0.coins += result.coins }
+                        Track.earn("coins", result.coins, from: "ad_win_double")
+                        Sound.shared.play(.coin)
+                        withAnimation(.spring()) { doubled = true }
+                    }
+                }
+                .opacity(ads.rewardedReady ? 1 : 0.55)
+            }
+            ArtButton(art: "btn_green", title: L("next_level", level + 1), width: width - 92, height: 72) {
                 Router.shared.go(.level(level + 1))
             }
             .pulse(0.04)
             Button { Router.shared.go(.hall) } label: {
                 GameText(Player.shared.nextHallStep.map { Player.shared.save.stars >= $0.cost } == true ? L("home_restore") : L("home"),
                          size: 16, color: Theme.ink, outline: Theme.cream)
-                    .frame(width: width - 64, height: 36)
+                    .frame(width: width - 92, height: 36)
             }
             .buttonStyle(PressStyle())
         }

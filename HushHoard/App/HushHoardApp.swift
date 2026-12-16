@@ -27,7 +27,7 @@ struct HushHoardApp: App {
                     Cloud.shared.push(force: true)
                     Store.shared.start()
                     if !Track.isTesting {
-                        CloudSave.start(); GC.start()
+                        CloudSave.start(); GC.start(); Ads.shared.bootstrap()
                     }
                 }
         }

@@ -168,7 +168,10 @@ final class GameSession: ObservableObject {
     private func evaluate() {
         if itemsLeft == 0 { state = .won; return }
         if noise >= def.noise { state = .woke; return }
-        if !shelves.contains(where: { !$0.blocked && $0.freeSlot != nil }) { state = .stuck }
+        if !shelves.contains(where: { !$0.blocked && $0.freeSlot != nil }) { state = .stuck; return }
+        // Free room but nothing can be lifted (every front item chained or behind a lock): also stuck.
+        let canLift = shelves.indices.contains { i in (0..<3).contains { canPick(Slot(shelf: i, pos: $0)) } }
+        if !canLift { state = .stuck }
     }
 
     private func pushHistory() {

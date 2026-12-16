@@ -79,4 +79,5 @@ enum Track {
     }
     static func screen(_ name: String) { log("screen_view", ["screen_name": name, "screen_class": name]) }
     static func soonTap(_ feature: String) { log("soon_tap", ["feature": feature]) }
+    static func ad(_ event: String, placement: String) { log("ad_" + event, ["placement": placement]) }
 }
