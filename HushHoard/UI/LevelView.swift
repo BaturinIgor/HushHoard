@@ -85,7 +85,7 @@ struct BoardGeo {
     }
 }
 
-private struct Fly: Identifiable { let id: Int; let kind: String; let from: CGPoint; let size: CGFloat; let delay: Double }
+private struct Fly: Identifiable { let id: Int; let kind: String; let from: CGPoint; let size: CGFloat; let delay: Double; var gather: CGPoint? = nil }
 private struct Burst: Identifiable { let id = UUID(); let rect: CGRect; let combo: Int }
 
 struct LevelView: View {
@@ -488,7 +488,8 @@ struct LevelView: View {
         var list: [Fly] = []
         for (k, it) in r.matched.enumerated() {
             let (c, size) = geo.item(shelf, pos: k, back: false)
-            list.append(Fly(id: it.id, kind: it.kind, from: c, size: size, delay: Double(k) * 0.05))
+            list.append(Fly(id: it.id, kind: it.kind, from: c, size: size, delay: Double(k) * 0.05,
+                            gather: geo.item(shelf, pos: 1, back: false).0))
         }
         flies += list
         bursts.append(Burst(rect: geo.shelfRect(shelf), combo: r.combo))
@@ -513,7 +514,7 @@ struct LevelView: View {
             Haptic.win()
         }
         let ids = Set(list.map(\.id))
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.95) {
             flies.removeAll { ids.contains($0.id) }
             bursts.removeAll { $0.rect == geo.shelfRect(shelf) }
             iceBreaks.removeAll()
@@ -531,7 +532,7 @@ struct LevelView: View {
             }
             ForEach(flies) { f in
                 FlyView(kind: f.kind, from: f.from, to: CGPoint(x: geo.keeper.midX, y: geo.keeper.midY + geo.keeper.height * 0.1),
-                        size: f.size, delay: f.delay)
+                        size: f.size, delay: f.delay, gather: f.gather)
             }
         }
         .allowsHitTesting(false)
@@ -808,16 +809,23 @@ private struct FlyView: View {
     let to: CGPoint
     let size: CGFloat
     let delay: Double
-    @State private var go = false
+    var gather: CGPoint? = nil
+    @State private var phase = 0
 
+    /// Triple: the three items pop and huddle together for a beat, then swoop to the dragon's hoard.
     var body: some View {
+        let p: CGPoint = phase == 2 ? to : phase == 1 ? (gather.map { CGPoint(x: (from.x * 0.6 + $0.x * 0.4), y: $0.y - size * 0.25) } ?? from) : from
         Sprite(kind)
             .frame(width: size, height: size)
-            .scaleEffect(go ? 0.45 : 1.15)
-            .opacity(go ? 0.15 : 1)
-            .position(go ? to : from)
+            .scaleEffect(phase == 2 ? 0.4 : phase == 1 ? 1.3 : 1)
+            .opacity(phase == 2 ? 0.2 : 1)
+            .position(p)
             .onAppear {
-                withAnimation(.easeIn(duration: 0.55).delay(delay)) { go = true }
+                guard gather != nil else { withAnimation(.easeIn(duration: 0.55).delay(delay)) { phase = 2 }; return }
+                withAnimation(.spring(response: 0.22, dampingFraction: 0.5)) { phase = 1 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.22 + delay) {
+                    withAnimation(.easeIn(duration: 0.45)) { phase = 2 }
+                }
             }
     }
 }
