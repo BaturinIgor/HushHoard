@@ -66,3 +66,4 @@ for f in glob.glob(f"{H}/maps/map_*.png"): put(f, os.path.basename(f)[:-4], 1400
 put(f"{H}/ui/node_big.png", "node_big", 200)
 for n in ["map_locked", "map_current", "map_done"]: put(f"{H}/ui/{n}.png", n, 160)
 for n, m in [("exp_token", 240), ("pearl_icon", 128), ("pearl_item", 176)]: put(f"{H}/ui/{n}.png", n, m)
+for f in glob.glob(f"{H}/scenes/scene_*.png"): put(f, os.path.basename(f)[:-4], 900, jpg=True)

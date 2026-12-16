@@ -217,7 +217,11 @@ struct StoryCard: View {
     var body: some View {
         PanelPopup(maxWidth: 360, close: close) { w in
             GameText(L("exp_story_title_\(index)"), size: 22, title: true)
-            Sprite(Self.faces[index % Self.faces.count]).frame(width: w * 0.62, height: w * 0.62)
+            if Art.image("scene_\(index)") != nil {
+                Sprite("scene_\(index)").frame(width: w, height: w * 9 / 16).clipShape(RoundedRectangle(cornerRadius: 8))
+            } else {
+                Sprite(Self.faces[index % Self.faces.count]).frame(width: w * 0.62, height: w * 0.62)
+            }
             ZStack {
                 Stretch("dialog_panel", cap: 0.16)
                 GameText(L("exp_story_\(index)", L("exp_theme_" + Expedition.theme())), size: 14, color: Theme.ink, outline: Theme.cream, lines: 5)
