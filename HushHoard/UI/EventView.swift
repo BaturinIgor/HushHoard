@@ -107,13 +107,21 @@ struct EventPopup: View {
 struct NotifyAsk: View {
     let close: () -> Void
 
+    /// «Later» is really later: ask again 10 levels on, at most twice more.
+    private func later() {
+        Track.log("notify_later", ["level": Player.shared.save.level])
+        Player.shared.update { s in
+            if s.notifyLater >= 30 { s.notifyAsked = true } else { s.notifyLater = s.level + 10 }
+        }
+    }
+
     var body: some View {
-        PanelPopup(maxWidth: 320, close: { Player.shared.update { $0.notifyAsked = true }; close() }) { w in
+        PanelPopup(maxWidth: 320, close: { later(); close() }) { w in
             GameText(L("notify_ask_title"), size: 22, title: true, lines: 2).frame(width: w)
             Sprite("keeper_sleep").frame(width: w * 0.8, height: w * 0.36)
             GameText(L("notify_ask_text"), size: 14, color: Theme.ink, outline: Theme.cream, lines: 3).frame(width: w)
             ArtButton(art: "btn_green", title: L("yes"), width: min(200, w), height: 58) { close(); Notify.ask() }
-            Button { Player.shared.update { $0.notifyAsked = true }; close() } label: {
+            Button { later(); close() } label: {
                 GameText(L("later"), size: 15, color: Theme.ink, outline: Theme.cream).frame(height: 32)
             }
             .buttonStyle(PressStyle())

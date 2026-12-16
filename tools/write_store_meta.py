@@ -41,11 +41,11 @@ m={"app":"Hush Hoard","version":"1.0","updated":"2026-12-16",
  "locales":{
  "en-US":{"language":"English (U.S.)","name":"Hush Hoard: Treasure Sort","subtitle":"Goods Sort & Triple Match",
   "promotional_text":"A sleepy dragon, a messy hoard and 600 cozy levels. Sort crowns, gems and goblets into threes, but keep it quiet or the dragon wakes up!",
-  "keywords":"sorting,puzzle,match3,organize,tidy,dragon,treasure,cozy,pixel,relax,shelf,brain,games,offline",
+  "keywords":"goods,sorting,puzzle,match3,organize,tidy,cozy,pixel,relax,shelf,brain,offline,triple,item,merge",
   "description":en_desc},
- "ru":{"language":"Russian","name":"Hush Hoard: Сортировка клада","subtitle":"Сортируй клад, не буди дракона",
+ "ru":{"language":"Russian","name":"Hush Hoard: Сортировка клада","subtitle":"Товары по полкам, три в ряд",
   "promotional_text":"Сонный дракон, гора сокровищ и 600 уютных уровней. Собирай короны, камни и кубки по три, но тихо, иначе дракон проснётся!",
-  "keywords":"сортировка,головоломка,три в ряд,дракон,клад,полки",
+  "keywords":"товары,пиксель,офлайн,логика,сокровища,предметы,уют",
   "description":ru_desc}}}
 for k,L in m['locales'].items():
   assert len(L['name'])<=30 and len(L['subtitle'])<=30 and len(L['promotional_text'])<=170, k

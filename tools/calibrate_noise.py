@@ -19,21 +19,28 @@ def shelves(l):
         out.append({'f': row(s['f']), 'b': [row(b) for b in s['b']], 'ice': s['i'], 'ch': s.get('ch', [0, 0, 0]), 'lock': s.get('l', 0)})
     return out
 
-def margin(n):
+def target(n):
+    """Share of careful-bot runs that must fit under the limit (sawtooth inside each 20-level chapter)."""
     inch = (n - 1) % 20 + 1
-    if n <= 10: return 5
-    m = 3
-    if inch <= 3 and n > 20: m += 2          # rest after a boss
-    if inch == 20: m -= 1                    # boss is tight
-    return m
+    if n <= 10: return 0.97
+    if n <= 40: return 0.9 if inch != 20 else 0.75
+    if inch <= 3: return 0.92        # rest after a boss
+    if inch == 20: return 0.62       # boss
+    if inch >= 16: return 0.72       # climb to the boss
+    return 0.82
+
+RUNS = 16
 
 if __name__ == '__main__':
-  L = json.load(open(PATH))
+  L = json.load(open(PATH)); hard = []
   for l in L:
     n = l['n']; rng = random.Random(n * 31)
-    peaks = sorted(p for p in (lb.run(shelves(l), rng, calm=3 if n % 20 == 0 else 2) for _ in range(10)) if p is not None)
-    if not peaks: continue
-    q = peaks[min(len(peaks) - 1, int(len(peaks) * (0.7 if n <= 40 else 0.5)))]
-    l['noise'] = max(8, min(30, q + margin(n)))
+    res = [lb.run(shelves(l), rng, calm=3 if n % 20 == 0 else 2) for _ in range(RUNS)]
+    peaks = sorted(p for p in res if p is not None)
+    # Runs where the bot got stuck count as losses at any limit, so the share is over ALL runs.
+    need = int(round(target(n) * RUNS))
+    if len(peaks) < need: hard.append((n, len(peaks))); q = peaks[-1] if peaks else 30
+    else: q = peaks[need - 1]
+    l['noise'] = max(8, min(45, q + 1))
   json.dump(L, open(PATH, "w"), separators=(",", ":"))
-  print("calibrated", len(L))
+  print("calibrated", len(L), "too hard (bot stuck too often):", len(hard), hard[:40])

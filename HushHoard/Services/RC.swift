@@ -20,6 +20,17 @@ enum RC {
         "event_on": 1,             // weekly event switch
     ]
 
+    /// A text value set in the console (empty when not set), e.g. event_theme = "ev_lunar" to force this week's theme.
+    static func string(_ key: String) -> String {
+        #if canImport(FirebaseRemoteConfig)
+        if Services.firebaseOn {
+            let v = RemoteConfig.remoteConfig().configValue(forKey: key)
+            if v.source != .static { return v.stringValue }
+        }
+        #endif
+        return ""
+    }
+
     static func int(_ key: String) -> Int {
         #if canImport(FirebaseRemoteConfig)
         if Services.firebaseOn {

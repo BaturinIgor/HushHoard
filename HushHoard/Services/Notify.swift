@@ -11,13 +11,13 @@ enum Notify {
     static func ask() {
         guard !Services.isTesting else { return }
         Player.shared.update { $0.notifyAsked = true }
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { ok, _ in
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { ok, _ in
             Track.log("notify_permission", ["granted": ok ? 1 : 0])
             if ok { DispatchQueue.main.async { schedule() } }
         }
     }
 
-    /// Evenings 0/1/2/4/6 days ahead at 19:00, each with its own line (gift, event, hall, dragon, comeback).
+    /// Evenings 0/1/2/4/6/9/13 days ahead at 19:00, each with its own line (gift, event, hall, dragon, comeback).
     static func schedule() {
         guard Player.shared.save.notifyAsked, !Services.isTesting else { return }
         let c = UNUserNotificationCenter.current()
@@ -26,7 +26,7 @@ enum Notify {
         let p = Player.shared
         let claimedToday = !p.dailyReady
         let hallReady = p.nextHallStep.map { p.save.stars >= $0.cost } ?? false
-        for (k, d) in [0, 1, 2, 4, 6].enumerated() {
+        for (k, d) in [0, 1, 2, 4, 6, 9, 13].enumerated() {
             guard var day = cal.date(byAdding: .day, value: d, to: Date()) else { continue }
             day = cal.date(bySettingHour: 19, minute: 0, second: 0, of: day) ?? day
             if day <= Date() || (d == 0 && claimedToday) { continue }
@@ -35,6 +35,7 @@ enum Notify {
             case 0, 1: key = "notify_gift"
             case 2: key = p.eventOn ? "notify_event" : "notify_gift"
             case 3: key = hallReady ? "notify_hall" : "notify_dragon"
+            case 5: key = p.eventOn ? "notify_event" : "notify_dragon"
             default: key = "notify_back"
             }
             let content = UNMutableNotificationContent()

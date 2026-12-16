@@ -27,19 +27,27 @@ enum Event {
     }
 
     /// Theme by the real calendar (the week's Thursday decides the month).
+    static let themes = ["ev_newyear", "ev_valentine", "ev_spring", "ev_summer", "ev_halloween", "ev_lunar"]
+
+    /// Holiday themes only around the holiday; other weeks rotate the season's themes, so no theme runs
+    /// for months. Remote Config "event_theme" overrides the week (e.g. the real Lunar New Year date).
     static func theme(_ d: Date = Date()) -> String {
+        let forced = RC.string("event_theme")
+        if themes.contains(forced) { return forced }
         let thu = cal.dateInterval(of: .weekOfYear, for: d).map { $0.start.addingTimeInterval(3.5 * 86_400) } ?? d
         let m = cal.component(.month, from: thu), day = cal.component(.day, from: thu)
+        let wk = cal.component(.weekOfYear, from: thu)
+        if (m == 12 && day >= 18) || (m == 1 && day <= 8) { return "ev_newyear" }
+        if m == 2 && (8...16).contains(day) { return "ev_valentine" }
+        if (m == 10 && day >= 20) || (m == 11 && day <= 2) { return "ev_halloween" }
+        let pool: [String]
         switch m {
-        case 12: return "ev_newyear"
-        case 1: return day <= 10 ? "ev_newyear" : "ev_lunar"
-        case 2: return day <= 15 ? "ev_valentine" : "ev_lunar"
-        case 3, 4, 5: return "ev_spring"
-        case 6, 7, 8: return "ev_summer"
-        case 9: return day <= 15 ? "ev_summer" : "ev_halloween"
-        case 10: return "ev_halloween"
-        default: return day <= 15 ? "ev_halloween" : "ev_newyear"
+        case 3, 4, 5: pool = ["ev_spring", "ev_lunar", "ev_spring", "ev_valentine"]
+        case 6, 7, 8: pool = ["ev_summer", "ev_spring", "ev_summer", "ev_lunar"]
+        case 9, 10: pool = ["ev_summer", "ev_halloween", "ev_lunar"]
+        default: pool = ["ev_lunar", "ev_newyear", "ev_valentine"]
         }
+        return pool[wk % pool.count]
     }
 
     static func daysLeft(_ d: Date = Date()) -> Int {

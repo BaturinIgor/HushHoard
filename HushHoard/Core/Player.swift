@@ -41,6 +41,8 @@ struct PlayerSave: Codable, Equatable {
     var cards: [String: Int] = [:]
     var setsDone: [String] = []
     var notifyAsked = false
+    /// «Later» on the reminder ask: ask again from this level.
+    var notifyLater = 0
     var levelStars: [String: Int] = [:]
     var seenIntros: [String] = []
     /// Golden egg piggy bank: coins saved from wins, opened by a purchase.
@@ -63,7 +65,7 @@ struct PlayerSave: Codable, Equatable {
         bestStreak = v(.bestStreak, z.bestStreak); vibration = v(.vibration, z.vibration)
         eventWeek = v(.eventWeek, z.eventWeek); eventPoints = v(.eventPoints, z.eventPoints); eventClaimed = v(.eventClaimed, z.eventClaimed)
         backgrounds = v(.backgrounds, z.backgrounds); background = v(.background, z.background)
-        cards = v(.cards, z.cards); setsDone = v(.setsDone, z.setsDone); notifyAsked = v(.notifyAsked, z.notifyAsked)
+        cards = v(.cards, z.cards); setsDone = v(.setsDone, z.setsDone); notifyAsked = v(.notifyAsked, z.notifyAsked); notifyLater = v(.notifyLater, z.notifyLater)
         levelStars = v(.levelStars, z.levelStars); seenIntros = v(.seenIntros, z.seenIntros)
         piggy = v(.piggy, z.piggy)
     }

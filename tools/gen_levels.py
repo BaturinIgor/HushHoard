@@ -4,19 +4,24 @@ Same rules as Core/Sort.swift. Every level is played by a careful bot; the noise
 loudest moment plus a margin, so every level can be won. Usage: python3 tools/gen_levels.py [count]"""
 import json, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from levelbot import shape, build, peak_and_path
+from levelbot import shape, build, run
 
 CH = 20
 def main(count):
     out = []
     for n in range(1, count + 1):
         sh = shape(n); best = None
-        for att in range(16):
+        calm = 3 if n % CH == 0 else 2
+        for att in range(40):
             rng = random.Random(n * 7919 + att * 104729)
             b = build(sh, rng)
             if b is None: continue
-            p = peak_and_path(b, n + att)
-            if p is None: continue
+            # Fair board: the careful bot must clear it in at least 7 of 8 tries (no noise limit),
+            # so a loss is about noise, never a board that jams.
+            br = random.Random(n * 13 + att)
+            peaks = sorted(p for p in (run(b, br, calm=calm) for _ in range(8)) if p is not None)
+            if len(peaks) < 7: continue
+            p = peaks[len(peaks) // 2]
             cand = (b, p)
             if best is None or abs(p - 10) < abs(best[1] - 10): best = cand
             if n <= 10 or 5 <= p <= 14: break
