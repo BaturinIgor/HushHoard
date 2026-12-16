@@ -431,8 +431,8 @@ struct ChaptersPopup: View {
                     Sprite("seal_2").frame(width: size * 0.42, height: size * 0.42)
                 }
             }
-            GameText(L("chapter_\(ch.id)"), size: 12, color: Theme.ink, outline: Theme.cream, lines: 2)
-                .frame(width: size + 6, height: 34)
+            GameText(L("door_\(ch.id)"), size: 12, color: Theme.ink, outline: Theme.cream)
+                .frame(width: size + 8, height: 18)
             GameText("\(first)–\(last)", size: 12, color: Theme.ink, outline: Theme.cream).fixedSize()
         }
     }
