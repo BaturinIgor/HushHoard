@@ -107,6 +107,11 @@ enum CloudSave {
         m.setsDone = Array(Set(cloud.setsDone + local.setsDone)).sorted()
         if local.dailyLast > cloud.dailyLast { m.dailyLast = local.dailyLast; m.dailyDay = local.dailyDay }
         m.seenIntros = Array(Set(cloud.seenIntros + local.seenIntros)).sorted()
+        // Live events: keep the side further along in the current expedition; golden path and skins are never lost.
+        let lc = cloud.live, ll = local.live
+        if ll.expId > lc.expId || (ll.expId == lc.expId && (ll.expStep, ll.expPearls) > (lc.expStep, lc.expPearls)) { m.live = ll }
+        if lc.expGold == m.live.expId || ll.expGold == m.live.expId { m.live.expGold = m.live.expId }
+        m.live.skins = Array(Set(lc.skins + ll.skins)).sorted()
         m.sound = local.sound; m.music = local.music; m.vibration = local.vibration
         return m
     }

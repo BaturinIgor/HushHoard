@@ -115,6 +115,7 @@ struct HallView: View {
                 GameText(L("chapter_\(ch.id)"), size: 17).padding(.horizontal, 14)
             }
             .frame(width: min(width - 32, 260), height: 46)
+            LiveTiles(width: width)
             Spacer(minLength: 0)
             if let n = next {
                 let can = player.save.stars >= n.cost

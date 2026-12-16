@@ -47,6 +47,7 @@ struct PlayerSave: Codable, Equatable {
     var seenIntros: [String] = []
     /// Golden egg piggy bank: coins saved from wins, opened by a purchase.
     var piggy = 0
+    var live = LiveSave()
 
     init() {}
 
@@ -67,7 +68,7 @@ struct PlayerSave: Codable, Equatable {
         backgrounds = v(.backgrounds, z.backgrounds); background = v(.background, z.background)
         cards = v(.cards, z.cards); setsDone = v(.setsDone, z.setsDone); notifyAsked = v(.notifyAsked, z.notifyAsked); notifyLater = v(.notifyLater, z.notifyLater)
         levelStars = v(.levelStars, z.levelStars); seenIntros = v(.seenIntros, z.seenIntros)
-        piggy = v(.piggy, z.piggy)
+        piggy = v(.piggy, z.piggy); live = v(.live, z.live)
     }
 }
 

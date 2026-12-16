@@ -36,7 +36,9 @@ struct ShopItem: Identifiable, Equatable {
     ]
     /// What the shop grid shows: the $39.99 pack stays sellable but is not listed (room for the golden egg).
     static var shopPacks: [ShopItem] { coinPacks.filter { !$0.id.hasSuffix("coins28000") } }
-    static var all: [ShopItem] { [starter, rescue, piggy] + coinPacks }
+    /// Expedition golden path: a second reward line for the current 14-day expedition (retroactive).
+    static let goldpath = ShopItem(id: prefix + "goldpath", art: "chest_gold", coins: 0, boosters: [:], fallbackPrice: "$4.99")
+    static var all: [ShopItem] { [starter, rescue, piggy, goldpath] + coinPacks }
     static func find(_ id: String) -> ShopItem? { all.first { $0.id == id } }
 }
 
@@ -112,7 +114,7 @@ final class Store: ObservableObject {
         guard !pl.save.grantedTx.contains(tx) else { return }
         let isPack = ShopItem.coinPacks.contains(item)
         let doubled = isPack && !pl.save.firstPackBought
-        let coins = item == .piggy ? max(pl.save.piggy, Piggy.open) : item.coins * (doubled ? 2 : 1)
+        var coins = item == .piggy ? max(pl.save.piggy, Piggy.open) : item.coins * (doubled ? 2 : 1)
         pl.update { s in
             s.grantedTx.append(tx)
             if s.grantedTx.count > 200 { s.grantedTx.removeFirst(s.grantedTx.count - 200) }
@@ -121,8 +123,10 @@ final class Store: ObservableObject {
             if item == .starter { s.starterBought = true }
             if isPack { s.firstPackBought = true }
             if item == .piggy { s.piggy = 0 }
+            if item == .goldpath { var l = pl.live(); l.expGold = l.expId; s.live = l }
             s.paidCount += 1
         }
+        if item == .goldpath, let r = pl.expGoldCatchUp() { coins += r.coins }
         Cloud.shared.push(force: true)
         Sound.shared.play(.chest)
         withAnimation(.easeInOut(duration: 0.25)) { Router.shared.popup = nil; granted = (item, coins) }

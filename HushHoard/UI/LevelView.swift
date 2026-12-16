@@ -216,6 +216,7 @@ struct LevelView: View {
                 let piggyBefore = Player.shared.save.piggy
                 let r = Player.shared.win(level: level, coins: coins, stars: stars)
                 GC.report()
+                Player.shared.onWin(stars: stars, boosters: boostersUsed)
                 Player.shared.addEventPoints(isNew ? stars : r.stars)   // replays only count new stars
                 if def.isBoss { Track.log("chapter_done", ["chapter": def.chapter, "level": level]) }
                 if def.isBoss { Review.happy("boss") } else if Player.shared.save.streak == 5 { Review.happy("streak5") }
@@ -471,6 +472,7 @@ struct LevelView: View {
             }
         }
         if let m = r.matchShelf {
+            Player.shared.onTriple()
             Sound.shared.triple(combo: r.combo)
             celebrate(r, shelf: m, shelvesBefore: geoBefore)
         } else {

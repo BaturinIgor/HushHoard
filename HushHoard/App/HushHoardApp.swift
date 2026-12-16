@@ -49,7 +49,7 @@ enum Screen: Equatable {
 }
 
 /// Popups that can open over any screen.
-enum Sheet: Equatable { case shop, starter, daily, settings, chapters, album, event, rescue, notify }
+enum Sheet: Equatable { case shop, starter, daily, settings, chapters, album, event, rescue, notify, expedition, supplies, race }
 
 final class Router: ObservableObject {
     static let shared = Router()
@@ -128,6 +128,9 @@ struct RootView: View {
                     case .event: EventPopup { router.show(nil) }
                     case .rescue: RescueOffer { router.show(nil) }
                     case .notify: NotifyAsk { router.show(nil) }
+                    case .expedition: ExpeditionPopup { router.show(nil) }
+                    case .supplies: SuppliesPopup { router.show(nil) }
+                    case .race: RacePopup { router.show(nil) }
                     }
                 }
                 .id(p)

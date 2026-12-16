@@ -1,0 +1,88 @@
+//
+//  LiveOpsTests.swift
+//  Expedition, supplies and race rules.
+//
+
+import XCTest
+@testable import HushHoard
+
+final class LiveOpsTests: XCTestCase {
+    private func player(level: Int) -> Player {
+        let p = Player(defaults: UserDefaults(suiteName: "t\(UUID())")!, key: "k")
+        p.update { $0.level = level }
+        return p
+    }
+
+    func testExpeditionCostsAndRewards() {
+        XCTAssertEqual(Expedition.cost(0), 4)
+        XCTAssertEqual(Expedition.need(Expedition.steps), (0..<Expedition.steps).reduce(0) { $0 + Expedition.cost($1) })
+        XCTAssertNotNil(Expedition.reward(Expedition.steps - 1).skin)
+        for s in 0..<Expedition.steps { XCTAssertNil(Expedition.goldReward(s).skin, "main prize is never sold") }
+    }
+
+    func testTriplesWalkTheExpedition() {
+        let p = player(level: 20)
+        for _ in 0..<3 { p.onTriple() }
+        XCTAssertFalse(p.expReady)
+        p.onTriple()
+        XCTAssertTrue(p.expReady)
+        let coins = p.save.coins
+        XCTAssertEqual(p.expClaim()?.step, 0)
+        XCTAssertEqual(p.save.coins, coins + Expedition.reward(0).coins)
+        XCTAssertFalse(p.expReady)
+        XCTAssertEqual(p.expStoryDue, 0)
+        p.expStorySeen()
+        XCTAssertNil(p.expStoryDue)
+    }
+
+    func testGoldenPathIsRetroactive() {
+        let p = player(level: 20)
+        for _ in 0..<Expedition.need(3) { p.onTriple() }
+        for _ in 0..<3 { _ = p.expClaim() }
+        p.update { s in var l = p.live(); l.expGold = l.expId; s.live = l }
+        let coins = p.save.coins
+        let r = p.expGoldCatchUp()
+        XCTAssertEqual(r?.coins, (0..<3).reduce(0) { $0 + Expedition.goldReward($1).coins })
+        XCTAssertEqual(p.save.coins, coins + (r?.coins ?? 0))
+        XCTAssertNil(p.expGoldCatchUp())
+    }
+
+    func testLockedBelowMinLevel() {
+        let p = player(level: 2)
+        p.onTriple()
+        XCTAssertEqual(p.live().expPearls, 0)
+        XCTAssertFalse(p.supReady)
+    }
+
+    func testSuppliesTasksAndChest() {
+        let p = player(level: 20)
+        let tasks = Supplies.tasks(p.live().supId)
+        XCTAssertEqual(tasks.count, 3)
+        for _ in 0..<40 { p.onTriple() }
+        for _ in 0..<6 { p.onWin(stars: 3, boosters: 0) }
+        for i in 0..<3 { XCTAssertTrue(p.supDone(i), "\(tasks[i])"); XCTAssertNotNil(p.supClaim(i)) }
+        XCTAssertNil(p.supClaim(0))
+        XCTAssertNotNil(p.supChestClaim())
+        XCTAssertNil(p.supChestClaim())
+    }
+
+    func testRaceWindowAndRivals() {
+        let cal = LiveClock.cal
+        let mon = cal.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: 12))!
+        let sat = cal.date(from: DateComponents(year: 2026, month: 12, day: 26, hour: 12))!
+        XCTAssertNil(Race.start(mon))
+        XCTAssertNotNil(Race.start(sat))
+        XCTAssertEqual(Race.id(sat), Race.id(cal.date(byAdding: .day, value: 1, to: sat)!))
+        let h = Race.finishHours(Race.id(sat))
+        XCTAssertEqual(h, Race.finishHours(Race.id(sat)), "bots are stable across launches")
+        XCTAssertTrue(h.allSatisfy { (20...60).contains($0) })
+        let end = Race.rivalProgress(Race.id(sat), start: Race.start(sat)!, now: Race.end(sat)!)
+        XCTAssertTrue(end.allSatisfy { $0 == Race.goal })
+    }
+
+    func testOldSaveDecodes() throws {
+        let data = #"{"level": 7, "coins": 50}"#.data(using: .utf8)!
+        let s = try JSONDecoder().decode(PlayerSave.self, from: data)
+        XCTAssertEqual(s.live, LiveSave())
+    }
+}

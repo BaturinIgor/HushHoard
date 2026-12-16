@@ -144,6 +144,22 @@
      "description": "Все монеты, накопленные в золотом яйце"
     }
    }
+  },
+  {
+   "productId": "com.dawnwell.hushhoard.goldpath",
+   "ref": "goldpath",
+   "type": "CONSUMABLE",
+   "usd": "4.99",
+   "locs": {
+    "en-US": {
+     "name": "Golden path",
+     "description": "Second reward line on this expedition"
+    },
+    "ru": {
+     "name": "Золотой путь",
+     "description": "Вторая линия наград в этой экспедиции"
+    }
+   }
   }
  ],
  "subscriptions": [],
