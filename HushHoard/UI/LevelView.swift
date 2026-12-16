@@ -237,10 +237,9 @@ struct LevelView: View {
         if let h = hintSlot, session.moves == 0, session.state == .playing, !showEnd {
             let (c, size) = geo.item(h.shelf, pos: h.pos, back: false)
             Sprite("fx_hint_1")
-                .frame(width: size * 0.9, height: size * 0.9)
-                .rotationEffect(.degrees(-20))
-                .bob(8, period: 0.6)
-                .position(x: c.x + size * 0.35, y: c.y + size * 0.55)
+                .frame(width: size * 1.5, height: size * 1.5)
+                .bob(10, period: 0.6)
+                .position(x: c.x + size * 0.7, y: c.y + size * 0.95)
                 .allowsHitTesting(false)
                 .zIndex(7)
         }
