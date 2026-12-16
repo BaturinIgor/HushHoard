@@ -110,7 +110,7 @@ final class LevelsTests: XCTestCase {
     func testHallOrderAndCost() {
         let p = Player(defaults: UserDefaults(suiteName: "t\(UUID())")!, key: "k")
         XCTAssertNil(p.restoreNext())
-        p.update { $0.stars = 100 }
+        p.update { $0.stars = 200 }
         var n = 0
         while p.restoreNext() != nil { n += 1 }
         XCTAssertEqual(n, Hall.objects.count * Hall.stages)
