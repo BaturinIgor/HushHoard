@@ -92,6 +92,11 @@ final class Ads: NSObject, ObservableObject {
                 guard let self else { return }
                 if let ad {
                     ad.fullScreenContentDelegate = self
+                    // Ad revenue per impression for ARPDAU / LTV in Firebase.
+                    ad.paidEventHandler = { v in
+                        Track.log("ad_impression", ["ad_platform": "admob", "ad_format": "rewarded",
+                                                    "value": v.value.doubleValue, "currency": v.currencyCode])
+                    }
                     self.rewarded = ad
                     self.rewardedReady = true
                 } else {

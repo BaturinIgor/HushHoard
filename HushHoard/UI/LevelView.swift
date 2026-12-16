@@ -243,6 +243,7 @@ struct LevelView: View {
                         .padding(.horizontal, 8)
                 }
                 .frame(width: 96, height: 40)
+                .overlay(alignment: .bottomLeading) { Sprite("act_pause").frame(width: 22, height: 22).offset(x: -6, y: 8) }
             }
             .buttonStyle(PressStyle())
             Spacer(minLength: 0)
