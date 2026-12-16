@@ -21,7 +21,7 @@ struct LiveTiles: View {
                  on: player.expOn, dot: player.expReady || player.expStoryDue != nil, w: w) { Router.shared.show(.expedition) }
             tile(icon: "chest_wood", title: L("live_sup"), sub: player.supOn ? LiveClock.left(until: Supplies.end(now), now: now) : L("from_level", Supplies.minLevel),
                  on: player.supOn, dot: player.supReady, w: w) { Router.shared.show(.supplies) }
-            tile(icon: "lg_egg_red", title: L("live_race"), sub: raceSub, on: player.raceOn, dot: player.raceReady, w: w) { Router.shared.show(.race) }
+            tile(icon: "race_1", title: L("live_race"), sub: raceSub, on: player.raceOn, dot: player.raceReady, w: w) { Router.shared.show(.race) }
         }
         .frame(width: width - 32)
         .onReceive(timer) { now = $0 }
@@ -68,7 +68,7 @@ private struct RewardLine: View {
                 Sprite(Boosters.icon(k)).frame(width: size + 2, height: size + 2)
                 if (r.boosters[k] ?? 0) > 1 { GameText("×\(r.boosters[k] ?? 0)", size: 13, color: Theme.ink, outline: Theme.cream).fixedSize() }
             }
-            if r.skin != nil { Sprite("keeper_happy").frame(width: size + 8, height: size + 8) }
+            if r.skin != nil { Sprite("skin_explorer").frame(width: size * 2.4, height: size) }
         }
     }
 }
@@ -196,7 +196,11 @@ struct ExpeditionPopup: View {
     private func gold(_ w: CGFloat) -> some View {
         Group {
             if player.goldPath {
-                GameText(L("exp_gold_on"), size: 14, color: Theme.ink, outline: Theme.cream).frame(width: w)
+                ZStack {
+                    Sprite("goldpath_banner").frame(width: w, height: w * 0.23)
+                    GameText(L("exp_gold"), size: 15, color: Theme.ink, outline: Theme.cream).offset(y: w * 0.01)
+                }
+                GameText(L("exp_gold_on"), size: 12, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
             } else {
                 ArtButton(art: "btn_gold", title: L("exp_gold"), subtitle: store.price(.goldpath), icon: "chest_gold",
                           width: min(w, 260), height: 60) {
@@ -376,7 +380,7 @@ struct RacePopup: View {
         let l = player.live(now)
         let bots = Race.rivalProgress(l.raceId, start: st, now: now)
         var all = Race.rivals.indices.map { Racer(id: Race.rivals[$0], name: Race.rivals[$0], avatar: Race.avatars[$0], n: bots[$0], me: false) }
-        all.append(Racer(id: "me", name: L("race_you"), avatar: "keeper_sleep", n: l.raceTriples, me: true))
+        all.append(Racer(id: "me", name: L("race_you"), avatar: "exp_token", n: l.raceTriples, me: true))
         let place = player.racePlace(now)
         var others = all.filter { !$0.me }.sorted { $0.n > $1.n }
         others.insert(all.last!, at: min(others.count, place - 1))

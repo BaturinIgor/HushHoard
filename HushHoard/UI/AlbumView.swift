@@ -21,14 +21,14 @@ struct AlbumPopup: View {
                 let open = page < player.unlockedChapters
                 GameText(L("album"), size: 26, title: true)
                 HStack(spacing: 8) {
-                    arrow("‹", enabled: page > 0) { page -= 1 }
+                    arrow("album_left", enabled: page > 0) { page -= 1 }
                     VStack(spacing: 0) {
                         GameText(L("chapter_\(ch.id)"), size: 16, color: Theme.ink, outline: Theme.cream)
                         GameText(player.save.setsDone.contains(ch.id) ? "16/16 ✓" : "\(player.setCount(ch))/16", size: 13,
                                  color: Theme.ink, outline: Theme.cream)
                     }
                     .frame(width: w - 2 * 52 - 16)
-                    arrow("›", enabled: page < Chapters.all.count - 1) { page += 1 }
+                    arrow("album_right", enabled: page < Chapters.all.count - 1) { page += 1 }
                 }
                 let cw = floor((w - 18) / 4)
                 VStack(spacing: 6) {
@@ -58,11 +58,7 @@ struct AlbumPopup: View {
 
     private func arrow(_ t: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
         Button { Sound.shared.play(.click); withAnimation(.easeInOut(duration: 0.2)) { action() } } label: {
-            ZStack {
-                Stretch("btn_wood", cap: 0.3)
-                GameText(t, size: 26)
-            }
-            .frame(width: 52, height: 44)
+            Sprite(t).frame(width: 52, height: 44)
             .saturation(enabled ? 1 : 0).opacity(enabled ? 1 : 0.5)
         }
         .buttonStyle(PressStyle())

@@ -114,7 +114,7 @@ enum Race {
     static let minLevel = 12
     static let goal = 20
     static let rivals = ["Ember", "Moss", "Pip", "Saffron"]
-    static let avatars = ["lg_egg_red", "piece_egg", "lg_egg_blue", "lg_egg_gold"]
+    static let avatars = ["race_0", "race_1", "race_2", "race_3"]
     static let rewards: [LiveReward] = [
         LiveReward(coins: 500, boosters: ["lullaby": 2]), LiveReward(coins: 250, boosters: ["undo": 1]),
         LiveReward(coins: 120), LiveReward(coins: 50), LiveReward(coins: 50),

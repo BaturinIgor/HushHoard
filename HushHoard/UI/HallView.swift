@@ -58,7 +58,7 @@ struct HallView: View {
             Sprite(Hall.hoardImage(totalStages: player.hallStagesTotal))
                 .frame(width: w * HallLayout.hoard.w)
                 .position(pt(HallLayout.hoard.x, HallLayout.hoard.y))
-            Sprite("keeper_sleep")
+            Sprite(player.save.live.skins.contains(Expedition.skin) ? "skin_explorer" : "keeper_sleep")
                 .frame(width: w * HallLayout.keeper.w)
                 .modifier(Breathe(active: true))
                 .position(pt(HallLayout.keeper.x, HallLayout.keeper.y))

@@ -68,3 +68,7 @@ for n in ["map_locked", "map_current", "map_done"]: put(f"{H}/ui/{n}.png", n, 16
 for n, m in [("exp_token", 240), ("pearl_icon", 128), ("pearl_item", 176)]: put(f"{H}/ui/{n}.png", n, m)
 for f in glob.glob(f"{H}/scenes/scene_*.png"): put(f, os.path.basename(f)[:-4], 900, jpg=True)
 put(f"{H}/ui/por_fox.png", "por_fox", 480)
+# Round 3 + expedition extras (77-82, 111, 113-115), cut into sprites/ui2
+for f in glob.glob(f"{H}/ui2/*.png"):
+    n = os.path.basename(f)[:-4]
+    put(f, n, {"skin_explorer": 960, "goldpath_banner": 800, "lock_overlay": 300, "cloth_cover": 240, "booster_lullaby": 240, "banner_boss": 700, "banner_level": 700}.get(n, 200))

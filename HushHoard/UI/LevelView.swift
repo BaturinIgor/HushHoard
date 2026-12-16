@@ -348,9 +348,8 @@ struct LevelView: View {
                         .zIndex(5)
                 }
                 if s.locked {
-                    Sprite("piece_padlock")
-                        .frame(width: r.width * 0.34, height: r.width * 0.34)
-                        .offset(y: r.height * 0.12)
+                    Sprite("lock_overlay")
+                        .frame(width: r.width * 0.92, height: r.height * 0.86)
                         .modifier(Shake(active: false))
                         .zIndex(6)
                         .transition(.scale(scale: 1.6).combined(with: .opacity))
@@ -387,7 +386,7 @@ struct LevelView: View {
             let covered = p.back && shelf.hidden
             let chained = !p.back && shelf.chains[p.slot.pos] > 0
             ZStack {
-                Sprite(covered ? "piece_covered" : p.item.kind)
+                Sprite(covered ? "cloth_cover" : p.item.kind)
                     .brightness(p.back && !covered ? -0.42 : 0)
                     .saturation(p.back ? 0.55 : 1)
                     .opacity(shelf.locked ? 0.55 : 1)
@@ -921,7 +920,7 @@ enum Intro {
         case "noise": return ["meter_icon_sleep", "meter_icon_awake"]
         case "boss": return ["keeper_stir"]
         case "ice": return ["blocker_ice"]
-        case "hidden": return ["piece_covered"]
+        case "hidden": return ["cloth_cover"]
         case "chains": return ["blocker_chains"]
         default: return ["piece_padlock", "piece_key"]
         }
