@@ -26,10 +26,30 @@ enum Notify {
         let p = Player.shared
         let claimedToday = !p.dailyReady
         let hallReady = p.nextHallStep.map { p.save.stars >= $0.cost } ?? false
+        // Live layers first: race start on Friday, quest ending with steps left. They take that evening.
+        var special: [(Date, String)] = []
+        let now = Date(), day0 = LiveClock.day(now), wd = day0 % 7
+        if p.save.level >= Race.minLevel, RC.int("race_on") == 1 {
+            let fri = LiveClock.start(ofDay: day0 - wd + 4 + (wd >= 4 ? 7 : 0))
+            special.append((cal.date(bySettingHour: 19, minute: 0, second: 0, of: fri) ?? fri, "notify_race"))
+        }
+        if p.expOn, p.live().expStep < Expedition.steps {
+            let last = Expedition.end(now).addingTimeInterval(-86_400)
+            special.append((cal.date(bySettingHour: 19, minute: 0, second: 0, of: last) ?? last, "notify_exp"))
+        }
+        special = special.filter { $0.0 > now }
+        for (i, (date, key)) in special.enumerated() {
+            let content = UNMutableNotificationContent()
+            content.title = L("notify_title"); content.body = L(key); content.sound = .default
+            let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+            c.add(UNNotificationRequest(identifier: "hush_live_\(i)", content: content,
+                                        trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+        }
         for (k, d) in [0, 1, 2, 4, 6, 9, 13].enumerated() {
             guard var day = cal.date(byAdding: .day, value: d, to: Date()) else { continue }
             day = cal.date(bySettingHour: 19, minute: 0, second: 0, of: day) ?? day
             if day <= Date() || (d == 0 && claimedToday) { continue }
+            if special.contains(where: { cal.isDate($0.0, inSameDayAs: day) }) { continue }
             let key: String
             switch k {
             case 0, 1: key = "notify_gift"
