@@ -1,6 +1,6 @@
 //
 //  Ads.swift
-//  Rewarded ads only (Igor, Dec 16: no interstitials at launch). Consent first (UMP), then ATT,
+//  Rewarded ads only (Igor, Dec 16: no interstitials at launch). Consent first (UMP), non-personalised (no ATT),
 //  then the SDK starts and one rewarded ad is kept loaded. Without the SDK every call fails softly.
 //  GoogleMobileAds v12+ Swift names (RewardedAd, Request, MobileAds.shared); UMP 3.x names.
 //
@@ -8,7 +8,6 @@
 import Foundation
 import UIKit
 import Combine
-import AppTrackingTransparency
 #if canImport(GoogleMobileAds)
 import GoogleMobileAds
 #endif
@@ -79,21 +78,16 @@ final class Ads: NSObject, ObservableObject {
         #endif
     }
 
-    /// App Tracking Transparency: asked once, after the player has won a few levels (not at first launch).
-    func needsTracking(level: Int) -> Bool { level >= 6 && ATTrackingManager.trackingAuthorizationStatus == .notDetermined }
-
-    func askTrackingIfNeeded(level: Int) {
-        guard level >= 6, ATTrackingManager.trackingAuthorizationStatus == .notDetermined else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            ATTrackingManager.requestTrackingAuthorization { s in
-                Track.log("att_result", ["status": Int(s.rawValue)])
-            }
-        }
-    }
+    /// No App Tracking Transparency (Igor, Dec 16): ads are non-personalised, nothing is tracked across apps.
+    func needsTracking(level: Int) -> Bool { false }
 
     private func load() {
         #if canImport(GoogleMobileAds)
-        RewardedAd.load(with: AdUnit.rewarded, request: Request()) { [weak self] ad, error in
+        let request = Request()
+        let extras = Extras()
+        extras.additionalParameters = ["npa": "1"]   // non-personalised ads only
+        request.register(extras)
+        RewardedAd.load(with: AdUnit.rewarded, request: request) { [weak self] ad, error in
             DispatchQueue.main.async {
                 guard let self else { return }
                 if let ad {

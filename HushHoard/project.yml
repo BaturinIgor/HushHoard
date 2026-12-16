@@ -95,7 +95,6 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         GADApplicationIdentifier: ca-app-pub-9867750696429328~9492627343
-        NSUserTrackingUsageDescription: Your data will be used to show you more relevant ads and keep the game free.
         SKAdNetworkItems:
           - SKAdNetworkIdentifier: cstr6suwn9.skadnetwork
           - SKAdNetworkIdentifier: 4fzdc2evr5.skadnetwork
