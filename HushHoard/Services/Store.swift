@@ -24,6 +24,8 @@ struct ShopItem: Identifiable, Equatable {
     /// Offered on the lose screen when coins don't cover a continue.
     static let rescue = ShopItem(id: prefix + "rescue", art: "shop_coin_packs_2", coins: 1500,
                                  boosters: ["lullaby": 2], fallbackPrice: "$1.99")
+    /// Golden egg piggy bank: gives what the egg holds (Player.save.piggy), at least Piggy.open.
+    static let piggy = ShopItem(id: prefix + "piggy", art: "lg_egg_gold", coins: 0, boosters: [:], fallbackPrice: "$2.99")
     static let coinPacks: [ShopItem] = [
         ShopItem(id: prefix + "coins500", art: "shop_coin_packs_0", coins: 500, boosters: [:], fallbackPrice: "$0.99"),
         ShopItem(id: prefix + "coins2800", art: "shop_coin_packs_1", coins: 2800, boosters: [:], fallbackPrice: "$4.99", label: "popular", bonus: 12),
@@ -32,7 +34,7 @@ struct ShopItem: Identifiable, Equatable {
         ShopItem(id: prefix + "coins28000", art: "shop_coin_packs_4", coins: 28000, boosters: [:], fallbackPrice: "$39.99", bonus: 40),
         ShopItem(id: prefix + "coins75000", art: "shop_coin_packs_5", coins: 75000, boosters: [:], fallbackPrice: "$99.99", label: "best", bonus: 50),
     ]
-    static var all: [ShopItem] { [starter, rescue] + coinPacks }
+    static var all: [ShopItem] { [starter, rescue, piggy] + coinPacks }
     static func find(_ id: String) -> ShopItem? { all.first { $0.id == id } }
 }
 
@@ -108,7 +110,7 @@ final class Store: ObservableObject {
         guard !pl.save.grantedTx.contains(tx) else { return }
         let isPack = ShopItem.coinPacks.contains(item)
         let doubled = isPack && !pl.save.firstPackBought
-        let coins = item.coins * (doubled ? 2 : 1)
+        let coins = item == .piggy ? max(pl.save.piggy, Piggy.open) : item.coins * (doubled ? 2 : 1)
         pl.update { s in
             s.grantedTx.append(tx)
             if s.grantedTx.count > 200 { s.grantedTx.removeFirst(s.grantedTx.count - 200) }
@@ -116,6 +118,7 @@ final class Store: ObservableObject {
             for (k, v) in item.boosters { s.boosters[k, default: 0] += v }
             if item == .starter { s.starterBought = true }
             if isPack { s.firstPackBought = true }
+            if item == .piggy { s.piggy = 0 }
             s.paidCount += 1
         }
         Cloud.shared.push(force: true)

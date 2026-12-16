@@ -128,6 +128,22 @@
      "description": "Монеты для бустеров"
     }
    }
+  },
+  {
+   "productId": "com.dawnwell.hushhoard.piggy",
+   "ref": "piggy",
+   "type": "CONSUMABLE",
+   "usd": "2.99",
+   "locs": {
+    "en-US": {
+     "name": "Golden egg",
+     "description": "All coins saved in the golden egg"
+    },
+    "ru": {
+     "name": "Золотое яйцо",
+     "description": "Все монеты, накопленные в золотом яйце"
+    }
+   }
   }
  ],
  "subscriptions": [],

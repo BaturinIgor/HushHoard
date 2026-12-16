@@ -103,6 +103,7 @@ enum CloudSave {
         for (k, v) in local.levelStars { m.levelStars[k] = max(v, cloud.levelStars[k] ?? 0) }
         for (k, v) in local.cards { m.cards[k] = max(v, cloud.cards[k] ?? 0) }
         m.backgrounds = Array(Set(cloud.backgrounds + local.backgrounds)).sorted()
+        if local.paidCount > cloud.paidCount { m.piggy = local.piggy }
         m.sound = local.sound; m.music = local.music; m.vibration = local.vibration
         return m
     }

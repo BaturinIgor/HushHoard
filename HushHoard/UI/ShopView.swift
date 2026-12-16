@@ -69,7 +69,7 @@ struct ShopPopup: View {
                 Sprite("ico_gold").frame(width: 28, height: 28)
                 GameText(fmt(player.save.coins), size: 18).frame(width: 70, alignment: .leading)
             }
-            if !player.save.starterBought { starterBanner(width: w) }
+            if !player.save.starterBought { starterBanner(width: w) } else { piggyBanner(width: w) }
             if !player.save.firstPackBought {
                 GameText(L("first_x2"), size: 13, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
             }
@@ -114,6 +114,41 @@ struct ShopPopup: View {
         }
         .buttonStyle(PressStyle())
         .pulse(0.03)
+    }
+
+    private func piggyBanner(width: CGFloat) -> some View {
+        let have = player.save.piggy
+        let ready = have >= Piggy.open
+        let full = have >= Piggy.cap
+        return ZStack {
+            Stretch("panel_stone", cap: 0.3)
+            HStack(spacing: 6) {
+                Sprite("lg_egg_gold").frame(width: 50, height: 54).saturation(ready ? 1 : 0.6)
+                VStack(spacing: 3) {
+                    GameText(L(full ? "piggy_full" : "piggy"), size: 14, lines: 1)
+                    ZStack(alignment: .leading) {
+                        Stretch("meter_frame", cap: 0.3)
+                        Stretch("meter_fill", cap: 0.3)
+                            .frame(width: max(10, (width - 50 - 72 - 30) * CGFloat(min(have, Piggy.cap)) / CGFloat(Piggy.cap)))
+                    }
+                    .frame(width: width - 50 - 72 - 30, height: 16)
+                    GameText(ready ? L("piggy_ready", fmt(have)) : L("piggy_need", fmt(have), fmt(Piggy.open)), size: 12, lines: 1)
+                }
+                .frame(width: width - 50 - 72 - 30)
+                Button { Task { await store.buy(.piggy) } } label: {
+                    ZStack {
+                        Stretch("btn_gold", cap: 0.3)
+                        GameText(store.price(.piggy), size: 15)
+                    }
+                    .frame(width: 72, height: 42)
+                }
+                .buttonStyle(PressStyle())
+                .disabled(!ready || store.busy != nil)
+                .opacity(ready ? 1 : 0.5)
+            }
+        }
+        .frame(width: width, height: 86)
+        .onAppear { Track.log("offer_view", ["offer": "piggy", "piggy": have, "level": player.save.level]) }
     }
 
     private func packCell(_ item: ShopItem, width: CGFloat) -> some View {

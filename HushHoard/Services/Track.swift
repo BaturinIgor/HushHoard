@@ -32,7 +32,19 @@ enum Services {
            let opts = FirebaseOptions(contentsOfFile: p) {
             FirebaseApp.configure(options: opts)
             firebaseOn = true
+            // Consent mode v2: ad signals stay off until the Google consent form allows ads.
+            consent(ads: false)
         }
+        #endif
+    }
+
+    /// Consent mode v2. Game analytics (levels, funnels) are always on; ad storage and ad personalisation
+    /// only after the UMP form says ads may be requested.
+    static func consent(ads: Bool) {
+        #if canImport(FirebaseAnalytics)
+        guard firebaseOn else { return }
+        let ad: ConsentStatus = ads ? .granted : .denied
+        Analytics.setConsent([.analyticsStorage: .granted, .adStorage: ad, .adUserData: ad, .adPersonalization: ad])
         #endif
     }
 }

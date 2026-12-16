@@ -183,6 +183,15 @@ struct LevelView: View {
             Sound.shared.music(def.isBoss ? .boss : .level)
             intro = Intro.first(for: def, seen: Player.shared.save.seenIntros)
         }
+        .onReceive(Store.shared.$granted) { g in
+            // Bought the rescue bag from the lose screen: continue the level right away.
+            guard let g, g.item == .rescue, session.state == .woke || session.state == .stuck else { return }
+            let price = Player.continuePrice(session.continues)
+            guard Player.shared.spend(price) else { return }
+            Track.spend("coins", price, on: "continue_auto")
+            session.continues += 1
+            doRescue(refund: price)
+        }
         .onChange(of: session.state) { st in
             guard st != .playing else { return }
             let result = st == .won ? "win" : (st == .woke ? "woke" : "stuck")
@@ -708,6 +717,12 @@ struct WinPopup: View {
             HStack(spacing: 18) {
                 HStack(spacing: 4) { Sprite("ico_gold").frame(width: 32, height: 32); GameText("+\(result.coins * (doubled ? 2 : 1) + result.streakCoins)", size: 22) }
                 HStack(spacing: 4) { Sprite("ico_star").frame(width: 32, height: 32); GameText("+\(result.gained)", size: 22) }
+                if level > Piggy.minLevel {
+                    HStack(spacing: 4) {
+                        Sprite("lg_egg_gold").frame(width: 28, height: 30)
+                        GameText(Player.shared.save.piggy >= Piggy.cap ? L("piggy_full") : "+\(Piggy.perWin)", size: 18)
+                    }
+                }
             }
             if let n = Player.shared.nextHallStep {
                 let need = n.cost - Player.shared.save.stars

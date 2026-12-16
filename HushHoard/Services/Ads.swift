@@ -61,6 +61,7 @@ final class Ads: NSObject, ObservableObject {
         #endif
         guard !started else { return }
         started = true
+        Services.consent(ads: true)
         #if canImport(GoogleMobileAds)
         MobileAds.shared.start { [weak self] _ in self?.load() }
         #endif

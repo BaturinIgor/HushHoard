@@ -43,6 +43,8 @@ struct PlayerSave: Codable, Equatable {
     var notifyAsked = false
     var levelStars: [String: Int] = [:]
     var seenIntros: [String] = []
+    /// Golden egg piggy bank: coins saved from wins, opened by a purchase.
+    var piggy = 0
 
     init() {}
 
@@ -63,7 +65,16 @@ struct PlayerSave: Codable, Equatable {
         backgrounds = v(.backgrounds, z.backgrounds); background = v(.background, z.background)
         cards = v(.cards, z.cards); setsDone = v(.setsDone, z.setsDone); notifyAsked = v(.notifyAsked, z.notifyAsked)
         levelStars = v(.levelStars, z.levelStars); seenIntros = v(.seenIntros, z.seenIntros)
+        piggy = v(.piggy, z.piggy)
     }
+}
+
+/// Golden egg piggy bank: every win from level 6 drops coins into the egg; a purchase cracks it.
+enum Piggy {
+    static let minLevel = 5
+    static let perWin = 60
+    static let open = 1500   // can be bought from here
+    static let cap = 4000    // full: wins stop adding
 }
 
 /// 7-day login calendar. Day 7 is a gold chest. Missing a day never resets progress (no punishment).
@@ -152,6 +163,7 @@ final class Player: ObservableObject {
             for (k, n) in reward?.boosters ?? [:] { s.boosters[k, default: 0] += n }
             s.streak = streak
             s.bestStreak = max(s.bestStreak, streak)
+            if s.level > Piggy.minLevel { s.piggy = min(Piggy.cap, s.piggy + Piggy.perWin) }
         }
         Cloud.shared.push()
         return (gained, reward)
