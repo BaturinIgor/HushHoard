@@ -559,7 +559,7 @@ struct LevelView: View {
                             session.continues += 1
                             doRescue(refund: price)
                         } else {
-                            Router.shared.show(.shop)
+                            Router.shared.show(.rescue)
                         }
                     }
                 }

@@ -149,7 +149,7 @@ struct HallView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             guard Router.shared.popup == nil, Router.shared.screen == .hall, !Services.isTesting else { return }
             if player.dailyReady && player.save.level >= 3 { Router.shared.show(.daily) }
-            else if player.save.level >= 4 && !player.save.notifyAsked { Notify.ask() }
+            else if player.save.level >= 4 && !player.save.notifyAsked { Router.shared.show(.notify) }
             else if Ads.shared.needsTracking(level: player.save.level) { Ads.shared.askTrackingIfNeeded(level: player.save.level) }
             else { Router.shared.maybeOffer() }
         }

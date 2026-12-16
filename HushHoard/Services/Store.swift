@@ -21,6 +21,9 @@ struct ShopItem: Identifiable, Equatable {
     static let prefix = "com.dawnwell.hushhoard."
     static let starter = ShopItem(id: prefix + "starter", art: "offer_starter", coins: 1000,
                                   boosters: ["undo": 3, "shuffle": 3, "lullaby": 3], fallbackPrice: "$0.99")
+    /// Offered on the lose screen when coins don't cover a continue.
+    static let rescue = ShopItem(id: prefix + "rescue", art: "shop_coin_packs_2", coins: 1500,
+                                 boosters: ["lullaby": 2], fallbackPrice: "$1.99")
     static let coinPacks: [ShopItem] = [
         ShopItem(id: prefix + "coins500", art: "shop_coin_packs_0", coins: 500, boosters: [:], fallbackPrice: "$0.99"),
         ShopItem(id: prefix + "coins2800", art: "shop_coin_packs_1", coins: 2800, boosters: [:], fallbackPrice: "$4.99", label: "popular", bonus: 12),
@@ -29,7 +32,7 @@ struct ShopItem: Identifiable, Equatable {
         ShopItem(id: prefix + "coins28000", art: "shop_coin_packs_4", coins: 28000, boosters: [:], fallbackPrice: "$39.99", bonus: 40),
         ShopItem(id: prefix + "coins75000", art: "shop_coin_packs_5", coins: 75000, boosters: [:], fallbackPrice: "$99.99", label: "best", bonus: 50),
     ]
-    static var all: [ShopItem] { [starter] + coinPacks }
+    static var all: [ShopItem] { [starter, rescue] + coinPacks }
     static func find(_ id: String) -> ShopItem? { all.first { $0.id == id } }
 }
 

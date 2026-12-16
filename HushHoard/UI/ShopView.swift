@@ -194,6 +194,43 @@ struct StarterOffer: View {
     }
 }
 
+/// Lose screen, not enough coins to continue: a small bag that covers it.
+struct RescueOffer: View {
+    let close: () -> Void
+    @ObservedObject private var store = Store.shared
+    private let item = ShopItem.rescue
+
+    var body: some View {
+        PanelPopup(maxWidth: 330, close: close) { w in
+            GameText(L("rescue_bag"), size: 24, title: true)
+            ZStack {
+                Sprite("victory_rays").frame(width: w * 0.8, height: w * 0.8).opacity(0.5)
+                Sprite(item.art).frame(width: w * 0.6, height: w * 0.46).bob(4, period: 2.2)
+            }
+            .frame(height: w * 0.5)
+            HStack(spacing: 14) {
+                HStack(spacing: 4) {
+                    Sprite("ico_gold").frame(width: 34, height: 34)
+                    GameText(fmt(item.coins), size: 20, color: Theme.ink, outline: Theme.cream)
+                }
+                HStack(spacing: 2) {
+                    Sprite("booster_lullaby").frame(width: 38, height: 38)
+                    GameText("×2", size: 17, color: Theme.ink, outline: Theme.cream)
+                }
+            }
+            GameText(L("rescue_bag_text"), size: 13, color: Theme.ink, outline: Theme.cream, lines: 2).frame(width: w)
+            ArtButton(art: "btn_green", title: store.price(item), width: min(220, w), height: 62,
+                      enabled: store.busy == nil) { Task { await store.buy(item); close() } }
+                .pulse(0.04)
+            Button { close(); Router.shared.show(.shop) } label: {
+                GameText(L("more_coins"), size: 14, color: Theme.ink, outline: Theme.cream).frame(height: 32)
+            }
+            .buttonStyle(PressStyle())
+        }
+        .onAppear { Track.log("offer_view", ["offer": "rescue", "level": Player.shared.save.level]) }
+    }
+}
+
 /// After a purchase or a daily chest: what arrived.
 struct RewardPopup: View {
     let art: String

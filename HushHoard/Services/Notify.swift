@@ -17,25 +17,33 @@ enum Notify {
         }
     }
 
-    /// Next 3 evenings at 19:00, skipping today if the gift was already claimed.
+    /// Evenings 0/1/2/4/6 days ahead at 19:00, each with its own line (gift, event, hall, dragon, comeback).
     static func schedule() {
         guard Player.shared.save.notifyAsked, !Services.isTesting else { return }
         let c = UNUserNotificationCenter.current()
         c.removeAllPendingNotificationRequests()
         let cal = Calendar.current
-        let claimedToday = !Player.shared.dailyReady
-        for d in 0..<3 {
+        let p = Player.shared
+        let claimedToday = !p.dailyReady
+        let hallReady = p.nextHallStep.map { p.save.stars >= $0.cost } ?? false
+        for (k, d) in [0, 1, 2, 4, 6].enumerated() {
             guard var day = cal.date(byAdding: .day, value: d, to: Date()) else { continue }
             day = cal.date(bySettingHour: 19, minute: 0, second: 0, of: day) ?? day
             if day <= Date() || (d == 0 && claimedToday) { continue }
+            let key: String
+            switch k {
+            case 0, 1: key = "notify_gift"
+            case 2: key = p.eventOn ? "notify_event" : "notify_gift"
+            case 3: key = hallReady ? "notify_hall" : "notify_dragon"
+            default: key = "notify_back"
+            }
             let content = UNMutableNotificationContent()
             content.title = L("notify_title")
-            content.body = L("notify_body")
+            content.body = L(key)
             content.sound = .default
             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: day)
-            let req = UNNotificationRequest(identifier: "daily_\(d)", content: content,
-                                            trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false))
-            c.add(req)
+            c.add(UNNotificationRequest(identifier: "hush_\(d)", content: content,
+                                        trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
         }
     }
 }

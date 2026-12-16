@@ -99,3 +99,21 @@ struct EventPopup: View {
         .buttonStyle(PressStyle())
     }
 }
+
+/// Our own question before the system one, so a "no" doesn't close the door for good.
+struct NotifyAsk: View {
+    let close: () -> Void
+
+    var body: some View {
+        PanelPopup(maxWidth: 320, close: { Player.shared.update { $0.notifyAsked = true }; close() }) { w in
+            GameText(L("notify_ask_title"), size: 22, title: true, lines: 2).frame(width: w)
+            Sprite("keeper_sleep").frame(width: w * 0.8, height: w * 0.36)
+            GameText(L("notify_ask_text"), size: 14, color: Theme.ink, outline: Theme.cream, lines: 3).frame(width: w)
+            ArtButton(art: "btn_green", title: L("yes"), width: min(200, w), height: 58) { close(); Notify.ask() }
+            Button { Player.shared.update { $0.notifyAsked = true }; close() } label: {
+                GameText(L("later"), size: 15, color: Theme.ink, outline: Theme.cream).frame(height: 32)
+            }
+            .buttonStyle(PressStyle())
+        }
+    }
+}

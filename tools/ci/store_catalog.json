@@ -18,6 +18,22 @@
    }
   },
   {
+   "productId": "com.dawnwell.hushhoard.rescue",
+   "ref": "rescue",
+   "type": "CONSUMABLE",
+   "usd": "1.99",
+   "locs": {
+    "en-US": {
+     "name": "Rescue bag",
+     "description": "1500 coins and 2 lullabies"
+    },
+    "ru": {
+     "name": "Мешок спасения",
+     "description": "1500 монет и 2 колыбельные"
+    }
+   }
+  },
+  {
    "productId": "com.dawnwell.hushhoard.coins500",
    "ref": "coins500",
    "type": "CONSUMABLE",
