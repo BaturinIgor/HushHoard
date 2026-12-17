@@ -1011,7 +1011,7 @@ if __name__ == "__main__":
     try:
         if c in ("meta_push", "shots_push"):
             {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push}[c](set(",".join(args).split(",")) - {""} or None)
-        elif c in ("attach_build", "submit", "iap_submit", "app_avail"):
+        elif c in ("attach_build", "sub_send", "submit", "iap_submit", "app_avail"):
             {"attach_build": cmd_attach_build, "sub_send": cmd_sub_send, "submit": cmd_submit, "iap_submit": cmd_iap_submit, "app_avail": cmd_app_avail}[c](args[0] if args else None)
         else:
             {"sub_show": cmd_sub_show, "review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
