@@ -112,7 +112,7 @@ final class ScreenshotTests: XCTestCase {
                     if width > Self.size.width + 0.5 {
                         tooWide.append("\(name) [\(lang) \(device)]: \(Int(width)) > \(Int(Self.size.width))")
                     }
-                    guard let img = snapshot(view, settle: name == "win" || name == "chest" ? 2.5 : 1.2),
+                    guard let img = snapshot(view, settle: name == "win" || name == "chest" ? 3.2 : 2.2),
                           let data = device == "store" ? img.pngData() : img.jpegData(compressionQuality: 0.75) else { continue }
                     let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang)__\(device)." + (device == "store" ? "png" : "jpg"))
                     try data.write(to: url)
@@ -127,6 +127,8 @@ final class ScreenshotTests: XCTestCase {
             XCTFail("Content wider than the window:\n" + report)
         }
     }
+
+    private static var warm = false
 
     private func snapshot<V: View>(_ view: V, settle: TimeInterval) -> UIImage? {
         let frame = CGRect(origin: .zero, size: Self.size)
@@ -149,7 +151,9 @@ final class ScreenshotTests: XCTestCase {
         window.rootViewController = host
         window.isHidden = false
         host.view.layoutIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(settle))
+        // The first shot of a run is on a cold simulator: give popups and fades extra time.
+        RunLoop.main.run(until: Date().addingTimeInterval(settle + (Self.warm ? 0 : 3)))
+        Self.warm = true
         let fmt = UIGraphicsImageRendererFormat()
         fmt.scale = Self.device == "store" ? 3 : 1.5
         let img = UIGraphicsImageRenderer(size: Self.size, format: fmt).image { ctx in

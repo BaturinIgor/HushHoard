@@ -116,7 +116,7 @@ struct LevelView: View {
     static var adRescued = Set<Int>()
     private var adRescueUsed: Bool { Self.adRescued.contains(level) }
     /// Free rescue on the first levels and on rest levels after a boss.
-    private var freeRescue: Bool { level <= RC.int("free_rescue_until") || (level - 1) % 20 < 3 }
+    private var freeRescue: Bool { level <= RC.int("free_rescue_until") || (level - 1) % 20 >= 15 }
     @State private var paused = false
     @State private var tripleCredit = 0      // triples already counted (undo can't count one twice)
     @State private var triplesPending = 0     // credited to live layers when the level ends

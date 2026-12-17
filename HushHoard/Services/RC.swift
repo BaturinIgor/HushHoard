@@ -19,7 +19,7 @@ enum RC {
         "win_coins_bonus": 0,      // flat bonus on every win
         "event_on": 1,             // weekly event switch
         // Live layers (switches, unlock levels, pacing, rewards)
-        "free_rescue_until": 40,   // free lullaby/helper on levels up to this (and on rest levels after a boss)
+        "free_rescue_until": 40,   // free lullaby/helper on levels up to this (and on the 5 levels before each boss)
         "exp_on": 1, "sup_on": 1, "race_on": 1,
         "exp_min_level": 14, "sup_min_level": 8, "race_min_level": 20,
         "exp_cost_base": 6,        // pearls per step = base + step / 2
@@ -28,7 +28,12 @@ enum RC {
         "sup_task_coins": 60, "sup_chest_coins": 200,
     ]
 
-    /// A text value set in the console (empty when not set), e.g. event_theme = "ev_lunar" to force this week's theme.
+    /// Shipped text defaults: real Lunar New Year weeks (2027-02-06, 2028-01-26).
+    static let stringDefaults: [String: String] = [
+        "event_calendar": "2027-W05:ev_lunar,2028-W04:ev_lunar",
+    ]
+
+    /// A text value set in the console (default when not set), e.g. event_theme = "ev_lunar" to force this week's theme.
     static func string(_ key: String) -> String {
         #if canImport(FirebaseRemoteConfig)
         if Services.firebaseOn {
@@ -36,7 +41,7 @@ enum RC {
             if v.source != .static { return v.stringValue }
         }
         #endif
-        return ""
+        return stringDefaults[key] ?? ""
     }
 
     static func int(_ key: String) -> Int {

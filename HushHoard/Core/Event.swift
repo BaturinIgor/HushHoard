@@ -37,10 +37,19 @@ enum Event {
     static func theme(_ d: Date = Date()) -> String {
         let forced = RC.string("event_theme")
         if themes.contains(forced) { return forced }
+        // Remote Config "event_calendar": "2027-W05:ev_lunar,2026-W51:ev_newyear" pins exact weeks (real holiday dates).
+        let wkId = week(d)
+        for pair in RC.string("event_calendar").split(separator: ",") {
+            let kv = pair.split(separator: ":")
+            if kv.count == 2, kv[0].trimmingCharacters(in: .whitespaces) == wkId {
+                let t = kv[1].trimmingCharacters(in: .whitespaces)
+                if themes.contains(t) { return t }
+            }
+        }
         let thu = cal.dateInterval(of: .weekOfYear, for: d).map { $0.start.addingTimeInterval(3.5 * 86_400) } ?? d
         let m = cal.component(.month, from: thu), day = cal.component(.day, from: thu)
         let wk = cal.component(.weekOfYear, from: thu)
-        if (m == 12 && day >= 18) || (m == 1 && day <= 8) { return "ev_newyear" }
+        if (m == 12 && day >= 11) || (m == 1 && day <= 8) { return "ev_newyear" }
         if m == 2 && (8...16).contains(day) { return "ev_valentine" }
         if (m == 10 && day >= 20) || (m == 11 && day <= 2) { return "ev_halloween" }
         let pool: [String]
@@ -48,7 +57,8 @@ enum Event {
         case 3, 4, 5: pool = ["ev_spring", "ev_lunar", "ev_spring", "ev_valentine"]
         case 6, 7, 8: pool = ["ev_summer", "ev_spring", "ev_summer", "ev_lunar"]
         case 9, 10: pool = ["ev_summer", "ev_halloween", "ev_lunar"]
-        default: pool = ["ev_lunar", "ev_newyear", "ev_valentine"]
+        case 11: pool = ["ev_lunar", "ev_summer"]
+        default: pool = ["ev_lunar", "ev_spring", "ev_valentine"]
         }
         return pool[wk % pool.count]
     }
@@ -71,6 +81,7 @@ extension Player {
         guard eventOn, n > 0 else { return }
         _ = settleLive()   // a past week's unclaimed steps are paid before the new week starts
         let wk = Event.week()
+        guard save.eventWeek <= wk else { return }   // clock moved back: don't touch the newer week
         update { s in
             if s.eventWeek != wk { s.eventWeek = wk; s.eventPoints = 0; s.eventClaimed = 0 }
             s.eventTheme = Event.theme()
@@ -81,7 +92,7 @@ extension Player {
     /// Steps a past week's stars already earned but the player never claimed (granted by settleLive).
     func settleEvent(_ now: Date = Date()) -> LiveReward? {
         let s0 = save
-        guard !s0.eventWeek.isEmpty, s0.eventWeek != Event.week(now) else { return nil }
+        guard !s0.eventWeek.isEmpty, s0.eventWeek < Event.week(now) else { return nil }   // only weeks really past (clock back never pays out)
         var r = LiveReward(), bg: String? = nil, i = s0.eventClaimed
         while i < Event.steps.count && s0.eventPoints >= Event.steps[i].need {
             let st = Event.steps[i]; r.coins += st.coins

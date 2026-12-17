@@ -195,20 +195,35 @@ struct Popup<Content: View>: View {
     let width: CGFloat
     @ViewBuilder var content: () -> Content
     @State private var shown = false
+    @State private var contentH: CGFloat = 0
 
     var body: some View {
-        ZStack {
-            Scrim()
-            VStack(spacing: 14) { content() }
-                .padding(.horizontal, width * 0.135 + 12)
-                .padding(.vertical, 30)
-                .frame(width: width)
-                .background(Stretch("panel_parchment", cap: 0.3))
-                .scaleEffect(shown ? 1 : 0.97)
-                .opacity(shown ? 1 : 0)
+        GeometryReader { g in
+            // A popup taller than the screen (iPhone SE) is scaled down to fit, never cut.
+            let room = g.size.height - 24
+            let fit = contentH > room && contentH > 0 ? room / contentH : 1
+            ZStack {
+                Scrim()
+                VStack(spacing: 14) { content() }
+                    .padding(.horizontal, width * 0.135 + 12)
+                    .padding(.vertical, 30)
+                    .frame(width: width)
+                    .background(Stretch("panel_parchment", cap: 0.3))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .background(GeometryReader { p in Color.clear.preference(key: PopupHeightKey.self, value: p.size.height) })
+                    .onPreferenceChange(PopupHeightKey.self) { contentH = $0 }
+                    .scaleEffect((shown ? 1 : 0.97) * fit)
+                    .opacity(shown ? 1 : 0)
+            }
+            .frame(width: g.size.width, height: g.size.height)
         }
         .onAppear { withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { shown = true } }
     }
+}
+
+private struct PopupHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 extension Art {
