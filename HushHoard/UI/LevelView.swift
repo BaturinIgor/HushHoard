@@ -111,6 +111,7 @@ struct LevelView: View {
     @State private var noiseFloat: (text: String, id: Int)?
     @State private var intro: String?
     @State private var leaving = false
+    @State private var starterForContinue = false
     @Environment(\.scenePhase) private var phase
     /// Levels whose ad rescue was used this session (a retry doesn't bring it back).
     static var adRescued = Set<Int>()
@@ -206,8 +207,8 @@ struct LevelView: View {
             intro = Intro.first(for: def, seen: Player.shared.save.seenIntros)
         }
         .onReceive(Store.shared.$granted) { g in
-            // Bought the rescue bag (or the starter chest) from the lose screen: continue the level right away.
-            guard let g, g.item == .rescue || g.item == .starter, session.state == .woke || session.state == .stuck else { return }
+            // Bought the rescue bag (or the starter chest opened by the paid-continue button) from the lose screen: continue the level right away.
+            guard let g, g.item == .rescue || (g.item == .starter && starterForContinue), session.state == .woke || session.state == .stuck else { return }
             let price = Player.continuePrice(session.continues)
             guard Player.shared.spend(price) else { return }
             Track.spend("coins", price, on: "continue_auto")
@@ -665,6 +666,7 @@ struct LevelView: View {
                             doRescue(refund: price)
                         } else {
                             // Never paid: the $0.99 starter first; after that the rescue bag.
+                            if !Player.shared.save.starterBought { starterForContinue = true }
                             Router.shared.show(Player.shared.save.starterBought ? .rescue : .starter)
                         }
                     }
@@ -683,8 +685,10 @@ struct LevelView: View {
                         Router.shared.go(.hall)
                     }
                 }
-                if !Player.shared.save.starterBought && level >= 3 {
-                    Button { Router.shared.show(.starter) } label: {
+                // One offer at a time: no starter link next to a free rescue, or when the paid button already leads to it.
+                if !Player.shared.save.starterBought && level >= 3 && !(!session.rescued && freeRescue)
+                    && Player.shared.save.coins >= price {
+                    Button { starterForContinue = false; Router.shared.show(.starter) } label: {
                         HStack(spacing: 6) {
                             Sprite("offer_starter").frame(width: 40, height: 34)
                             GameText(L("starter") + " · " + Store.shared.price(.starter), size: 14, color: Theme.ink, outline: Theme.cream)

@@ -61,6 +61,9 @@ enum Notify {
             special.append((cal.date(bySettingHour: 19, minute: 0, second: 0, of: sun) ?? sun, "notify_event_end"))
         }
         special = special.filter { $0.0 > now }
+        // At most one reminder an evening: the first live reminder of a day wins.
+        var days = Set<DateComponents>()
+        special = special.filter { days.insert(cal.dateComponents([.year, .month, .day], from: $0.0)).inserted }
         for (i, (date, key)) in special.enumerated() {
             let content = UNMutableNotificationContent()
             content.title = L("notify_title"); content.body = L(key); content.sound = .default
