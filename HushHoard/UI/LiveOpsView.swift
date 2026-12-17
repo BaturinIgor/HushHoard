@@ -141,6 +141,10 @@ struct ExpeditionPopup: View {
                         .frame(width: size, height: size)
                         .pulse(0.06, active: s == l.expStep && player.expReady)
                     GameText("\(s + 1)", size: 12).offset(y: size * 0.55)
+                    // What waits on the milestone stones ahead (boosters every 5th step).
+                    if s >= l.expStep, !last, let b = Expedition.reward(s).boosters.keys.first {
+                        Sprite(Boosters.icon(b)).frame(width: 26, height: 26).offset(x: size * 0.62, y: -size * 0.2)
+                    }
                 }
                 .position(p)
                 if s == l.expStep {
@@ -234,9 +238,9 @@ struct StoryCard: View {
             ZStack {
                 Stretch("dialog_panel", cap: 0.16)
                 GameText(L("exp_story_\(index)", L("exp_theme_" + Expedition.theme())), size: 13, color: Theme.ink, outline: Theme.cream, lines: 7)
-                    .frame(width: w - 64)
+                    .frame(width: w - 88, height: 128)   // inside the panel's carved border on every size
             }
-            .frame(width: w, height: 160)
+            .frame(width: w, height: 172)
             ArtButton(art: "btn_green", title: L("next"), width: min(w, 220), height: 54, action: close)
         }
         .onAppear { Track.log("exp_story", ["card": index]) }
