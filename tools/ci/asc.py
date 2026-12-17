@@ -840,6 +840,14 @@ def cmd_sub_show():
     for x in call("GET", "/reviewSubmissions", params={"filter[app]": aid, "limit": 5}).get("data", []):
         say(f"- reviewSubmission {x['id']}: {x['attributes'].get('state')} submitted {x['attributes'].get('submittedDate')}")
 
+def cmd_sub_send(rid=None):
+    """Submit an already assembled review submission (items added in App Store Connect): PATCH submitted=true."""
+    if not rid: raise RuntimeError("usage: sub_send <reviewSubmission id>")
+    items = call("GET", f"/reviewSubmissions/{rid}/items", params={"limit": 50}).get("data", [])
+    say(f"- {len(items)} items in {rid}")
+    s = call("PATCH", f"/reviewSubmissions/{rid}", {"data": {"type": "reviewSubmissions", "id": rid, "attributes": {"submitted": True}}})["data"]
+    say(f"- reviewSubmission {rid}: {s['attributes'].get('state')}")
+
 def cmd_set_version(vs="1.0.0"):
     """Make the store version string match the build's CFBundleShortVersionString."""
     v, _ = editable_version()
@@ -1006,7 +1014,7 @@ if __name__ == "__main__":
         elif c in ("attach_build", "submit", "iap_submit", "app_avail"):
             {"attach_build": cmd_attach_build, "submit": cmd_submit, "iap_submit": cmd_iap_submit, "app_avail": cmd_app_avail}[c](args[0] if args else None)
         else:
-            {"sub_show": cmd_sub_show, "review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
+            {"sub_show": cmd_sub_show, "sub_send": cmd_sub_send, "review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
              "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,
              "meta_show": cmd_meta_show, "set_version": cmd_set_version, "store_basics": cmd_store_basics, "gc_version": cmd_gc_version, "cancel_review": cmd_cancel_review, "versions": cmd_versions, "sub_items": cmd_sub_items, "resubmit": cmd_resubmit}[c]()
         code = 0
