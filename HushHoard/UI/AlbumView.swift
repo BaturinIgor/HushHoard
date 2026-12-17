@@ -127,8 +127,11 @@ struct ChestReveal: View {
                 }
             }
             ForEach(opening.finishedSets, id: \.self) { id in
-                GameText(L("set_done", Album.setCoins) + " · " + L("chapter_\(id)"), size: 15, color: Theme.ink, outline: Theme.cream, lines: 2)
-                    .frame(width: w)
+                VStack(spacing: 0) {   // chapter on its own line, never a dangling «· Пещера»
+                    GameText(L("chapter_\(id)"), size: 13, color: Theme.ink, outline: Theme.cream)
+                    GameText(L("set_done", Album.setCoins), size: 15, color: Theme.ink, outline: Theme.cream)
+                }
+                .frame(width: w)
             }
             ArtButton(art: "btn_green", title: L("great"), width: min(220, w), height: 60, action: close)
         }

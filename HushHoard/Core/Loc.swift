@@ -96,7 +96,7 @@ enum Loc {
         "door_tomb": ("Склеп", "Tomb"),
         "door_ice": ("Грот", "Grotto"),
         "door_sky": ("Небо", "Sky"),
-        "door_ship": ("Корабль", "Ship"),
+        "door_ship": ("Судно", "Ship"),
         "door_haunted": ("Духи", "Haunt"),
         "door_forge": ("Кузня", "Forge"),
         "shop": ("Лавка", "Shop"),

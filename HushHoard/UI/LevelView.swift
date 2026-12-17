@@ -129,6 +129,15 @@ struct LevelView: View {
     @ObservedObject private var ads = Ads.shared
 
     private var def: LevelDef { session.def }
+    /// The board rule of this level, for analytics (tuning the new rules needs it).
+    private var ruleName: String {
+        let s = def.shelves
+        if s.contains(where: { $0.web }) { return "web" }
+        if s.contains(where: { $0.fuse > 0 }) { return "bomb" }
+        if s.contains(where: { $0.cage }) { return "cage" }
+        if s.contains(where: { $0.front.contains { $0?.kind == Rules.rainbow } || $0.backs.contains { $0.contains { $0?.kind == Rules.rainbow } } }) { return "rainbow" }
+        return "none"
+    }
 
     var body: some View {
         GeometryReader { g in
@@ -230,7 +239,8 @@ struct LevelView: View {
             if st != .won {
                 Track.log("level_fail", ["level": level, "reason": result, "left": session.itemsLeft,
                                          "cleared_pct": Int(100 * (1 - Double(session.itemsLeft) / Double(max(1, session.totalItems)))),
-                                         "rescued": session.rescued ? 1 : 0, "continues": session.continues])
+                                         "rescued": session.rescued ? 1 : 0, "continues": session.continues,
+                                         "rule": ruleName, "tail": def.tail ? 1 : 0])
             }
             Track.levelEnd(level, result: result, moves: session.moves, noise: session.noise,
                            boosters: boostersUsed, seconds: Int(Date().timeIntervalSince(started)))
@@ -299,6 +309,8 @@ struct LevelView: View {
                 .frame(width: plateW, height: def.isBoss ? 43 : 40)
             }
             .buttonStyle(PressStyle())
+            .disabled(session.state != .playing)   // not during the win finale
+            .frame(width: 128, alignment: .leading)   // same slot on boss and normal levels: the meter never moves
             Spacer(minLength: 0)
             NoiseMeter(fraction: session.noiseFraction, width: meterW, value: session.noise, limit: session.maxNoise)
                 .overlay(alignment: .bottom) {
@@ -313,6 +325,18 @@ struct LevelView: View {
             CurrencyPill(icon: "ico_gold", value: fmt(player.save.coins), width: 96)
         }
         .frame(width: width - 32)
+        .overlay(alignment: .bottomTrailing) {
+            // Boss tail sweep: moves left until the top row slides right. Under the coins, inside the margins.
+            if let n = session.tailIn, session.state == .playing {
+                ZStack {
+                    Stretch("plate", cap: 0.3)
+                    GameText(L("tail_in", n), size: 13).frame(width: 84)
+                }
+                .frame(width: 96, height: 30)
+                .offset(y: 34)
+                .transition(.opacity)
+            }
+        }
         .position(x: width / 2, y: geo.hudY)
     }
 
@@ -335,18 +359,6 @@ struct LevelView: View {
         .animation(.easeInOut(duration: 0.35), value: name)
         .modifier(Breathe(active: session.state == .playing))
         .scaleEffect(cheer ? 1.12 : 1, anchor: .bottom)
-        .overlay(alignment: .bottomTrailing) {
-            // Boss tail sweep: how many moves until the top row slides right.
-            if let n = session.tailIn, session.state == .playing {
-                ZStack {
-                    Stretch("plate", cap: 0.3)
-                    GameText(L("tail_in", n), size: 13).frame(width: 84)
-                }
-                .frame(width: 96, height: 30)
-                .offset(x: 8, y: -4)
-                .transition(.opacity)
-            }
-        }
         .position(x: geo.keeper.midX, y: geo.keeper.midY)
         .allowsHitTesting(false)
         .zIndex(3)
@@ -428,20 +440,20 @@ struct LevelView: View {
             ZStack {
                 if s.cage {
                     Sprite("blocker_cage").frame(width: r.width * 0.9, height: r.height * 0.84).offset(y: r.height * 0.03)
-                        .transition(.scale(scale: 1.4).combined(with: .opacity))
+                        .transition(.opacity)
                 }
                 if s.web {   // torn by a triple next door
                     Sprite("blocker_cobweb").frame(width: r.width * 0.9, height: r.height * 0.86).opacity(0.94)
-                        .transition(.scale(scale: 1.4).combined(with: .opacity))
+                        .transition(.opacity)
                 }
                 if s.fuse > 0 {   // bomb with its fuse count, top-right corner
                     ZStack {
                         Sprite("piece_bomb").frame(width: r.width * 0.26, height: r.width * 0.26)
-                        GameText("\(s.fuse)", size: max(12, r.width * 0.12)).offset(x: r.width * 0.02, y: r.width * 0.03)
+                        GameText("\(s.fuse)", size: max(14, r.width * 0.13)).offset(x: r.width * 0.02, y: r.width * 0.03)
                     }
-                    .modifier(Shake(active: s.fuse <= 2))
-                    .offset(x: r.width * 0.34, y: -r.height * 0.3)
-                    .transition(.scale(scale: 1.6).combined(with: .opacity))
+                    .modifier(Shake(active: s.fuse <= 2 && session.state == .playing))
+                    .offset(x: r.width * 0.36, y: -r.height * 0.47)   // on the cell's top frame: never over an item
+                    .transition(.opacity)
                 }
             }
             .frame(width: r.width, height: r.height)
@@ -557,13 +569,16 @@ struct LevelView: View {
 
     private func doMove(_ from: Slot, to: Int, pos: Int?) {
         let geoBefore = session.shelves
+        let noiseBefore = session.noise
         let r = session.move(from, to: to, pos: pos)
         selected = nil
         guard r.placed else { Haptic.thud(); return }
         Haptic.tap()
         if from.shelf != to {
+            // The real change, bangs included (a bomb adds +3 on top of the move).
+            let d = session.noise - noiseBefore
             let n = (noiseFloat?.id ?? 0) + 1
-            withAnimation(.easeOut(duration: 0.2)) { noiseFloat = (r.matchShelf != nil ? (def.isBoss ? "−3" : "−2") : "+1", n) }
+            withAnimation(.easeOut(duration: 0.2)) { noiseFloat = (d > 0 ? "+\(d)" : (d < 0 ? "−\(-d)" : "0"), n) }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                 if noiseFloat?.id == n { withAnimation(.easeIn(duration: 0.25)) { noiseFloat = nil } }
             }
@@ -577,6 +592,14 @@ struct LevelView: View {
             Sound.shared.play(.drop, volume: 0.5)
         }
         if !r.stepped.isEmpty { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { Sound.shared.play(.step, volume: 0.6) } }
+        // Every new rule answers when it fires.
+        if !r.banged.isEmpty {
+            Haptic.thud(); Sound.shared.play(.ice)
+            for i in r.banged { bursts.append(Burst(rect: lastGeo.shelfRect(i), combo: 0)) }
+        }
+        if !r.webTorn.isEmpty || !r.cageOpened.isEmpty { Sound.shared.play(.reveal, volume: 0.8) }
+        if !r.defused.isEmpty { Sound.shared.play(.chime, volume: 0.8) }
+        if r.tailSwept { Haptic.thud(); Sound.shared.play(.step) }
     }
 
     // MARK: triple → fly to the dragon
@@ -857,8 +880,11 @@ struct WinPopup: View {
                 }
             }
             HStack(spacing: 18) {
-                HStack(spacing: 4) { Sprite("ico_gold").frame(width: 32, height: 32); GameText("+\(result.coins * (doubled ? 2 : 1) + result.streakCoins)", size: 22).frame(width: 70, alignment: .leading) }
-                HStack(spacing: 4) { Sprite("ico_star").frame(width: 32, height: 32); GameText("+\(result.gained)", size: 22).frame(width: 70, alignment: .leading) }
+                // Two equal columns centred under the stars; a growing number stays in its own column.
+                HStack(spacing: 4) { Sprite("ico_gold").frame(width: 32, height: 32); GameText("+\(result.coins * (doubled ? 2 : 1) + result.streakCoins)", size: 22) }
+                    .frame(width: 110)
+                HStack(spacing: 4) { Sprite("ico_star").frame(width: 32, height: 32); GameText("+\(result.gained)", size: 22) }
+                    .frame(width: 110)
             }
             HStack(spacing: 18) {
                 if result.pearls > 0 {

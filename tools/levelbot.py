@@ -38,6 +38,11 @@ def magnet(sh,kind):
         if l is None: sh[i]['f'][k]=None; sh[i]['ch'][k]=0
         else: sh[i]['b'][l][k]=None
     for t in sh: t['b']=[l for l in t['b'] if any(l)]
+def cage_accepts(t,kind):
+    """A cage only lets in what completes its pair (or a rainbow stone). Mirror: Rules.cageAccepts."""
+    if not t.get('g') or kind==RAINBOW: return True
+    inside={x[1] for x in t['f'] if x and x[1]!=RAINBOW}
+    return not inside or inside=={kind}
 def only_rainbows(sh):
     ks=[x[1] for t in sh for row in [t['f']]+t['b'] for x in row if x]
     return bool(ks) and all(k==RAINBOW for k in ks)
@@ -66,7 +71,7 @@ class S:
         if s.tail and s.mv%TAIL==0: sweep(s.sh)
         if s.items()==0 or only_rainbows(s.sh): s.state='won'
         elif s.noise>=s.max: s.state='woke'
-        elif not any(not blocked(x) and None in x['f'] for x in s.sh): s.state='stuck'
+        elif not moves(s): s.state='stuck'
     def hint(s):
         fr=[(i,k,s.sh[i]['f'][k][1]) for i in range(len(s.sh)) if not pick_blocked(s.sh[i]) for k in range(3) if s.sh[i]['f'][k] and not s.sh[i]['ch'][k]]
         cnt=lambda i: sum(1 for x in s.sh[i]['f'] if x)
@@ -225,7 +230,7 @@ def moves(s):
             it=s.sh[a]['f'][k]
             if not it or s.sh[a]['ch'][k]: continue
             for t in range(len(s.sh)):
-                if t!=a and s.can_drop(t): out.append((a,k,t))
+                if t!=a and s.can_drop(t) and cage_accepts(s.sh[t],it[1]): out.append((a,k,t))
     return out
 def score(s,m,rng):
     a,k,t=m; kind=s.sh[a]['f'][k][1]

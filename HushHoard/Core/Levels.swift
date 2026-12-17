@@ -273,7 +273,8 @@ struct Sim {
         let targets = shelves.indices.filter(canDrop)
         for a in shelves.indices where !shelves[a].pickBlocked {
             for k in 0..<3 where shelves[a].front[k] != nil && shelves[a].chains[k] == 0 {
-                for t in targets where t != a { out.append((a, k, t)) }
+                let kind = shelves[a].front[k]!.kind
+                for t in targets where t != a && Rules.cageAccepts(shelves[t], kind: kind) { out.append((a, k, t)) }
             }
         }
         return out

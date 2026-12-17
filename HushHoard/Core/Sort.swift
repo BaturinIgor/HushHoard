@@ -114,6 +114,13 @@ enum Rules {
         return pulled
     }
 
+    /// A cage only lets in what completes its pair (or a rainbow stone): a wrong item would lock the level for good.
+    static func cageAccepts(_ s: Shelf, kind: String) -> Bool {
+        guard s.cage, kind != rainbow else { return true }
+        let inside = Set(s.front.compactMap { $0?.kind }.filter { $0 != rainbow })
+        return inside.isEmpty || inside == [kind]
+    }
+
     /// Only rainbow stones left: they fly to the hoard on their own.
     static func onlyRainbows(_ shelves: [Shelf]) -> Bool {
         var any = false
@@ -185,6 +192,7 @@ final class GameSession: ObservableObject {
     func move(_ from: Slot, to: Int, pos: Int? = nil) -> MoveResult {
         var r = MoveResult()
         guard canPick(from), canDrop(on: to) || from.shelf == to else { return r }
+        if from.shelf != to, let k = shelves[from.shelf].front[from.pos]?.kind, !Rules.cageAccepts(shelves[to], kind: k) { return r }
         var target = pos.flatMap { shelves[to].front[$0] == nil ? $0 : nil } ?? shelves[to].freeSlot
         if from.shelf == to { target = pos.flatMap { shelves[to].front[$0] == nil ? $0 : nil } }
         guard let t = target, !(from.shelf == to && from.pos == t) else { return r }
@@ -256,8 +264,13 @@ final class GameSession: ObservableObject {
         if noise >= def.noise { state = .woke; return }
         if !shelves.contains(where: { !$0.blocked && $0.freeSlot != nil }) { state = .stuck; return }
         // Free room but nothing can be lifted (every front item chained or behind a lock): also stuck.
-        let canLift = shelves.indices.contains { i in (0..<3).contains { canPick(Slot(shelf: i, pos: $0)) } }
-        if !canLift { state = .stuck }
+        // No legal move at all (nothing liftable, or every free slot is a cage that takes none of them): stuck.
+        let lift = shelves.indices.flatMap { i in (0..<3).filter { canPick(Slot(shelf: i, pos: $0)) }.map { Slot(shelf: i, pos: $0) } }
+        let anyMove = lift.contains { sl in
+            guard let k = shelves[sl.shelf].front[sl.pos]?.kind else { return false }
+            return shelves.indices.contains { t in t != sl.shelf && !shelves[t].blocked && shelves[t].freeSlot != nil && Rules.cageAccepts(shelves[t], kind: k) }
+        }
+        if !anyMove { state = .stuck }
     }
 
     private func pushHistory() {

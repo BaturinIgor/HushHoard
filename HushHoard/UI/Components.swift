@@ -206,7 +206,8 @@ struct Popup<Content: View>: View {
                 Scrim()
                 VStack(spacing: 14) { content() }
                     .padding(.horizontal, width * 0.135 + 12)
-                    .padding(.vertical, 30)
+                    .padding(.top, 30)
+                    .padding(.bottom, 42)   // clear of the scroll's bottom roller
                     .frame(width: width)
                     .background(Stretch("panel_parchment", cap: 0.3))
                     .fixedSize(horizontal: false, vertical: true)

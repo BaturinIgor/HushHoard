@@ -22,7 +22,8 @@ struct PanelPopup<Content: View>: View {
                 ZStack(alignment: .topTrailing) {
                     VStack(spacing: 10) { content(w - 2 * (w * 0.135 + 12)) }
                         .padding(.horizontal, w * 0.135 + 12)
-                        .padding(.vertical, 22)
+                        .padding(.top, 22)
+                        .padding(.bottom, 36)   // clear of the scroll's bottom roller
                         .frame(width: w)
                         .background(Stretch("panel_parchment", cap: 0.3))
                     Button(action: { Sound.shared.play(.click); close() }) {
