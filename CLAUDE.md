@@ -8,3 +8,4 @@
 - Privacy manifest: NSPrivacyTracking=false and NO NSPrivacyTrackingDomains key. iPhone-only target.
 - Every level must be winnable: `LevelGen` checks each level with the hint bot; `LevelsTests` checks 200 levels.
 - Raw Gemini art lives only in the private repo ai-arts; this repo is public.
+- 22 languages, wide audience (Igor, Dec 17): en, ru, de, fr, es, pt-BR, it, nl, pl, tr, sv, uk, ja, ko, zh-Hans, zh-Hant, th, id, vi, da, nb, fi. Every new string goes into `Core/Loc.swift` (en/ru) AND every `Resources/Loc/<code>.json`; store texts for all locales in `l10n/appstore_metadata.json`. Check screens in all languages (CI `screens`, `langs=` list).

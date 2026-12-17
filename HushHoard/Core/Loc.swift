@@ -6,10 +6,41 @@
 import Foundation
 
 enum Loc {
-    static var lang: String = {
-        let l = Locale.preferredLanguages.first?.prefix(2).lowercased() ?? "en"
-        return ["ru", "uk", "be", "kk"].contains(String(l)) ? "ru" : "en"
-    }()
+    /// Every language the game speaks (Igor: 20+ languages for a wide audience). en/ru live in `table`,
+    /// the rest in Resources/Loc/<code>.json (translated from tools' l10n source, same keys).
+    static let languages = ["en", "ru", "de", "fr", "es", "pt-BR", "it", "nl", "pl", "tr", "sv", "uk",
+                            "ja", "ko", "zh-Hans", "zh-Hant", "th", "id", "vi", "da", "nb", "fi"]
+
+    /// Best match for the phone's preferred languages; English otherwise.
+    static func pick(_ preferred: [String]) -> String {
+        for p in preferred {
+            let id = p.lowercased()
+            let base = String(id.prefix { $0 != "-" && $0 != "_" })
+            switch base {
+            case "zh":
+                return (id.contains("hant") || id.contains("-tw") || id.contains("-hk") || id.contains("-mo")) ? "zh-Hant" : "zh-Hans"
+            case "pt": return "pt-BR"
+            case "no", "nb", "nn": return "nb"
+            case "be", "kk": return "ru"
+            default:
+                if let l = languages.first(where: { $0.lowercased() == base }) { return l }
+            }
+        }
+        return "en"
+    }
+
+    static var lang: String = pick(Locale.preferredLanguages) {
+        didSet { extra = load(lang) }
+    }
+
+    private static func load(_ code: String) -> [String: String] {
+        guard code != "en", code != "ru",
+              let url = Bundle.main.url(forResource: code, withExtension: "json", subdirectory: "Loc"),
+              let data = try? Data(contentsOf: url),
+              let d = try? JSONDecoder().decode([String: String].self, from: data) else { return [:] }
+        return d
+    }
+    static var extra: [String: String] = load(lang)
 
     static let table: [String: (ru: String, en: String)] = [
         "play": ("Играть", "Play"),
@@ -247,7 +278,11 @@ enum Loc {
 
 func L(_ key: String) -> String {
     guard let e = Loc.table[key] else { return key }
-    return Loc.lang == "ru" ? e.ru : e.en
+    switch Loc.lang {
+    case "ru": return e.ru
+    case "en": return e.en
+    default: return Loc.extra[key] ?? e.en
+    }
 }
 
 func L(_ key: String, _ args: CVarArg...) -> String {

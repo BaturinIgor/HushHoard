@@ -39,7 +39,7 @@ targets:
       - path: UI
       - path: Services
       - path: Resources
-        excludes: ["*.md", "Fonts", "Fonts/**", "Art", "Art/**", "Audio", "Audio/**", "Secrets", "Secrets/**", "Info.plist"]
+        excludes: ["*.md", "Fonts", "Fonts/**", "Art", "Art/**", "Audio", "Audio/**", "Secrets", "Secrets/**", "Loc", "Loc/**", "Info.plist"]
       # cut Gemini art (tools/cut_art.py): looked up in subdirectory "Art"
       - path: Resources/Art
         type: folder
@@ -48,6 +48,10 @@ targets:
         type: folder
         buildPhase: resources
       - path: Resources/Fonts
+        type: folder
+        buildPhase: resources
+      # translations beyond en/ru (Core/Loc.swift), one JSON per language
+      - path: Resources/Loc
         type: folder
         buildPhase: resources
       - path: Resources/Secrets
@@ -85,6 +89,8 @@ targets:
       path: Resources/Info.plist
       properties:
         CFBundleDisplayName: Hush Hoard
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ru, de, fr, es, pt-BR, it, nl, pl, tr, sv, uk, ja, ko, zh-Hans, zh-Hant, th, id, vi, da, nb, fi]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
