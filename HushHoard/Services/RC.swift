@@ -26,6 +26,7 @@ enum RC {
         "race_goal": 50,           // triples to finish the weekend race
         "race_bot_min_h": 10, "race_bot_max_h": 40,
         "sup_task_coins": 60, "sup_chest_coins": 200,
+        "album_chest_coins": 600,  // album chest bought with coins instead of stars
     ]
 
     /// Shipped text defaults: real Lunar New Year weeks (2027-02-06, 2028-01-26).

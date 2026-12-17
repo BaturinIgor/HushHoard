@@ -211,8 +211,8 @@ final class Player: ObservableObject {
 
     /// Open a treasure chest for stars: 3 cards from unlocked chapters (60% the newest one).
     /// Duplicates give coins. A finished set gives its reward once.
-    func openChest(seed: UInt64 = UInt64(Date().timeIntervalSince1970 * 1000)) -> Album.Opening? {
-        guard save.stars >= Album.chestCost else { return nil }
+    func openChest(coins pay: Bool = false, seed: UInt64 = UInt64(Date().timeIntervalSince1970 * 1000)) -> Album.Opening? {
+        guard pay ? save.coins >= Album.chestCoins : save.stars >= Album.chestCost else { return nil }
         var rng = SplitMix(seed)
         let chs = Array(Chapters.all.prefix(max(1, unlockedChapters)))
         var cards: [String] = []
@@ -227,7 +227,7 @@ final class Player: ObservableObject {
         var newCards: [String] = []
         var finished: [String] = []
         update { s in
-            s.stars -= Album.chestCost
+            if pay { s.coins -= Album.chestCoins } else { s.stars -= Album.chestCost }
             for k in cards {
                 if (s.cards[k] ?? 0) > 0 { dupeCoins += Album.dupeCoins } else { newCards.append(k) }
                 s.cards[k, default: 0] += 1
@@ -292,6 +292,8 @@ final class Player: ObservableObject {
 /// Treasure album: one 16-card set per chapter, cards come from star chests.
 enum Album {
     static let chestCost = 8
+    /// The same chest for coins: a sink for late-game coin piles (Remote Config album_chest_coins).
+    static var chestCoins: Int { max(100, RC.int("album_chest_coins")) }
     static let dupeCoins = 15
     static let setCoins = 400
     struct Opening: Equatable { let cards: [String]; let newCards: [String]; let dupeCoins: Int; let finishedSets: [String] }

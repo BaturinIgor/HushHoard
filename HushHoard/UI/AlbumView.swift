@@ -42,16 +42,30 @@ struct AlbumPopup: View {
                     GameText(L("locked_chapter"), size: 13, color: Theme.ink, outline: Theme.cream)
                 }
                 let can = player.save.stars >= Album.chestCost
-                ArtButton(art: "btn_gold", title: L("open_chest"),
-                          subtitle: can ? "\(Album.chestCost)" : L("need_stars", Album.chestCost - player.save.stars),
-                          icon: "ico_star", width: min(w, 280), height: 64, enabled: can) {
-                    guard let o = player.openChest() else { return }
-                    Track.spend("stars", Album.chestCost, on: "album_chest")
-                    Track.log("album_chest", ["new": o.newCards.count, "sets": o.finishedSets.count])
-                    Sound.shared.play(.chest)
-                    withAnimation(.easeInOut(duration: 0.25)) { opening = o }
+                let canCoins = player.save.coins >= Album.chestCoins
+                let bw = min(w, 300)
+                HStack(spacing: 8) {
+                    ArtButton(art: "btn_gold", title: L("open_chest"),
+                              subtitle: can ? "\(Album.chestCost)" : L("need_stars", Album.chestCost - player.save.stars),
+                              icon: "ico_star", width: bw * 0.62, height: 64, enabled: can) {
+                        guard let o = player.openChest() else { return }
+                        Track.spend("stars", Album.chestCost, on: "album_chest")
+                        Track.log("album_chest", ["new": o.newCards.count, "sets": o.finishedSets.count, "pay": "stars"])
+                        Sound.shared.play(.chest)
+                        withAnimation(.easeInOut(duration: 0.25)) { opening = o }
+                    }
+                    .pulse(0.03, active: can)
+                    // Same chest for coins (greyed, never hidden, when short).
+                    ArtButton(art: "btn_wood", title: fmt(Album.chestCoins), icon: "ico_gold",
+                              width: bw * 0.38 - 8, height: 64, enabled: canCoins) {
+                        guard let o = player.openChest(coins: true) else { return }
+                        Track.spend("coins", Album.chestCoins, on: "album_chest")
+                        Track.log("album_chest", ["new": o.newCards.count, "sets": o.finishedSets.count, "pay": "coins"])
+                        Sound.shared.play(.chest)
+                        withAnimation(.easeInOut(duration: 0.25)) { opening = o }
+                    }
+                    .saturation(canCoins ? 1 : 0).opacity(canCoins ? 1 : 0.6)
                 }
-                .pulse(0.03, active: can)
             }
         }
     }
