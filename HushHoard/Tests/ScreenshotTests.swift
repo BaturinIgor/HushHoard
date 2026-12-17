@@ -38,7 +38,7 @@ final class ScreenshotTests: XCTestCase {
         list.append(("mech", AnyView(LevelView(level: 75, session: session(level: 75, moves: 2)))))
         if Self.device != "store" {
             for n in [85, 105, 125, 145] {
-                list.append(("rule\(n)", AnyView(LevelView(level: n, session: session(level: n, moves: 1)))))
+                list.append(("rule\(n)", AnyView(LevelView(level: n, session: session(level: n, moves: 0)))))
             }
         }
         list.append(("intro", AnyView(ZStack { LevelView(level: 63, session: session(level: 63, moves: 0))
