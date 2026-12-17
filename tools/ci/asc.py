@@ -620,15 +620,14 @@ def cmd_review_show():
     say(f"- build attached: {b['attributes'].get('version') if b else 'NONE'}")
 
 # ---- App Review prep / IAP status / IAP review shots / build attach / submit ----
-REVIEW_NOTES = """No login or demo account is needed: the game starts immediately, all progress is stored on the device (optional iCloud sync).
+REVIEW_NOTES = """No login or demo account is needed: the game starts immediately; progress is stored on the device (optional iCloud sync).
 
-The game is free to play. It offers optional consumable and non-consumable in-app purchases and optional auto-renewable VIP subscriptions (weekly / monthly / yearly, one subscription group).
-- Shop: tap the Shop tab at the bottom-left of the home screen. All coin, gem, pack and bundle purchases are there.
-- VIP subscriptions: Shop tab > VIP. The paywall shows price, period, trial terms, Terms of Use, Privacy Policy, Restore Purchases and Manage Subscription links.
-- Card packs: the odds of every pack are shown in the shop via the "i" (odds) button on each pack.
+The game is free to play with optional in-app purchases only (no subscriptions): a one-time starter chest, a rescue bag, six coin packs, the Golden Egg piggy bank and the Golden Path expedition pass.
+- Shop: the Shop button on the home screen. Restore Purchases is in Settings (gear icon on the home screen).
+- The album chest is bought with in-game coins only, never with real money.
 
-Ads: rewarded video ads are optional and are shown only when the player taps a "watch ad" button for a bonus. There are no forced ads.
-App Tracking Transparency: the ATT prompt is not shown on first launch; it appears after a few play sessions.
+Ads: rewarded video ads only, shown when the player taps a "watch ad" button for a bonus. No forced or interstitial ads. Ads are non-personalised; consent is asked through Google UMP where required.
+No App Tracking Transparency prompt: the app does not track users (NSPrivacyTracking = false).
 Game Center is optional (leaderboards and achievements); the game is fully playable without signing in.
 There is no user-generated content, chat or social feature between players."""
 
