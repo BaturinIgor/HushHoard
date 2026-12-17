@@ -790,6 +790,28 @@ def cmd_submit(confirm=None):
     bld = call("GET", f"/appStoreVersions/{v['id']}/build").get("data")
     say(f"- version {va.get('versionString')} {va.get('appStoreState')} release {va.get('releaseType')} build {bld['attributes'].get('version') if bld else 'NONE'}")
     if not bld: raise RuntimeError("no build attached (run attach_build <n>)")
+    open_states = ["READY_FOR_REVIEW", "WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES"]
+    ex = call("GET", "/reviewSubmissions", params={"filter[app]": aid, "filter[platform]": "IOS",
+                                                   "filter[state]": ",".join(open_states), "limit": 5}).get("data", [])
+    for x in ex: say(f"- existing reviewSubmission {x['id']}: {x['attributes'].get('state')}")
+    if any(x["attributes"].get("state") in ("WAITING_FOR_REVIEW", "IN_REVIEW") for x in ex):
+        say("- already submitted, nothing to do"); return
+    if not real:
+        say("- would create reviewSubmission (IOS), add item appStoreVersion, POST IAP submissions, PATCH submitted=true"); return
+    rs = next((x for x in ex if x["attributes"].get("state") == "READY_FOR_REVIEW"), None)
+    if not rs:
+        rs = call("POST", "/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+            "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]
+        say(f"- reviewSubmission created {rs['id']}")
+    items = call("GET", f"/reviewSubmissions/{rs['id']}/items", params={"include": "appStoreVersion", "limit": 50}).get("data", [])
+    if not any(((i.get("relationships", {}).get("appStoreVersion") or {}).get("data") or {}).get("id") == v["id"] for i in items):
+        it = call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs["id"]}},
+            "appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})["data"]
+        say(f"- item added {it['id']} (appStoreVersion {va.get('versionString')})")
+    else:
+        say("- version already an item of this submission")
+    # First IAPs must ride with a version: add them only after the version is an item of the open submission.
     rows, subs = _iap_rows()
     for r in rows + subs:
         if r["state"] != "READY_TO_SUBMIT":
@@ -804,27 +826,6 @@ def cmd_submit(confirm=None):
             say(f"- {r['pid']}: submitted ({kind})")
         except RuntimeError as e:
             say(f"- {r['pid']}: submission ERROR {e}")
-    open_states = ["READY_FOR_REVIEW", "WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES"]
-    ex = call("GET", "/reviewSubmissions", params={"filter[app]": aid, "filter[platform]": "IOS",
-                                                   "filter[state]": ",".join(open_states), "limit": 5}).get("data", [])
-    for x in ex: say(f"- existing reviewSubmission {x['id']}: {x['attributes'].get('state')}")
-    if any(x["attributes"].get("state") in ("WAITING_FOR_REVIEW", "IN_REVIEW") for x in ex):
-        say("- already submitted, nothing to do"); return
-    if not real:
-        say("- would create reviewSubmission (IOS), add item appStoreVersion, PATCH submitted=true"); return
-    rs = next((x for x in ex if x["attributes"].get("state") == "READY_FOR_REVIEW"), None)
-    if not rs:
-        rs = call("POST", "/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
-            "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]
-        say(f"- reviewSubmission created {rs['id']}")
-    items = call("GET", f"/reviewSubmissions/{rs['id']}/items", params={"include": "appStoreVersion", "limit": 50}).get("data", [])
-    if not any(((i.get("relationships", {}).get("appStoreVersion") or {}).get("data") or {}).get("id") == v["id"] for i in items):
-        it = call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
-            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs["id"]}},
-            "appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})["data"]
-        say(f"- item added {it['id']} (appStoreVersion {va.get('versionString')})")
-    else:
-        say("- version already an item of this submission")
     s = call("PATCH", f"/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"],
         "attributes": {"submitted": True}}})["data"]
     say(f"- reviewSubmission {rs['id']}: {s['attributes'].get('state')}")
