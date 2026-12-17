@@ -141,8 +141,8 @@ enum Race {
     static func finishHours(_ id: String) -> [Double] {
         var rng = SplitMix(UInt64(stableHash(id)) + 1)
         let lo = max(4, RC.int("race_bot_min_h")), hi = max(lo + 1, RC.int("race_bot_max_h"))
-        // One rival is quick (1.5–4 h from the start), so first place takes a real sprint, not just showing up.
-        let fast = Double(Int.random(in: 15...40, using: &rng)) / 10
+        // One rival is quick (0.8–2.5 h from the start), so first place takes a real sprint, not just showing up.
+        let fast = Double(Int.random(in: 8...25, using: &rng)) / 10
         return rivals.indices.map { i in i == 0 ? fast : Double(Int.random(in: lo...hi, using: &rng)) }
     }
     static func rivalProgress(_ id: String, start: Date, now: Date = Date()) -> [Int] {

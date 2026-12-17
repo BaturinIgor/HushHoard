@@ -9,12 +9,13 @@ struct EventPopup: View {
     let close: () -> Void
     @ObservedObject private var player = Player.shared
     @State private var got: Event.Step?
+    @State private var bgOwnedBefore = false
 
     var body: some View {
         if let st = got {
             RewardPopup(art: st.bg ? "chest_gold_open" : (st.coins > 0 ? "chest_silver_open" : "chest_wood_open"),
-                        coins: st.coins, boosters: st.boosters,
-                        title: L(st.bg ? "event_bg_got" : "thanks")) { got = nil }
+                        coins: st.coins + (st.bg && bgOwnedBefore ? 500 : 0), boosters: st.boosters,
+                        title: L(st.bg && !bgOwnedBefore ? "event_bg_got" : "thanks")) { got = nil }
         } else {
             PanelPopup(maxWidth: 360, close: close) { w in
                 GameText(L("event_title"), size: 26, title: true)
@@ -67,9 +68,13 @@ struct EventPopup: View {
                     Sprite(Boosters.icon(k)).frame(width: 24, height: 24)
                     if (st.boosters[k] ?? 0) > 1 { GameText("×\(st.boosters[k] ?? 0)", size: 13, color: Theme.ink, outline: Theme.cream) }
                 }
-                if st.bg {   // the prize itself: this week's level background
-                    FillArt("bg_" + Event.theme()).frame(width: 22, height: 36)
-                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                if st.bg {
+                    if player.save.backgrounds.contains(Event.theme()) {   // already owned: gold instead, said plainly
+                        GameText("+500", size: 14, color: Theme.ink, outline: Theme.cream).fixedSize()
+                    } else {   // the prize itself: this week's level background
+                        FillArt("bg_" + Event.theme()).frame(width: 22, height: 36)
+                            .clipShape(RoundedRectangle(cornerRadius: 4))
+                    }
                 }
             }
             Spacer(minLength: 0)
@@ -78,6 +83,7 @@ struct EventPopup: View {
             } else {
                 ArtButton(art: ready ? "btn_green" : "btn_wood", title: L("event_claim"),
                           width: 74, height: 36, enabled: ready) {
+                    bgOwnedBefore = player.save.backgrounds.contains(Event.theme())
                     if let s = player.claimEvent() { Sound.shared.play(.chest); got = s }
                 }
                 .opacity(ready ? 1 : 0.5)

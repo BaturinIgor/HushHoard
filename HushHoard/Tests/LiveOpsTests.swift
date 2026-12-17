@@ -75,7 +75,7 @@ final class LiveOpsTests: XCTestCase {
         XCTAssertEqual(Race.id(sat), Race.id(cal.date(byAdding: .day, value: 1, to: sat)!))
         let h = Race.finishHours(Race.id(sat))
         XCTAssertEqual(h, Race.finishHours(Race.id(sat)), "bots are stable across launches")
-        XCTAssertTrue((1.5...4).contains(h[0]), "one quick rival makes first place a sprint")
+        XCTAssertTrue((0.8...2.5).contains(h[0]), "one quick rival makes first place a sprint")
         XCTAssertTrue(h.dropFirst().allSatisfy { (10...40).contains($0) })
         let end = Race.rivalProgress(Race.id(sat), start: Race.start(sat)!, now: Race.end(sat)!)
         XCTAssertTrue(end.allSatisfy { $0 == Race.goal })
@@ -100,5 +100,20 @@ final class LiveOpsTests: XCTestCase {
         let data = #"{"level": 7, "coins": 50}"#.data(using: .utf8)!
         let s = try JSONDecoder().decode(PlayerSave.self, from: data)
         XCTAssertEqual(s.live, LiveSave())
+    }
+
+    func testPastWeekPaysOnceAndStaysClosed() {
+        let p = player(level: 30)
+        let now = Date()
+        let past = Event.week(now.addingTimeInterval(-8 * 86_400))
+        p.update { $0.eventWeek = past; $0.eventPoints = 60; $0.eventClaimed = 1; $0.eventTheme = "ev_spring" }
+        let r = p.settleEvent(now)
+        XCTAssertNotNil(r)
+        XCTAssertEqual(r?.coins, Event.steps.dropFirst().reduce(0) { $0 + $1.coins })
+        XCTAssertTrue(p.save.backgrounds.contains("ev_spring"))
+        XCTAssertEqual(p.save.eventWeek, past, "the paid week stays stored")
+        XCTAssertNil(p.settleEvent(now), "paid only once")
+        XCTAssertGreaterThan(Event.index("2027-W01"), Event.index("2026-W52"))
+        XCTAssertEqual(Event.index(""), -1)
     }
 }

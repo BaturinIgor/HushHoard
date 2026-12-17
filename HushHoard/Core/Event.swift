@@ -20,6 +20,13 @@ enum Event {
 
     private static var cal: Calendar { var c = Calendar(identifier: .iso8601); c.timeZone = .current; return c }
 
+    /// Week number for comparisons ("2026-W51" → 2026·53 + 51), -1 when empty.
+    static func index(_ w: String) -> Int {
+        let p = w.split(separator: "-")
+        guard p.count == 2, let y = Int(p[0]), let n = Int(p[1].dropFirst()) else { return -1 }
+        return y * 53 + n
+    }
+
     /// "2026-W51"
     static func week(_ d: Date = Date()) -> String {
         let c = cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: d)
@@ -81,7 +88,10 @@ extension Player {
         guard eventOn, n > 0 else { return }
         _ = settleLive()   // a past week's unclaimed steps are paid before the new week starts
         let wk = Event.week()
-        guard save.eventWeek <= wk else { return }   // clock moved back: don't touch the newer week
+        // Clock moved back a little: the newer stored week keeps its points, nothing is reopened.
+        // A stored week far in the future (clock was set ahead) is dropped without paying, so the event never jams.
+        let ahead = Event.index(save.eventWeek) - Event.index(wk)
+        if ahead > 0 && ahead <= 2 { return }
         update { s in
             if s.eventWeek != wk { s.eventWeek = wk; s.eventPoints = 0; s.eventClaimed = 0 }
             s.eventTheme = Event.theme()
@@ -100,8 +110,9 @@ extension Player {
             if st.bg { if s0.eventTheme.isEmpty || s0.backgrounds.contains(s0.eventTheme) { r.coins += 500 } else { bg = s0.eventTheme } }
             i += 1
         }
+        guard i > s0.eventClaimed else { return nil }
         update { s in
-            s.eventWeek = ""; s.eventPoints = 0; s.eventClaimed = 0
+            s.eventClaimed = i   // the week stays stored, so moving the clock back can't reopen it
             if let bg { s.backgrounds.append(bg); s.background = bg }
         }
         guard r.coins > 0 || !r.boosters.isEmpty else { return nil }

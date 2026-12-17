@@ -116,7 +116,7 @@ struct LevelView: View {
     static var adRescued = Set<Int>()
     private var adRescueUsed: Bool { Self.adRescued.contains(level) }
     /// Free rescue on the first levels and on rest levels after a boss.
-    private var freeRescue: Bool { level <= RC.int("free_rescue_until") || (level - 1) % 20 >= 15 }
+    private var freeRescue: Bool { level <= RC.int("free_rescue_until") || ((level - 1) % 20 >= 15 && level % 20 != 0) }
     @State private var paused = false
     @State private var tripleCredit = 0      // triples already counted (undo can't count one twice)
     @State private var triplesPending = 0     // credited to live layers when the level ends
@@ -206,8 +206,8 @@ struct LevelView: View {
             intro = Intro.first(for: def, seen: Player.shared.save.seenIntros)
         }
         .onReceive(Store.shared.$granted) { g in
-            // Bought the rescue bag from the lose screen: continue the level right away.
-            guard let g, g.item == .rescue, session.state == .woke || session.state == .stuck else { return }
+            // Bought the rescue bag (or the starter chest) from the lose screen: continue the level right away.
+            guard let g, g.item == .rescue || g.item == .starter, session.state == .woke || session.state == .stuck else { return }
             let price = Player.continuePrice(session.continues)
             guard Player.shared.spend(price) else { return }
             Track.spend("coins", price, on: "continue_auto")

@@ -52,11 +52,11 @@ enum Notify {
             let last = Expedition.end(now).addingTimeInterval(-86_400)
             special.append((cal.date(bySettingHour: 19, minute: 0, second: 0, of: last) ?? last, "notify_exp"))
         }
-        if p.supOn, !p.live().supChest {
+        if p.supOn, !p.live().supChest, p.live().supProg.contains(where: { $0 > 0 }) {   // only when the player started the tasks
             let last = Supplies.end(now).addingTimeInterval(-6 * 3600)   // 18:00 on the last day
             special.append((last, "notify_sup"))
         }
-        if p.eventOn, p.eventClaimed < Event.steps.count {
+        if p.eventOn, p.eventPoints > 0, p.eventClaimed < Event.steps.count {
             let sun = LiveClock.start(ofDay: day0 - wd + 6)   // Sunday: last day of the weekly event
             special.append((cal.date(bySettingHour: 19, minute: 0, second: 0, of: sun) ?? sun, "notify_event_end"))
         }

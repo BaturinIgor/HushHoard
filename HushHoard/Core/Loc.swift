@@ -90,7 +90,7 @@ enum Loc {
         "notify_dragon": ("Дракон сладко спит. Самое время прибраться в кладе", "The dragon is fast asleep. Time to tidy the hoard"),
         "notify_back": ("Клад скучает. Загляни на пару уровней", "The hoard misses you. Drop by for a couple of levels"),
         "notify_ask_title": ("Напоминать о подарках?", "Remind you of gifts?"),
-        "notify_ask_text": ("Одно тихое напоминание вечером, когда ждёт подарок или событие", "One quiet evening reminder when a gift or event is waiting"),
+        "notify_ask_text": ("Не больше одного тихого напоминания в вечер, когда ждёт подарок или событие", "At most one quiet evening reminder when a gift or event is waiting"),
         "yes": ("Да", "Yes"),
         "later": ("Позже", "Later"),
         "rescue_bag": ("Мешок спасения", "Rescue bag"),
