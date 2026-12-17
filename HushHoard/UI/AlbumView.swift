@@ -44,10 +44,11 @@ struct AlbumPopup: View {
                 let can = player.save.stars >= Album.chestCost
                 let canCoins = player.save.coins >= Album.chestCoins
                 let bw = min(w, 300)
+                GameText(L("open_chest"), size: 14, color: Theme.ink, outline: Theme.cream)
                 HStack(spacing: 8) {
-                    ArtButton(art: "btn_gold", title: L("open_chest_short"),
-                              subtitle: can ? "\(Album.chestCost)" : L("need_stars", Album.chestCost - player.save.stars),
-                              icon: "ico_star", width: (bw - 8) / 2, height: 64, enabled: can) {
+                    // Price IS the title: the icon plus a number always fits half the row.
+                    ArtButton(art: "btn_gold", title: "\(Album.chestCost)",
+                              icon: "ico_star", width: (bw - 8) / 2, height: 54, enabled: can) {
                         guard let o = player.openChest() else { return }
                         Track.spend("stars", Album.chestCost, on: "album_chest")
                         Track.log("album_chest", ["new": o.newCards.count, "sets": o.finishedSets.count, "pay": "stars"])
@@ -56,8 +57,8 @@ struct AlbumPopup: View {
                     }
                     .pulse(0.03, active: can)
                     // Same chest for coins (greyed, never hidden, when short).
-                    ArtButton(art: "btn_wood", title: L("open_chest_short"), subtitle: fmt(Album.chestCoins), icon: "ico_gold",
-                              width: (bw - 8) / 2, height: 64, enabled: canCoins) {
+                    ArtButton(art: "btn_wood", title: fmt(Album.chestCoins), icon: "ico_gold",
+                              width: (bw - 8) / 2, height: 54, enabled: canCoins) {
                         guard let o = player.openChest(coins: true) else { return }
                         Track.spend("coins", Album.chestCoins, on: "album_chest")
                         Track.log("album_chest", ["new": o.newCards.count, "sets": o.finishedSets.count, "pay": "coins"])
