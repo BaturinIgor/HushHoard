@@ -23,8 +23,17 @@ struct Shelf: Codable, Equatable {
     var locked = false
     /// Cloth over the layers behind: they show only when they step forward.
     var hidden = false
+    /// Cobweb: the shelf can't give or take items until a triple on a neighbour shelf tears it.
+    var web = false
+    /// Cage: items can be put in but not taken out; a triple inside opens it.
+    var cage = false
+    /// Bomb fuse in moves (0 = no bomb). At 0 it bangs (noise +3) and relights; a triple on this shelf defuses it.
+    var fuse = 0
 
-    var blocked: Bool { ice > 0 || locked }
+    /// Nothing can be put in or taken out.
+    var blocked: Bool { ice > 0 || locked || web }
+    /// Items can't be taken out (cage lets items in).
+    var pickBlocked: Bool { blocked || cage }
 
     var isFrontEmpty: Bool { front.allSatisfy { $0 == nil } }
     var freeSlot: Int? { front.firstIndex { $0 == nil } }
@@ -44,12 +53,73 @@ struct MoveResult: Equatable {
     var iceCracked: [Int] = []
     var chainsBroken: [Int] = []
     var unlocked: [Int] = []
+    var webTorn: [Int] = []
+    var cageOpened: [Int] = []
+    var defused: [Int] = []
+    var banged: [Int] = []
+    var tailSwept = false
+    var pulled: [Item] = []
     var combo = 0
 }
 
 /// Consequences of a triple shared by the game and the level bot (mirror: tools/levelbot.py after_triple).
 enum Rules {
     static let key = "piece_key"
+    static let rainbow = "piece_rainbow"
+    static let fuseLength = 8
+    static let bang = 3
+    static let tailEvery = 10
+
+    /// Three in a row of one kind; the rainbow stone stands in for any kind.
+    static func isTriple(_ row: [Item?]) -> Bool {
+        let f = row.compactMap { $0 }
+        guard f.count == 3 else { return false }
+        return Set(f.map(\.kind).filter { $0 != rainbow }).count <= 1
+    }
+
+    /// The kind a triple counts as (the non-rainbow one).
+    static func tripleKind(_ row: [Item?]) -> String {
+        row.compactMap { $0?.kind }.first { $0 != rainbow } ?? rainbow
+    }
+
+    /// Bomb fuses burn one tick per move. Returns the extra noise from bangs.
+    static func tick(_ shelves: inout [Shelf], into r: inout MoveResult) -> Int {
+        var extra = 0
+        for i in shelves.indices where shelves[i].fuse > 0 {
+            shelves[i].fuse -= 1
+            if shelves[i].fuse == 0 { extra += bang; shelves[i].fuse = fuseLength; r.banged.append(i) }
+        }
+        return extra
+    }
+
+    /// Boss tail: the top row of shelves slides one place right (the last one wraps to the left).
+    static func sweep(_ shelves: inout [Shelf], cols: Int) {
+        guard shelves.count >= cols, cols > 1 else { return }
+        let last = shelves[cols - 1]
+        for c in stride(from: cols - 1, to: 0, by: -1) { shelves[c] = shelves[c - 1] }
+        shelves[0] = last
+    }
+
+    /// After a rainbow triple the odd leftovers of that kind fly to the hoard too, so every kind stays in threes.
+    static func magnet(_ shelves: inout [Shelf], kind: String) -> [Item] {
+        var spots: [(Int, Int?, Int)] = []
+        for i in shelves.indices { for k in 0..<3 where shelves[i].front[k]?.kind == kind { spots.append((i, nil, k)) } }
+        for i in shelves.indices { for l in shelves[i].backs.indices { for k in 0..<3 where shelves[i].backs[l][k]?.kind == kind { spots.append((i, l, k)) } } }
+        var pulled: [Item] = []
+        for (i, l, k) in spots.prefix(spots.count % 3) {
+            if let l { if let it = shelves[i].backs[l][k] { pulled.append(it) }; shelves[i].backs[l][k] = nil }
+            else { if let it = shelves[i].front[k] { pulled.append(it) }; shelves[i].front[k] = nil; shelves[i].chains[k] = 0 }
+        }
+        for i in shelves.indices { shelves[i].backs.removeAll { $0.allSatisfy { $0 == nil } } }
+        return pulled
+    }
+
+    /// Only rainbow stones left: they fly to the hoard on their own.
+    static func onlyRainbows(_ shelves: [Shelf]) -> Bool {
+        var any = false
+        for s in shelves { for it in s.front.compactMap({ $0 }) + s.backs.flatMap({ $0.compactMap { $0 } }) { if it.kind != rainbow { return false }; any = true } }
+        return any
+    }
 
     static func afterTriple(_ shelves: inout [Shelf], at t: Int, cols: Int, kind: String, into r: inout MoveResult) {
         for i in shelves.indices where shelves[i].ice > 0 {
@@ -58,10 +128,12 @@ enum Rules {
         }
         let c = t % cols
         for n in [c > 0 ? t - 1 : nil, c < cols - 1 ? t + 1 : nil, t - cols, t + cols].compactMap({ $0 })
-        where shelves.indices.contains(n) && shelves[n].chains.contains(where: { $0 > 0 }) {
-            shelves[n].chains = [0, 0, 0]
-            r.chainsBroken.append(n)
+        where shelves.indices.contains(n) {
+            if shelves[n].chains.contains(where: { $0 > 0 }) { shelves[n].chains = [0, 0, 0]; r.chainsBroken.append(n) }
+            if shelves[n].web { shelves[n].web = false; r.webTorn.append(n) }
         }
+        if shelves[t].cage { shelves[t].cage = false; r.cageOpened.append(t) }
+        if shelves[t].fuse > 0 { shelves[t].fuse = 0; r.defused.append(t) }
         if kind == key {
             for i in shelves.indices where shelves[i].locked { shelves[i].locked = false; r.unlocked.append(i) }
         }
@@ -71,6 +143,7 @@ enum Rules {
 struct SessionSnapshot: Codable, Equatable {
     var shelves: [Shelf]
     var noise: Int
+    var moves = 0
 }
 
 final class GameSession: ObservableObject {
@@ -99,7 +172,7 @@ final class GameSession: ObservableObject {
     var totalItems: Int { def.shelves.reduce(0) { $0 + $1.itemCount } }
 
     func canPick(_ s: Slot) -> Bool {
-        state == .playing && shelves.indices.contains(s.shelf) && !shelves[s.shelf].blocked
+        state == .playing && shelves.indices.contains(s.shelf) && !shelves[s.shelf].pickBlocked
             && shelves[s.shelf].front[s.pos] != nil && shelves[s.shelf].chains[s.pos] == 0
     }
 
@@ -136,13 +209,20 @@ final class GameSession: ObservableObject {
             matches += 1
             r.combo = combo
             noise = max(0, noise - (def.isBoss ? 3 : 2))   // boss: light sleeper, but a triple soothes more
-            Rules.afterTriple(&shelves, at: to, cols: def.cols, kind: cleared[0].kind, into: &r)
+            Rules.afterTriple(&shelves, at: to, cols: def.cols, kind: Rules.tripleKind(cleared), into: &r)
+            if cleared.contains(where: { $0.kind == Rules.rainbow }) {
+                r.pulled = Rules.magnet(&shelves, kind: Rules.tripleKind(cleared))
+                for i in shelves.indices where i != to { if stepForward(i) { r.stepped.append(i) } }
+            }
             if stepForward(to) { r.stepped.append(to) }
         } else {
             combo = 0
             noise = min(def.noise, noise + 1)
-            peakNoise = max(peakNoise, noise)
         }
+        let bang = Rules.tick(&shelves, into: &r)
+        if bang > 0 { noise = min(def.noise, noise + bang) }
+        peakNoise = max(peakNoise, noise)
+        if def.tail && moves % Rules.tailEvery == 0 { Rules.sweep(&shelves, cols: def.cols); r.tailSwept = true }
         evaluate()
         return r
     }
@@ -157,15 +237,21 @@ final class GameSession: ObservableObject {
         return moved
     }
 
+    /// Boss tail: moves left until the next sweep (nil when the level has no tail).
+    var tailIn: Int? { def.tail ? Rules.tailEvery - moves % Rules.tailEvery : nil }
+
     private func clearTriple(_ i: Int) -> [Item]? {
         let f = shelves[i].front
-        guard let a = f[0], let b = f[1], let c = f[2], a.kind == b.kind, b.kind == c.kind else { return nil }
+        guard Rules.isTriple(f), let a = f[0], let b = f[1], let c = f[2] else { return nil }
         shelves[i].front = [nil, nil, nil]
         shelves[i].chains = [0, 0, 0]
         return [a, b, c]
     }
 
     private func evaluate() {
+        if Rules.onlyRainbows(shelves) {   // a lone rainbow stone can't be matched: it joins the hoard
+            for i in shelves.indices { shelves[i].front = [nil, nil, nil]; shelves[i].backs = [] }
+        }
         if itemsLeft == 0 { state = .won; return }
         if noise >= def.noise { state = .woke; return }
         if !shelves.contains(where: { !$0.blocked && $0.freeSlot != nil }) { state = .stuck; return }
@@ -175,7 +261,7 @@ final class GameSession: ObservableObject {
     }
 
     private func pushHistory() {
-        history.append(SessionSnapshot(shelves: shelves, noise: noise))
+        history.append(SessionSnapshot(shelves: shelves, noise: noise, moves: moves))
         if history.count > 30 { history.removeFirst() }
     }
 
@@ -187,6 +273,7 @@ final class GameSession: ObservableObject {
         guard let h = history.popLast() else { return }
         shelves = h.shelves
         noise = h.noise
+        moves = h.moves
         combo = 0
         state = .playing
     }
@@ -195,7 +282,7 @@ final class GameSession: ObservableObject {
     func shuffle(seed: UInt64 = UInt64(Date().timeIntervalSince1970 * 1000)) {
         var rng = SplitMix(seed)
         var pool: [Item] = []
-        for s in shelves where !s.blocked {
+        for s in shelves where !s.pickBlocked {
             for k in 0..<3 where s.chains[k] == 0 { if let it = s.front[k] { pool.append(it) } }
             for l in s.backs { pool += l.compactMap { $0 } }
         }
@@ -203,13 +290,13 @@ final class GameSession: ObservableObject {
             var p = pool
             p.shuffle(using: &rng)
             var next = shelves
-            for i in next.indices where !next[i].blocked {
+            for i in next.indices where !next[i].pickBlocked {
                 for k in 0..<3 where next[i].front[k] != nil && next[i].chains[k] == 0 { next[i].front[k] = p.removeLast() }
                 for l in next[i].backs.indices {
                     for k in 0..<3 where next[i].backs[l][k] != nil { next[i].backs[l][k] = p.removeLast() }
                 }
             }
-            let ready = next.contains { s in ([s.front] + s.backs).contains(where: LevelGen.isTriple) }
+            let ready = next.contains { s in ([s.front] + s.backs).contains(where: Rules.isTriple) }
             if !ready || attempt == 39 {
                 pushHistory()
                 shelves = next
@@ -261,16 +348,16 @@ final class GameSession: ObservableObject {
     /// The dragon's helper carries three alike to the hoard: the kind with most items in front rows.
     private func takeTriple() -> [Item] {
         var count: [String: Int] = [:], front: [String: Int] = [:]
-        for s in shelves where !s.blocked {
+        for s in shelves where !s.pickBlocked {
             for it in s.front.compactMap({ $0 }) { count[it.kind, default: 0] += 1; front[it.kind, default: 0] += 1 }
             for l in s.backs { for it in l.compactMap({ $0 }) { count[it.kind, default: 0] += 1 } }
         }
         guard let kind = count.filter({ $0.value >= 3 }).keys.max(by: { (front[$0] ?? 0, $0) < (front[$1] ?? 0, $1) }) else { return [] }
         var taken: [Item] = []
-        for i in shelves.indices where taken.count < 3 && !shelves[i].blocked {
+        for i in shelves.indices where taken.count < 3 && !shelves[i].pickBlocked {
             for k in 0..<3 where taken.count < 3 { if let it = shelves[i].front[k], it.kind == kind { taken.append(it); shelves[i].front[k] = nil; shelves[i].chains[k] = 0 } }
         }
-        for i in shelves.indices where taken.count < 3 && !shelves[i].blocked {
+        for i in shelves.indices where taken.count < 3 && !shelves[i].pickBlocked {
             for l in shelves[i].backs.indices {
                 for k in 0..<3 where taken.count < 3 { if let it = shelves[i].backs[l][k], it.kind == kind { taken.append(it); shelves[i].backs[l][k] = nil } }
             }
@@ -292,7 +379,7 @@ final class GameSession: ObservableObject {
 
     /// The move a careful player would make next (used by tests and screenshots).
     func hintMove() -> (Slot, Int)? {
-        let sim = Sim(shelves, cols: def.cols)
+        let sim = Sim(shelves, cols: def.cols, tail: def.tail, moves: moves)
         guard let m = sim.moves().max(by: { sim.score($0) < sim.score($1) }) else { return nil }
         return (Slot(shelf: m.0, pos: m.1), m.2)
     }

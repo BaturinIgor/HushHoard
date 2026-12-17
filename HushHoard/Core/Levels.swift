@@ -45,6 +45,8 @@ struct LevelDef: Equatable {
     let noise: Int
     let chapter: Int
     var isBoss: Bool { number % Chapters.levelsPerChapter == 0 }
+    /// Bosses from level 40 flick their tail every few moves (top row slides).
+    var tail: Bool { isBoss && number >= 40 }
     var background: String { "bg_" + Chapters.all[chapter].id }
     /// Wooden chapters without back layers use the shallow cell, so items fill it instead of a third of it.
     var shelfArt: String {
@@ -56,10 +58,7 @@ struct LevelDef: Equatable {
 }
 
 enum LevelGen {
-    static func isTriple(_ row: [Item?]) -> Bool {
-        let f = row.compactMap { $0 }
-        return f.count == 3 && Set(f.map(\.kind)).count == 1
-    }
+    static func isTriple(_ row: [Item?]) -> Bool { Rules.isTriple(row) }
 
     private static var cache: [Int: LevelDef] = [:]
 
@@ -72,7 +71,8 @@ enum LevelGen {
 
     // MARK: pre-generated levels (tools/gen_levels.py → Resources/levels.json)
 
-    private struct FileShelf: Decodable { let f: [Int]; let b: [[Int]]; let i: Int; let ch: [Int]?; let l: Int?; let h: Int? }
+    private struct FileShelf: Decodable { let f: [Int]; let b: [[Int]]; let i: Int; let ch: [Int]?; let l: Int?; let h: Int?
+        let w: Int?; let g: Int?; let bm: Int? }
     private struct FileLevel: Decodable { let n: Int; let r: Int; let c: Int; let noise: Int; let s: [FileShelf] }
 
     private static let file: [FileLevel] = {
@@ -96,6 +96,7 @@ enum LevelGen {
         func row(_ r: [Int]) -> [Item?] {
             r.map { k in
                 if k == -2 { id += 1; return Item(id: id, kind: Rules.key) }
+                if k == -3 { id += 1; return Item(id: id, kind: Rules.rainbow) }
                 guard k >= 0, k < kinds.count else { return nil }
                 id += 1
                 return Item(id: id, kind: kinds[k])
@@ -109,6 +110,9 @@ enum LevelGen {
             s.chains = fs.ch ?? [0, 0, 0]
             s.locked = (fs.l ?? 0) > 0
             s.hidden = (fs.h ?? 0) > 0
+            s.web = (fs.w ?? 0) > 0
+            s.cage = (fs.g ?? 0) > 0
+            s.fuse = fs.bm ?? 0
             return s
         }
         return LevelDef(number: n, rows: src.r, cols: src.c, shelves: shelves, noise: src.noise, chapter: chapter)
@@ -200,7 +204,7 @@ enum LevelGen {
         var rng = SplitMix(seed &+ UInt64(def.number))
         var best: Int?
         for _ in 0..<4 {
-            var sim = Sim(def.shelves, cols: def.cols)
+            var sim = Sim(def.shelves, cols: def.cols, tail: def.tail)
             if let p = sim.play(&rng), best == nil || p < best! { best = p }
         }
         return best
@@ -212,7 +216,7 @@ extension LevelGen {
     static func solution(_ def: LevelDef) -> [(Int, Int, Int)]? {
         for seed in 0..<12 {
             var rng = SplitMix(UInt64(seed) &+ UInt64(def.number))
-            var sim = Sim(def.shelves, cols: def.cols)
+            var sim = Sim(def.shelves, cols: def.cols, tail: def.tail)
             if sim.play(&rng) != nil { return sim.path }
         }
         return nil
@@ -225,11 +229,13 @@ private final class LevelToken {}
 struct Sim {
     var shelves: [Shelf]
     var cols: Int
+    var tail = false
+    var moveCount = 0
     var noise = 0
     var path: [(Int, Int, Int)] = []
-    var won: Bool { shelves.allSatisfy { $0.itemCount == 0 } }
+    var won: Bool { shelves.allSatisfy { $0.itemCount == 0 } || Rules.onlyRainbows(shelves) }
 
-    init(_ s: [Shelf], cols: Int = 3) { shelves = s; self.cols = cols }
+    init(_ s: [Shelf], cols: Int = 3, tail: Bool = false, moves: Int = 0) { shelves = s; self.cols = cols; self.tail = tail; moveCount = moves }
 
     func canDrop(_ i: Int) -> Bool { !shelves[i].blocked && shelves[i].freeSlot != nil }
 
@@ -240,16 +246,22 @@ struct Sim {
         shelves[t].front[slot] = shelves[a].front[k]
         shelves[a].front[k] = nil
         step(a)
-        if LevelGen.isTriple(shelves[t].front), let kind = shelves[t].front[0]?.kind {
+        moveCount += 1
+        var r = MoveResult()
+        if Rules.isTriple(shelves[t].front) {
+            let kind = Rules.tripleKind(shelves[t].front)
+            let wild = shelves[t].front.contains { $0?.kind == Rules.rainbow }
             shelves[t].front = [nil, nil, nil]
             shelves[t].chains = [0, 0, 0]
             noise = max(0, noise - 2)
-            var r = MoveResult()
             Rules.afterTriple(&shelves, at: t, cols: cols, kind: kind, into: &r)
+            if wild { _ = Rules.magnet(&shelves, kind: kind); for i in shelves.indices { step(i) } }
             step(t)
         } else {
             noise += 1
         }
+        noise += Rules.tick(&shelves, into: &r)
+        if tail && moveCount % Rules.tailEvery == 0 { Rules.sweep(&shelves, cols: cols) }
     }
 
     private mutating func step(_ i: Int) {
@@ -259,7 +271,7 @@ struct Sim {
     func moves() -> [(Int, Int, Int)] {
         var out: [(Int, Int, Int)] = []
         let targets = shelves.indices.filter(canDrop)
-        for a in shelves.indices where !shelves[a].blocked {
+        for a in shelves.indices where !shelves[a].pickBlocked {
             for k in 0..<3 where shelves[a].front[k] != nil && shelves[a].chains[k] == 0 {
                 for t in targets where t != a { out.append((a, k, t)) }
             }
@@ -273,7 +285,9 @@ struct Sim {
         guard let kind = shelves[a].front[k]?.kind else { return -999 }
         let src = shelves[a].front.compactMap { $0?.kind }, dst = shelves[t].front.compactMap { $0?.kind }
         var sc = 0.0
-        if dst.count == 2 && dst[0] == kind && dst[1] == kind { sc += 100 }
+        let wild = kind == Rules.rainbow || dst.contains(Rules.rainbow)
+        if dst.count == 2 && (Set((dst + [kind]).filter { $0 != Rules.rainbow }).count <= 1) { sc += 100 }
+        else if wild && dst.count == 1 { sc += 20 }
         else if dst.count == 1 && dst[0] == kind { sc += 25 }
         else if dst.isEmpty { sc += 4 }
         else { sc -= 12 }
@@ -285,7 +299,7 @@ struct Sim {
 
     private var key: [Int] {
         var h: [Int] = []
-        for s in shelves { h += s.front.map { $0.map { $0.kind.hashValue } ?? 0 }; h.append(s.backs.count); h.append(s.ice); h += s.chains; h.append(s.locked ? 1 : 0) }
+        for s in shelves { h += s.front.map { $0.map { $0.kind.hashValue } ?? 0 }; h.append(s.backs.count); h.append(s.ice); h += s.chains; h.append(s.locked ? 1 : 0); h.append(s.web ? 1 : 0); h.append(s.cage ? 1 : 0); h.append(s.fuse) }
         return h
     }
 

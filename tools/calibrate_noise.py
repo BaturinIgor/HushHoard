@@ -16,7 +16,8 @@ def shelves(l):
                 if k == -1: o.append(None)
                 else: i += 1; o.append((i, k))
             return o
-        out.append({'f': row(s['f']), 'b': [row(b) for b in s['b']], 'ice': s['i'], 'ch': s.get('ch', [0, 0, 0]), 'lock': s.get('l', 0)})
+        out.append({'f': row(s['f']), 'b': [row(b) for b in s['b']], 'ice': s['i'], 'ch': s.get('ch', [0, 0, 0]), 'lock': s.get('l', 0),
+                    'w': s.get('w', 0), 'g': s.get('g', 0), 'bm': s.get('bm', 0)})
     return out
 
 def target(n):
@@ -35,7 +36,7 @@ if __name__ == '__main__':
   L = json.load(open(PATH)); hard = []
   for l in L:
     n = l['n']; rng = random.Random(n * 31)
-    res = [lb.run(shelves(l), rng, calm=3 if n % 20 == 0 else 2) for _ in range(RUNS)]
+    res = [lb.run(shelves(l), rng, calm=3 if n % 20 == 0 else 2, tail=lb.has_tail(n)) for _ in range(RUNS)]
     peaks = sorted(p for p in res if p is not None)
     # Runs where the bot got stuck count as losses at any limit, so the share is over ALL runs.
     need = int(round(target(n) * RUNS))
@@ -44,4 +45,4 @@ if __name__ == '__main__':
     else: q = peaks[need - 1]
     l['noise'] = max(8, min(30, q + 1))
   json.dump(L, open(PATH, "w"), separators=(",", ":"))
-  print("calibrated", len(L), "too hard (bot stuck too often):", len(hard), hard[:40])
+  print("calibrated", len(L), "too hard (bot stuck too often):", len(hard), hard)

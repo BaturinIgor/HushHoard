@@ -108,6 +108,7 @@ struct LevelView: View {
     @State private var landing: [Int: CGPoint] = [:]
     @State private var dragonHappy = false
     @State private var showEnd = false
+    @State private var cheer = false
     @State private var started = Date()
     @State private var boostersUsed = 0
     @State private var winResult: WinResult?
@@ -140,6 +141,7 @@ struct LevelView: View {
                 hoardPile(geo)
                 shelves(geo)
                 items(geo)
+                overlays(geo)
                 fx(geo)
                 hintGlove(geo)
                 bar(geo, width: g.size.width)
@@ -260,7 +262,9 @@ struct LevelView: View {
                 Haptic.thud()
                 Sound.shared.play(.fail)
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + (st == .won ? 0.9 : 0.5)) {
+            // Dragon finale: the keeper wakes happy and bounces before the popup slides in.
+            if st == .won { withAnimation(.spring(response: 0.35, dampingFraction: 0.45)) { cheer = true } }
+            DispatchQueue.main.asyncAfter(deadline: .now() + (st == .won ? 1.3 : 0.5)) {
                 withAnimation(.easeOut(duration: 0.25)) { showEnd = true }
             }
         }
@@ -330,6 +334,19 @@ struct LevelView: View {
         }
         .animation(.easeInOut(duration: 0.35), value: name)
         .modifier(Breathe(active: session.state == .playing))
+        .scaleEffect(cheer ? 1.12 : 1, anchor: .bottom)
+        .overlay(alignment: .bottomTrailing) {
+            // Boss tail sweep: how many moves until the top row slides right.
+            if let n = session.tailIn, session.state == .playing {
+                ZStack {
+                    Stretch("plate", cap: 0.3)
+                    GameText(L("tail_in", n), size: 13).frame(width: 84)
+                }
+                .frame(width: 96, height: 30)
+                .offset(x: 8, y: -4)
+                .transition(.opacity)
+            }
+        }
         .position(x: geo.keeper.midX, y: geo.keeper.midY)
         .allowsHitTesting(false)
         .zIndex(3)
@@ -401,6 +418,37 @@ struct LevelView: View {
         }
     }
 
+    /// Web, cage bars and bombs: drawn over the items of their shelves.
+    private func overlays(_ geo: BoardGeo) -> some View {
+        ForEach(session.shelves.indices.filter { let s = session.shelves[$0]; return s.web || s.cage || s.fuse > 0 }, id: \.self) { i in
+            let r = geo.shelfRect(i)
+            let s = session.shelves[i]
+            ZStack {
+                if s.cage {
+                    Sprite("blocker_cage").frame(width: r.width * 0.9, height: r.height * 0.84).offset(y: r.height * 0.03)
+                        .transition(.scale(scale: 1.4).combined(with: .opacity))
+                }
+                if s.web {   // torn by a triple next door
+                    Sprite("blocker_cobweb").frame(width: r.width * 0.9, height: r.height * 0.86).opacity(0.94)
+                        .transition(.scale(scale: 1.4).combined(with: .opacity))
+                }
+                if s.fuse > 0 {   // bomb with its fuse count, top-right corner
+                    ZStack {
+                        Sprite("piece_bomb").frame(width: r.width * 0.26, height: r.width * 0.26)
+                        GameText("\(s.fuse)", size: max(12, r.width * 0.12)).offset(x: r.width * 0.02, y: r.width * 0.03)
+                    }
+                    .modifier(Shake(active: s.fuse <= 2))
+                    .offset(x: r.width * 0.34, y: -r.height * 0.3)
+                    .transition(.scale(scale: 1.6).combined(with: .opacity))
+                }
+            }
+            .frame(width: r.width, height: r.height)
+            .position(x: r.midX, y: r.midY)
+            .allowsHitTesting(false)
+            .zIndex(3)
+        }
+    }
+
     // MARK: items
 
     private struct Placed: Identifiable { let item: Item; let slot: Slot; let back: Bool; var id: Int { item.id } }
@@ -439,7 +487,7 @@ struct LevelView: View {
                 .opacity(isDrag ? 0 : 1)
                 .position(landing[p.item.id] ?? c)
                 .zIndex(p.back ? 1 : 2)
-                .allowsHitTesting(!p.back && !shelf.blocked && !chained)
+                .allowsHitTesting(!p.back && !shelf.pickBlocked && !chained)
                 .gesture(dragGesture(p.slot, geo: geo))
                 .animation(.spring(response: 0.3, dampingFraction: 0.82), value: c)
                 .animation(.spring(response: 0.25, dampingFraction: 0.6), value: isSel)
@@ -963,7 +1011,7 @@ extension Array {
 
 /// First-meet cards for the board mechanics (one card, one rule, shown once).
 enum Intro {
-    static let all = ["noise", "boss", "ice", "hidden", "chains", "lock"]
+    static let all = ["noise", "boss", "ice", "hidden", "chains", "lock", "web", "bomb", "cage", "rainbow", "tail"]
 
     static func present(_ m: String, in def: LevelDef) -> Bool {
         switch m {
@@ -973,6 +1021,11 @@ enum Intro {
         case "hidden": return def.shelves.contains { $0.hidden && !$0.backs.isEmpty }
         case "chains": return def.shelves.contains { $0.chains.contains { $0 > 0 } }
         case "lock": return def.shelves.contains { $0.locked }
+        case "web": return def.shelves.contains { $0.web }
+        case "bomb": return def.shelves.contains { $0.fuse > 0 }
+        case "cage": return def.shelves.contains { $0.cage }
+        case "rainbow": return def.shelves.contains { s in (s.front + s.backs.flatMap { $0 }).contains { $0?.kind == Rules.rainbow } }
+        case "tail": return def.tail
         default: return false
         }
     }
@@ -988,6 +1041,11 @@ enum Intro {
         case "ice": return ["blocker_ice"]
         case "hidden": return ["cloth_cover"]
         case "chains": return ["blocker_chains"]
+        case "web": return ["blocker_cobweb"]
+        case "bomb": return ["piece_bomb"]
+        case "cage": return ["blocker_cage"]
+        case "rainbow": return ["piece_rainbow"]
+        case "tail": return ["keeper_stir"]
         default: return ["piece_padlock", "piece_key"]
         }
     }
