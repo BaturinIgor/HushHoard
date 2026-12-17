@@ -59,6 +59,12 @@ struct EventPopup: View {
                 Sprite("ico_star").frame(width: 18, height: 18)
                 GameText("\(st.need)", size: 14, color: Theme.ink, outline: Theme.cream).frame(width: 26, alignment: .leading)
             }
+            .frame(width: 46, alignment: .leading)
+            // Rewards get a fixed column, so every claim button lines up on the right edge.
+            let rw = w - 30 - 46 - 74 - 15
+            let est = (st.coins > 0 ? 30 + CGFloat(fmt(st.coins).count) * 9 : 0)
+                + CGFloat(st.boosters.count) * 28 + CGFloat(st.boosters.values.filter { $0 > 1 }.count) * 22 + (st.bg ? 30 : 0)
+            let k = min(1, rw / max(1, est))
             HStack(spacing: 4) {
                 if st.coins > 0 {
                     Sprite("ico_gold").frame(width: 22, height: 22)
@@ -77,7 +83,9 @@ struct EventPopup: View {
                     }
                 }
             }
-            Spacer(minLength: 0)
+            .fixedSize()
+            .scaleEffect(k, anchor: .leading)
+            .frame(width: rw, alignment: .leading)
             if claimed {
                 Sprite("seal_check").frame(width: 34, height: 34).frame(width: 74)
             } else {
