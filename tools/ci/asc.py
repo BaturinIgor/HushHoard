@@ -455,7 +455,7 @@ def cmd_age_set():
 # ---- Store listing (texts + screenshots). Never submits for review. ----
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
 # our l10n/appstore_metadata.json codes -> App Store Connect locale codes (identical today, kept explicit)
-ASC_LOCALE = {k: k for k in ["en-US", "ru", "de-DE", "fr-FR", "es-ES", "es-MX", "it", "pt-BR", "ja", "ko", "zh-Hans",
+ASC_LOCALE = {k: k for k in ["en-US", "en-GB", "ru", "de-DE", "fr-FR", "es-ES", "es-MX", "it", "pt-BR", "ja", "ko", "zh-Hans",
                              "zh-Hant", "tr", "pl", "nl-NL", "sv", "id", "th", "vi", "uk", "ar-SA", "da", "no", "fi", "ms", "cs", "hu", "ro", "el", "sk", "hr", "ca", "he", "hi"]}
 
 def store_meta():
