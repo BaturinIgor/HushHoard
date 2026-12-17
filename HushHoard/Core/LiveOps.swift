@@ -13,7 +13,7 @@ import Foundation
 struct LiveSave: Codable, Equatable {
     var expId = -1, expPearls = 0, expStep = 0, expGold = -1, expGoldStep = 0, expStory = 0
     var supId = -1, supProg: [Int] = [0, 0, 0], supClaimed = 0, supChest = false
-    var raceId = "", raceTriples = 0, raceDoneAt: Double = 0, raceClaimed = false
+    var raceId = "", raceTriples = 0, raceDoneAt: Double = 0, raceClaimed = false, raceJoin: Double = 0
     var skins: [String] = []
 
     init() {}
@@ -26,7 +26,7 @@ struct LiveSave: Codable, Equatable {
         expGold = v(.expGold, z.expGold); expGoldStep = v(.expGoldStep, z.expGoldStep); expStory = v(.expStory, z.expStory)
         supId = v(.supId, z.supId); supProg = v(.supProg, z.supProg); supClaimed = v(.supClaimed, z.supClaimed); supChest = v(.supChest, z.supChest)
         raceId = v(.raceId, z.raceId); raceTriples = v(.raceTriples, z.raceTriples); raceDoneAt = v(.raceDoneAt, z.raceDoneAt)
-        raceClaimed = v(.raceClaimed, z.raceClaimed); skins = v(.skins, z.skins)
+        raceClaimed = v(.raceClaimed, z.raceClaimed); skins = v(.skins, z.skins); raceJoin = v(.raceJoin, z.raceJoin)
         if supProg.count != 3 { supProg = [0, 0, 0] }
     }
 }
@@ -147,6 +147,8 @@ enum Race {
         let h = max(0, now.timeIntervalSince(start) / 3600)
         return finishHours(id).map { min(goal, Int(Double(goal) * h / $0)) }
     }
+    /// Day number of a race id ("r123" → 123), -1 for none.
+    static func day(_ id: String) -> Int { Int(id.dropFirst()) ?? -1 }
     static func stableHash(_ s: String) -> Int { s.unicodeScalars.reduce(5381) { ($0 &* 33 &+ Int($1.value)) & 0x7fff_ffff } }
 }
 
@@ -164,12 +166,17 @@ extension Player {
         if e > l.expId { l.expId = e; l.expPearls = 0; l.expStep = 0; l.expGoldStep = 0; l.expStory = 0 }
         let s = Supplies.id(now)
         if s > l.supId { l.supId = s; l.supProg = [0, 0, 0]; l.supClaimed = 0; l.supChest = false }
-        let r = Race.id(now)
-        if l.raceId != r { l.raceId = r; l.raceTriples = 0; l.raceDoneAt = 0; l.raceClaimed = false }
+        // Weekdays get a "no race" marker with the day, so time only moves forward:
+        // setting the clock back never reopens or wipes a race.
+        let r = Race.id(now).isEmpty ? "n\(LiveClock.day(now))" : Race.id(now)
+        if l.raceId != r, Race.day(r) > Race.day(l.raceId) {
+            l.raceId = r; l.raceTriples = 0; l.raceDoneAt = 0; l.raceClaimed = false; l.raceJoin = 0
+        }
         return l
     }
 
     private func updateLive(_ f: (inout LiveSave) -> Void) {
+        _ = settleLive()          // pay out an ended cycle before it is dropped
         var l = live()
         f(&l)
         update { $0.live = l }
@@ -186,6 +193,7 @@ extension Player {
         updateLive { l in
             if exp { l.expPearls += n }
             if sup, let i = Supplies.tasks(l.supId).firstIndex(of: .triples) { l.supProg[i] += n }
+            if race, l.raceJoin == 0 { l.raceJoin = now.timeIntervalSince1970 }
             if race, l.raceTriples < Race.goal {
                 l.raceTriples = min(Race.goal, l.raceTriples + n)
                 if l.raceTriples == Race.goal { l.raceDoneAt = now.timeIntervalSince1970 }
@@ -223,7 +231,7 @@ extension Player {
         // Race: finished but not claimed.
         if !old.raceId.isEmpty, old.raceId != Race.id(now), old.raceTriples >= Race.goal, !old.raceClaimed,
            let day = Int(old.raceId.dropFirst()) {
-            let st = LiveClock.start(ofDay: day).timeIntervalSince1970
+            let st = old.raceJoin > 0 ? old.raceJoin : LiveClock.start(ofDay: day).timeIntervalSince1970
             let mine = (old.raceDoneAt - st) / 3600
             let place = 1 + Race.finishHours(old.raceId).filter { $0 < mine }.count
             add(Race.rewards[min(place, 5) - 1])
@@ -237,6 +245,9 @@ extension Player {
             if eDone { s.live.expPearls = 0; s.live.expStep = Expedition.steps }
         }
         give(r)
+        var all = settled ?? LiveReward()
+        all.coins += r.coins; for (k, v) in r.boosters { all.boosters[k, default: 0] += v }; if r.skin != nil { all.skin = r.skin }
+        settled = all
         Track.log("live_settle", ["coins": r.coins, "boosters": r.boosters.values.reduce(0, +)])
         return r
     }
@@ -332,7 +343,9 @@ extension Player {
     /// 1-based place: rivals that already finished before the player (or are ahead now) go first.
     func racePlace(_ now: Date = Date()) -> Int {
         let l = live(now)
-        guard let st = Race.start(now) else { return 5 }
+        guard Race.start(now) != nil else { return 5 }
+        // Rivals start when the player does: joining on Saturday is as fair as on Friday.
+        let st = Date(timeIntervalSince1970: l.raceJoin > 0 ? l.raceJoin : now.timeIntervalSince1970)
         let hours = Race.finishHours(l.raceId)
         if l.raceTriples >= Race.goal {
             let mine = (l.raceDoneAt - st.timeIntervalSince1970) / 3600

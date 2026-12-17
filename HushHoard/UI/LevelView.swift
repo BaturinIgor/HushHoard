@@ -110,7 +110,13 @@ struct LevelView: View {
     @State private var winResult: WinResult?
     @State private var noiseFloat: (text: String, id: Int)?
     @State private var intro: String?
-    @State private var adRescueUsed = false
+    @State private var leaving = false
+    @Environment(\.scenePhase) private var phase
+    /// Levels whose ad rescue was used this session (a retry doesn't bring it back).
+    static var adRescued = Set<Int>()
+    private var adRescueUsed: Bool { Self.adRescued.contains(level) }
+    /// Free rescue on the first levels and on rest levels after a boss.
+    private var freeRescue: Bool { level <= RC.int("free_rescue_until") || (level - 1) % 20 < 3 }
     @State private var paused = false
     @State private var tripleCredit = 0      // triples already counted (undo can't count one twice)
     @State private var triplesPending = 0     // credited to live layers when the level ends
@@ -208,10 +214,13 @@ struct LevelView: View {
             session.continues += 1
             doRescue(refund: price)
         }
+        .onChange(of: phase) { p in
+            if p == .background { flushTriples() }   // iOS may end the app in the background
+        }
         .onChange(of: session.state) { st in
             guard st != .playing else { return }
             let result = st == .won ? "win" : (st == .woke ? "woke" : "stuck")
-            flushTriples()
+            if st != .won { flushTriples() }
             if st != .won {
                 Track.log("level_fail", ["level": level, "reason": result, "left": session.itemsLeft,
                                          "cleared_pct": Int(100 * (1 - Double(session.itemsLeft) / Double(max(1, session.totalItems)))),
@@ -225,16 +234,19 @@ struct LevelView: View {
                 let coins = Player.winCoins(level: level, stars: stars) * (def.isBoss ? 2 : 1)
                 let isNew = level == Player.shared.save.level
                 let piggyBefore = Player.shared.save.piggy
-                let r = Player.shared.win(level: level, coins: coins, stars: stars)
-                GC.report()
+                // Supplies count the win at the level it was played on; triples are credited after the
+                // win, so the level that unlocks the quest already earns pearls.
                 Player.shared.onWin(stars: stars, boosters: boostersUsed)
+                let r = Player.shared.win(level: level, coins: coins, stars: stars)
+                flushTriples()
+                GC.report()
                 Player.shared.addEventPoints(isNew ? stars : r.stars)   // replays only count new stars
                 if def.isBoss { Track.log("chapter_done", ["chapter": def.chapter, "level": level]) }
                 if def.isBoss { Review.happy("boss") } else if Player.shared.save.streak == 5 { Review.happy("streak5") }
                 winResult = WinResult(coins: coins, stars: stars, gained: r.stars, streak: Player.shared.save.streak,
                                    streakCoins: r.streakReward?.coins ?? 0, streakBoosters: r.streakReward?.boosters ?? [:],
                                    gainedPiggy: Player.shared.save.piggy > piggyBefore,
-                                   pearls: Player.shared.expOn ? lastTriples : 0)
+                                   pearls: Player.shared.expOn ? tripleCredit : 0)
                 Track.earn("coins", coins, from: "level_win")
                 Track.log("level_stars", ["level": level, "stars": stars, "streak": Player.shared.save.streak])
                 Haptic.win()
@@ -627,9 +639,9 @@ struct LevelView: View {
                     GameText(L("cleared_pct", Int(100 * (1 - Double(session.itemsLeft) / Double(max(1, session.totalItems))))),
                              size: 15, color: Theme.ink, outline: Theme.cream)
                 }
-                if !session.rescued {
+                if !session.rescued && freeRescue {
                     ArtButton(art: "btn_gold", title: L(woke ? "rescue_lullaby" : "rescue_helper"), subtitle: L("free"),
-                              width: width * 0.73 - 24, height: 72) { doRescue() }
+                              icon: woke ? "booster_lullaby" : "act_shuffle", width: width * 0.73 - 24, height: 72) { doRescue() }
                         .pulse(0.04)
                 } else {
                     if !adRescueUsed {
@@ -638,7 +650,7 @@ struct LevelView: View {
                                   icon: "act_video", width: width * 0.73 - 24, height: 64, enabled: Ads.shared.rewardedReady) {
                             Ads.shared.showRewarded(placement: woke ? "rescue_woke" : "rescue_stuck") { ok in
                                 guard ok else { return }
-                                if doRescue() { adRescueUsed = true }
+                                if doRescue() { Self.adRescued.insert(level) }
                             }
                         }
                         .opacity(Ads.shared.rewardedReady ? 1 : 0.55)
@@ -650,16 +662,21 @@ struct LevelView: View {
                             session.continues += 1
                             doRescue(refund: price)
                         } else {
-                            Router.shared.show(.rescue)
+                            // Never paid: the $0.99 starter first; after that the rescue bag.
+                            Router.shared.show(Player.shared.save.starterBought ? .rescue : .starter)
                         }
                     }
                 }
                 HStack(spacing: 10) {
                     ArtButton(art: "btn_red", title: L("retry"), width: (width * 0.73 - 34) / 2, height: 58) {
+                        guard !leaving else { return }
+                        leaving = true
                         Player.shared.lose()
                         Router.shared.replay(level)
                     }
                     ArtButton(art: "btn_wood", title: L("home"), width: (width * 0.73 - 34) / 2, height: 58) {
+                        guard !leaving else { return }
+                        leaving = true
                         Player.shared.lose()
                         Router.shared.go(.hall)
                     }
@@ -758,7 +775,7 @@ struct WinPopup: View {
                 for k in 0..<5 { DispatchQueue.main.asyncAfter(deadline: .now() + 1.3 + Double(k) * 0.09) { Sound.shared.play(.coin, volume: 0.5, pitch: 1 + Float(k) * 0.06) } }
             }
             ZStack {
-                Sprite("victory_ribbon").frame(width: width - 20)
+                Sprite("victory_ribbon").frame(width: width - 20, height: (width - 20) * 251 / 640)
                 GameText(L("win_title"), size: 26, title: true).offset(y: -4).frame(width: width - 110)
             }
             HStack(spacing: 6) {

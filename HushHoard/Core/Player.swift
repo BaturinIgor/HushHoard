@@ -111,6 +111,8 @@ final class Player: ObservableObject {
     static let shared = Player()
 
     @Published private(set) var save: PlayerSave
+    /// Live rewards paid out from ended cycles, shown on the next hall visit.
+    @Published var settled: LiveReward?
     private let key: String
     private let defaults: UserDefaults
 

@@ -19,6 +19,7 @@ enum RC {
         "win_coins_bonus": 0,      // flat bonus on every win
         "event_on": 1,             // weekly event switch
         // Live layers (switches, unlock levels, pacing, rewards)
+        "free_rescue_until": 40,   // free lullaby/helper on levels up to this (and on rest levels after a boss)
         "exp_on": 1, "sup_on": 1, "race_on": 1,
         "exp_min_level": 14, "sup_min_level": 8, "race_min_level": 20,
         "exp_cost_base": 6,        // pearls per step = base + step / 2

@@ -250,7 +250,7 @@ struct SuppliesPopup: View {
     @ObservedObject private var player = Player.shared
     @State private var got: LiveReward?
 
-    private static let icons: [Supplies.Kind: String] = [.triples: "glow_cell", .wins: "ico_trophy", .stars3: "ico_star", .clean: "booster_lullaby"]
+    private static let icons: [Supplies.Kind: String] = [.triples: "pearl_icon", .wins: "ico_trophy", .stars3: "ico_star", .clean: "booster_lullaby"]
 
     var body: some View {
         ZStack {
@@ -382,8 +382,9 @@ struct RacePopup: View {
         return LiveClock.start(ofDay: day - wd + 4 + (wd >= 4 ? 7 : 0))
     }
 
-    private func racers(_ st: Date) -> [Racer] {
+    private func racers(_ raceStart: Date) -> [Racer] {
         let l = player.live(now)
+        let st = Date(timeIntervalSince1970: l.raceJoin > 0 ? l.raceJoin : now.timeIntervalSince1970)
         let bots = Race.rivalProgress(l.raceId, start: st, now: now)
         var all = Race.rivals.indices.map { Racer(id: Race.rivals[$0], name: Race.rivals[$0], avatar: Race.avatars[$0], n: bots[$0], me: false) }
         all.append(Racer(id: "me", name: L("race_you"), avatar: "exp_token", n: l.raceTriples, me: true))

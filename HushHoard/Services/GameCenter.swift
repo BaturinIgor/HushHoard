@@ -80,11 +80,13 @@ enum CloudSave {
 
     /// iCloud had a newer save while a level was running: merge it when the player is back in the hall.
     static var pending = false
+    /// Level of the iCloud save when it was last read and found ahead (0 = not ahead). Cheap check for write().
+    static var aheadLevel = 0
 
     static func write(_ s: PlayerSave) {
         guard let d = try? JSONEncoder().encode(s), d.count < 900_000 else { return }
         // Never overwrite a save that is further ahead (a reinstall whose first sync came mid-level).
-        if newer(than: s) != nil { pending = true; return }
+        if aheadLevel > s.level { pending = true; return }
         kv.set(d, forKey: key)
     }
 
@@ -103,6 +105,7 @@ enum CloudSave {
         kv.synchronize()
         guard let d = kv.data(forKey: key), let s = try? JSONDecoder().decode(PlayerSave.self, from: d) else { return nil }
         let a = (s.level, s.levelStars.values.reduce(0, +)), b = (local.level, local.levelStars.values.reduce(0, +))
+        aheadLevel = a > b ? s.level : 0
         return a > b ? s : nil
     }
 
@@ -140,7 +143,7 @@ enum CloudSave {
         NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
                                                object: kv, queue: .main) { _ in
             // Never swap the save under a level in progress; the next launch or change picks it up.
-            if case .level = Router.shared.screen { pending = true; return }
+            if case .level = Router.shared.screen { pending = true; _ = newer(than: Player.shared.save); return }
             if let c = newer(than: Player.shared.save) { Player.shared.replace(merge(c, into: Player.shared.save)) }
         }
     }
