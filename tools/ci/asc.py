@@ -1012,9 +1012,9 @@ if __name__ == "__main__":
         if c in ("meta_push", "shots_push"):
             {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push}[c](set(",".join(args).split(",")) - {""} or None)
         elif c in ("attach_build", "submit", "iap_submit", "app_avail"):
-            {"attach_build": cmd_attach_build, "submit": cmd_submit, "iap_submit": cmd_iap_submit, "app_avail": cmd_app_avail}[c](args[0] if args else None)
+            {"attach_build": cmd_attach_build, "sub_send": cmd_sub_send, "submit": cmd_submit, "iap_submit": cmd_iap_submit, "app_avail": cmd_app_avail}[c](args[0] if args else None)
         else:
-            {"sub_show": cmd_sub_show, "sub_send": cmd_sub_send, "review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
+            {"sub_show": cmd_sub_show, "review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
              "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,
              "meta_show": cmd_meta_show, "set_version": cmd_set_version, "store_basics": cmd_store_basics, "gc_version": cmd_gc_version, "cancel_review": cmd_cancel_review, "versions": cmd_versions, "sub_items": cmd_sub_items, "resubmit": cmd_resubmit}[c]()
         code = 0
