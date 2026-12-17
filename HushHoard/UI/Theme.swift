@@ -12,12 +12,17 @@ enum Theme {
     static let outline = Color(red: 0.27, green: 0.15, blue: 0.07)
     static let margin: CGFloat = 16
 
+    /// Scripts our display fonts don't cover: a heavy system font keeps the chunky look (the outline does the rest).
+    static var systemScript: Bool { ["ja", "ko", "zh-Hans", "zh-Hant", "th"].contains(Loc.lang) }
+
     static func font(_ size: CGFloat) -> Font {
-        UIFont(name: "Nunito-Black", size: size) != nil ? .custom("Nunito-Black", fixedSize: size) : .system(size: size, weight: .black, design: .rounded)
+        if systemScript { return .system(size: size, weight: .heavy, design: .rounded) }
+        return UIFont(name: "Nunito-Black", size: size) != nil ? .custom("Nunito-Black", fixedSize: size) : .system(size: size, weight: .black, design: .rounded)
     }
 
     static func title(_ size: CGFloat) -> Font {
-        UIFont(name: "YesevaOne-Regular", size: size) != nil ? .custom("YesevaOne-Regular", fixedSize: size) : font(size)
+        if systemScript { return .system(size: size, weight: .black, design: .rounded) }
+        return UIFont(name: "YesevaOne-Regular", size: size) != nil ? .custom("YesevaOne-Regular", fixedSize: size) : font(size)
     }
 }
 

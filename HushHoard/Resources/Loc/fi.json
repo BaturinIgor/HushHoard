@@ -64,7 +64,7 @@
 "restore_fail": "App Storeen ei saada yhteyttä, yritä myöhemmin",
 "restore_none": "Ei palautettavia ostoja",
 "vibration": "Värinä",
-"lbl_event": "Eventti",
+"lbl_event": "Tapahtuma",
 "pause": "Tauko",
 "resume": "Jatka",
 "pause_streak": "Poistuminen puolittaa %d voiton putkesi",
