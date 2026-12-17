@@ -110,3 +110,25 @@ enum Haptic {
     static func thud() { if on { UIImpactFeedbackGenerator(style: .medium).impactOccurred() } }
     static func win() { if on { UINotificationFeedbackGenerator().notificationOccurred(.success) } }
 }
+
+/// Shrinks a fixed-size row to fit `width` (measured, not guessed) and pins it to one side,
+/// so rows in a list keep their columns lined up and never push past the panel.
+struct FitWidth: ViewModifier {
+    let width: CGFloat
+    var alignment: Alignment = .leading
+    @State private var natural: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        let k = natural > width ? width / natural : 1
+        return content
+            .background(GeometryReader { g in Color.clear.preference(key: FitWidthKey.self, value: g.size.width) })
+            .onPreferenceChange(FitWidthKey.self) { natural = $0 }
+            .scaleEffect(k, anchor: alignment == .trailing ? .trailing : (alignment == .center ? .center : .leading))
+            .frame(width: width, alignment: alignment)
+    }
+}
+
+private struct FitWidthKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}

@@ -37,10 +37,10 @@ struct LiveTiles: View {
         Button(action: { Haptic.tap(); Sound.shared.play(.click); action() }) {
             ZStack(alignment: .topTrailing) {
                 HStack(spacing: 4) {
-                    Sprite(icon).frame(width: 30, height: 30)
+                    Sprite(icon).frame(width: 24, height: 24)
                     VStack(alignment: .leading, spacing: 0) {
-                        GameText(title, size: 13).frame(width: w - 46, alignment: .leading)
-                        GameText(sub, size: 12, color: Theme.cream).frame(width: w - 46, alignment: .leading)
+                        GameText(title, size: 12).frame(width: w - 36, alignment: .leading)
+                        GameText(sub, size: 12, color: Theme.cream).frame(width: w - 36, alignment: .leading)
                     }
                 }
                 .frame(width: w, height: 50)
@@ -176,21 +176,27 @@ struct ExpeditionPopup: View {
                 GameText(done ? L("exp_done") : "\(min(have, cost)) / \(cost)", size: 16, color: Theme.ink, outline: Theme.cream)
                     .frame(width: 80, alignment: .leading)
                 Spacer(minLength: 0)
-                ArtButton(art: player.expReady ? "btn_green" : "btn_wood", title: L("exp_go"), width: 120, height: 44, enabled: player.expReady) {
+                ArtButton(art: player.expReady ? "btn_green" : "btn_wood", title: L("exp_go"), width: min(120, w - 30 - 80 - 18), height: 44, enabled: player.expReady) {
                     if let c = player.expClaim() { Sound.shared.play(.chest); withAnimation(.easeInOut(duration: 0.25)) { got = c.reward } }
                 }
                 .opacity(player.expReady ? 1 : 0.5)
             }
             .frame(width: w)
             if !done {
+                // Two fixed halves (free reward left, golden path right), each scaled to fit: never wider than the panel.
                 HStack(spacing: 6) {
-                    GameText(L("exp_next"), size: 13, color: Theme.ink, outline: Theme.cream).fixedSize()
-                    RewardLine(r: Expedition.reward(l.expStep))
-                    Spacer(minLength: 0)
+                    HStack(spacing: 4) {
+                        GameText(L("exp_next"), size: 13, color: Theme.ink, outline: Theme.cream).fixedSize()
+                        RewardLine(r: Expedition.reward(l.expStep))
+                    }
+                    .fixedSize()
+                    .modifier(FitWidth(width: (w - 6) / 2, alignment: .leading))
                     HStack(spacing: 2) {
                         Sprite("chest_gold").frame(width: 22, height: 22)
                         RewardLine(r: Expedition.goldReward(l.expStep), size: 18)
                     }
+                    .fixedSize()
+                    .modifier(FitWidth(width: (w - 6) / 2, alignment: .trailing))
                     .opacity(player.goldPath ? 1 : 0.45)
                 }
                 .frame(width: w)
@@ -280,6 +286,7 @@ struct SuppliesPopup: View {
                         HStack(spacing: 4) {
                             Sprite("ico_clock").frame(width: 20, height: 20)
                             GameText(LiveClock.left(until: Supplies.end()), size: 14, color: Theme.ink, outline: Theme.cream)
+                                .frame(width: 80, alignment: .leading)
                         }
                         ForEach(Array(Supplies.tasks(l.supId).enumerated()), id: \.offset) { i, k in row(i, k, l, w) }
                         chest(l, w)
@@ -320,7 +327,7 @@ struct SuppliesPopup: View {
                 .opacity(ready ? 1 : 0.5)
             }
         }
-        .frame(width: w)
+        .frame(width: w, height: 66)   // same height for one- and two-line tasks: even rhythm
     }
 
     private func chest(_ l: LiveSave, _ w: CGFloat) -> some View {
@@ -368,6 +375,7 @@ struct RacePopup: View {
                         HStack(spacing: 4) {
                             Sprite("ico_clock").frame(width: 20, height: 20)
                             GameText(LiveClock.left(until: end, now: now), size: 14, color: Theme.ink, outline: Theme.cream)
+                                .frame(width: 80, alignment: .leading)
                         }
                         ForEach(Array(racers(st).enumerated()), id: \.element.id) { i, r in row(i, r, w) }
                         claim(w)

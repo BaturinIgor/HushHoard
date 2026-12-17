@@ -24,7 +24,7 @@ struct AlbumPopup: View {
                     arrow("album_left", enabled: page > 0) { page -= 1 }
                     VStack(spacing: 0) {
                         GameText(L("chapter_\(ch.id)"), size: 16, color: Theme.ink, outline: Theme.cream)
-                        GameText(player.save.setsDone.contains(ch.id) ? "16/16 ✓" : "\(player.setCount(ch))/16", size: 13,
+                        GameText(player.save.setsDone.contains(ch.id) ? "16/16" : "\(player.setCount(ch))/16", size: 13,
                                  color: Theme.ink, outline: Theme.cream)
                     }
                     .frame(width: w - 2 * 52 - 16)
@@ -121,6 +121,7 @@ struct ChestReveal: View {
                         .opacity(k < shown ? 1 : 0)
                         GameText(isNew ? L("new_card") : L("dupe", Album.dupeCoins), size: 13,
                                  color: isNew ? Color(red: 1, green: 0.86, blue: 0.35) : Theme.cream)
+                            .frame(width: (w - 16) / 3)
                             .opacity(k < shown ? 1 : 0)
                     }
                 }

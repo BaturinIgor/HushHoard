@@ -127,23 +127,23 @@ struct ShopPopup: View {
             ZStack(alignment: .topLeading) {
                 Stretch("panel_stone", cap: 0.3)
                 HStack(spacing: 2) {
-                    Sprite("lg_egg_gold").frame(width: width * 0.36, height: h * 0.62).saturation(ready ? 1 : 0.5)
+                    Sprite("lg_egg_gold").frame(width: width * 0.4, height: h * 0.62).saturation(ready ? 1 : 0.5)
                     VStack(spacing: 3) {
                         HStack(spacing: 3) {
                             Sprite("ico_gold").frame(width: 16, height: 16)
-                            GameText(fmt(have), size: 15)
+                            GameText(fmt(have), size: 15).frame(width: width * 0.36, alignment: .leading)
                         }
                         ZStack {
                             Stretch("btn_gold", cap: 0.3)
                             GameText(ready ? store.price(.piggy) : "\(fmt(have))/\(fmt(Piggy.open))", size: 13)
                         }
-                        .frame(width: width * 0.56, height: 32)
+                        .frame(width: width * 0.52, height: 32)
                         .saturation(ready ? 1 : 0)
                     }
-                    .frame(width: width * 0.58)
+                    .frame(width: width * 0.54)
                 }
                 .frame(width: width, height: h)
-                Tag(text: L(have >= Piggy.cap ? "piggy_full" : "piggy"), width: min(width - 10, 120)).offset(x: 4, y: -13)
+                Tag(text: L(have >= Piggy.cap ? "piggy_full" : "piggy"), width: min(width - 10, 110)).offset(x: 4, y: -13)
             }
             .frame(width: width, height: h)
         }
@@ -163,7 +163,7 @@ struct ShopPopup: View {
                     VStack(spacing: 3) {
                         HStack(spacing: 3) {
                             Sprite("ico_gold").frame(width: 16, height: 16)
-                            GameText(fmt(coins), size: 15)
+                            GameText(fmt(coins), size: 15).frame(width: width * 0.36, alignment: .leading)
                         }
                         ZStack {
                             Stretch("btn_green", cap: 0.3)
@@ -176,10 +176,10 @@ struct ShopPopup: View {
                 }
                 .frame(width: width, height: h)
                 if let l = item.label {
-                    Tag(text: L(l) + (item.bonus > 0 ? " +\(item.bonus)%" : ""), width: min(width - 10, 132)).offset(x: 4, y: -13)
+                    Tag(text: L(l) + (item.bonus > 0 ? " +\(item.bonus)%" : ""), width: min(width - 10, 110)).offset(x: 4, y: -13)
                 } else if item.bonus > 0 || !player.save.firstPackBought {
                     Tag(text: [player.save.firstPackBought ? nil : "×2", item.bonus > 0 ? "+\(item.bonus)%" : nil]
-                            .compactMap { $0 }.joined(separator: " "), width: 74).offset(x: 4, y: -13)
+                            .compactMap { $0 }.joined(separator: " "), width: min(width - 10, 110)).offset(x: 4, y: -13)
                 }
             }
             .frame(width: width, height: h)
@@ -207,9 +207,9 @@ struct StarterOffer: View {
                 GameText(fmt(item.coins), size: 22, color: Theme.ink, outline: Theme.cream)
             }
             HStack(spacing: 12) {
-                content("act_undo", "×3")
-                content("act_shuffle", "×3")
-                content("booster_lullaby", "×3")
+                content("act_undo", "×3", w)
+                content("act_shuffle", "×3", w)
+                content("booster_lullaby", "×3", w)
             }
             GameText(L("starter_value"), size: 14, color: Theme.ink, outline: Theme.cream)
             ArtButton(art: "btn_green", title: store.price(item), width: min(240, w), height: 66,
@@ -220,12 +220,13 @@ struct StarterOffer: View {
         .onAppear { Track.log("offer_view", ["offer": "starter", "level": Player.shared.save.level]) }
     }
 
-    private func content(_ icon: String, _ text: String) -> some View {
-        HStack(spacing: 2) {
-            Sprite(icon).frame(width: 40, height: 40)
+    private func content(_ icon: String, _ text: String, _ w: CGFloat) -> some View {
+        let cw = min(78, (w - 24) / 3)
+        return HStack(spacing: 2) {
+            Sprite(icon).frame(width: cw * 0.5, height: cw * 0.5)
             GameText(text, size: 17, color: Theme.ink, outline: Theme.cream)
         }
-        .frame(width: 78)
+        .frame(width: cw)
     }
 }
 
@@ -291,12 +292,15 @@ struct RewardPopup: View {
                 }
             }
             if !boosters.isEmpty {
+                // Equal columns, never wider than the panel.
+                let cw = min(80, (w - 20) / CGFloat(max(1, boosters.count)))
                 HStack(spacing: 10) {
                     ForEach(boosters.keys.sorted(), id: \.self) { k in
                         HStack(spacing: 2) {
-                            Sprite(Boosters.icon(k)).frame(width: 36, height: 36)
+                            Sprite(Boosters.icon(k)).frame(width: min(36, cw * 0.48), height: min(36, cw * 0.48))
                             GameText("+\(boosters[k] ?? 0)", size: 17, color: Theme.ink, outline: Theme.cream)
                         }
+                        .frame(width: cw)
                     }
                 }
             }
@@ -366,7 +370,7 @@ struct DailyPopup: View {
                 .opacity(now ? 1 : 0.35)
                 .pulse(0.05, active: now)
             VStack(spacing: 0) {
-                GameText(L("day_n", i + 1), size: 12)
+                GameText(L("day_n", i + 1), size: 12).frame(width: size - 4)
                 Sprite(r.art).frame(width: min(size, 90) * 0.7, height: 44)
                     .saturation(done ? 0 : 1).opacity(done ? 0.55 : 1)
                 GameText(r.coins > 0 ? fmt(r.coins) : "+\(r.boosters.values.reduce(0, +))", size: 13)
@@ -475,8 +479,8 @@ struct ChaptersPopup: View {
                 }
             }
             GameText(L("door_\(ch.id)"), size: 12, color: Theme.ink, outline: Theme.cream)
-                .frame(width: size + 8, height: 18)
-            GameText("\(first)–\(last)", size: 12, color: Theme.ink, outline: Theme.cream).fixedSize()
+                .frame(width: size, height: 18)
+            GameText("\(first)–\(last)", size: 12, color: Theme.ink, outline: Theme.cream).frame(width: size)
         }
     }
 }

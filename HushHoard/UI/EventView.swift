@@ -62,9 +62,6 @@ struct EventPopup: View {
             .frame(width: 46, alignment: .leading)
             // Rewards get a fixed column, so every claim button lines up on the right edge.
             let rw = w - 30 - 46 - 74 - 15
-            let est = (st.coins > 0 ? 30 + CGFloat(fmt(st.coins).count) * 9 : 0)
-                + CGFloat(st.boosters.count) * 28 + CGFloat(st.boosters.values.filter { $0 > 1 }.count) * 22 + (st.bg ? 30 : 0)
-            let k = min(1, rw / max(1, est))
             HStack(spacing: 4) {
                 if st.coins > 0 {
                     Sprite("ico_gold").frame(width: 22, height: 22)
@@ -84,13 +81,12 @@ struct EventPopup: View {
                 }
             }
             .fixedSize()
-            .scaleEffect(k, anchor: .leading)
-            .frame(width: rw, alignment: .leading)
+            .modifier(FitWidth(width: rw, alignment: .leading))
             if claimed {
                 Sprite("seal_check").frame(width: 34, height: 34).frame(width: 74)
             } else {
                 ArtButton(art: ready ? "btn_green" : "btn_wood", title: L("event_claim"),
-                          width: 74, height: 36, enabled: ready) {
+                          width: 74, height: 40, enabled: ready) {
                     bgOwnedBefore = player.save.backgrounds.contains(Event.theme())
                     if let s = player.claimEvent() { Sound.shared.play(.chest); got = s }
                 }
@@ -114,7 +110,7 @@ struct EventPopup: View {
         let on = player.save.background == b
         return Button { Sound.shared.play(.click); player.update { $0.background = b } } label: {
             FillArt(b.isEmpty ? "bg_cave" : "bg_" + b)
-                .frame(width: 34, height: 52).clipShape(RoundedRectangle(cornerRadius: 4))
+                .frame(width: min(34, (w - 36) / 7), height: min(34, (w - 36) / 7) * 1.53).clipShape(RoundedRectangle(cornerRadius: 4))
                 .overlay(RoundedRectangle(cornerRadius: 4).stroke(on ? Color(red: 1, green: 0.8, blue: 0.2) : Color.clear, lineWidth: 3))
         }
         .buttonStyle(PressStyle())

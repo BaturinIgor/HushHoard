@@ -44,7 +44,7 @@ struct HallView: View {
                 PanelPopup(maxWidth: 340, close: { withAnimation(.easeInOut(duration: 0.25)) { player.settled = nil } }) { w in
                     GameText(L("live_settled"), size: 24, title: true)
                     GameText(L("live_settled_sub"), size: 14, color: Theme.ink, outline: Theme.cream, lines: 3).frame(width: w)
-                    RewardLine(r: r)
+                    RewardLine(r: r).fixedSize().modifier(FitWidth(width: w, alignment: .center))
                     ArtButton(art: "btn_green", title: L("great"), width: min(w, 220), height: 54) {
                         withAnimation(.easeInOut(duration: 0.25)) { player.settled = nil }
                     }

@@ -274,7 +274,7 @@ struct LevelView: View {
 
     private func hud(_ geo: BoardGeo, width: CGFloat) -> some View {
         let plateW: CGFloat = def.isBoss ? 128 : 108
-        let meterW = min(width - 32 - plateW - 100 - 24, 210)
+        let meterW = min(width - 32 - 128 - 100 - 24, 210)   // same on boss levels, so the meter never shifts
         return HStack(spacing: 0) {
             Button(action: { withAnimation(.easeInOut(duration: 0.2)) { paused = true } }) {
                 // Pause / exit: the plate carries a pause icon so the way out is visible.
@@ -285,7 +285,7 @@ struct LevelView: View {
                         HStack(spacing: 0) {
                             Spacer().frame(width: 34)
                             GameText(L("boss_n", level), size: 13).frame(width: 64)
-                            Sprite("act_pause").frame(width: 20, height: 20)
+                            Sprite("act_pause").frame(width: 22, height: 22)
                         }
                     } else {
                         Stretch("plate", cap: 0.3)
@@ -857,8 +857,8 @@ struct WinPopup: View {
                 }
             }
             HStack(spacing: 18) {
-                HStack(spacing: 4) { Sprite("ico_gold").frame(width: 32, height: 32); GameText("+\(result.coins * (doubled ? 2 : 1) + result.streakCoins)", size: 22) }
-                HStack(spacing: 4) { Sprite("ico_star").frame(width: 32, height: 32); GameText("+\(result.gained)", size: 22) }
+                HStack(spacing: 4) { Sprite("ico_gold").frame(width: 32, height: 32); GameText("+\(result.coins * (doubled ? 2 : 1) + result.streakCoins)", size: 22).frame(width: 70, alignment: .leading) }
+                HStack(spacing: 4) { Sprite("ico_star").frame(width: 32, height: 32); GameText("+\(result.gained)", size: 22).frame(width: 70, alignment: .leading) }
             }
             HStack(spacing: 18) {
                 if result.pearls > 0 {
