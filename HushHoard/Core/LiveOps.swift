@@ -239,6 +239,10 @@ extension Player {
             add(Race.rewards[min(place, 5) - 1])
             rDone = true
         }
+        // Cycle-end analytics (one line per layer that closed with unpaid rewards).
+        if sDone { Track.log("sup_end", ["cycle": old.supId, "claimed": old.supClaimed, "chest": old.supChest ? 1 : 0]) }
+        if eDone { Track.log("exp_end", ["cycle": old.expId, "step": old.expStep, "pearls": old.expPearls, "gold": old.expGold == old.expId ? 1 : 0]) }
+        if rDone { Track.log("race_end", ["race": old.raceId, "triples": old.raceTriples]) }
         // Weekly event: steps of a past week that were reached but not claimed (bg goes straight to the hall).
         if let ev = settleEvent(now) { add(ev) }
         guard r.coins > 0 || !r.boosters.isEmpty || r.skin != nil else { return nil }
