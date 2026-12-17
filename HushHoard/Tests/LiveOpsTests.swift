@@ -75,7 +75,8 @@ final class LiveOpsTests: XCTestCase {
         XCTAssertEqual(Race.id(sat), Race.id(cal.date(byAdding: .day, value: 1, to: sat)!))
         let h = Race.finishHours(Race.id(sat))
         XCTAssertEqual(h, Race.finishHours(Race.id(sat)), "bots are stable across launches")
-        XCTAssertTrue(h.allSatisfy { (10...40).contains($0) })
+        XCTAssertTrue((1.5...4).contains(h[0]), "one quick rival makes first place a sprint")
+        XCTAssertTrue(h.dropFirst().allSatisfy { (10...40).contains($0) })
         let end = Race.rivalProgress(Race.id(sat), start: Race.start(sat)!, now: Race.end(sat)!)
         XCTAssertTrue(end.allSatisfy { $0 == Race.goal })
     }
