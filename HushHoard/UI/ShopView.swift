@@ -103,14 +103,14 @@ struct ShopPopup: View {
                     Sprite("offer_starter").frame(width: 56, height: 50)
                     VStack(spacing: 2) {
                         GameText(L("starter"), size: 14, lines: 2)
-                        GameText(L("starter_sub"), size: 12, lines: 2)
+                        GameText(L("starter_sub"), size: 12, lines: 3)
                     }
-                    .frame(width: width - 56 - 72 - 30)
+                    .frame(width: width - 56 - 64 - 26)
                     ZStack {
                         Stretch("btn_green", cap: 0.3)
                         GameText(store.price(.starter), size: 15)
                     }
-                    .frame(width: 72, height: 42)
+                    .frame(width: 64, height: 42)
                 }
             }
             .frame(width: width, height: 92)

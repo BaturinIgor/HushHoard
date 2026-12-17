@@ -233,10 +233,10 @@ struct StoryCard: View {
             }
             ZStack {
                 Stretch("dialog_panel", cap: 0.16)
-                GameText(L("exp_story_\(index)", L("exp_theme_" + Expedition.theme())), size: 14, color: Theme.ink, outline: Theme.cream, lines: 5)
+                GameText(L("exp_story_\(index)", L("exp_theme_" + Expedition.theme())), size: 13, color: Theme.ink, outline: Theme.cream, lines: 7)
                     .frame(width: w - 64)
             }
-            .frame(width: w, height: 136)
+            .frame(width: w, height: 160)
             ArtButton(art: "btn_green", title: L("next"), width: min(w, 220), height: 54, action: close)
         }
         .onAppear { Track.log("exp_story", ["card": index]) }
