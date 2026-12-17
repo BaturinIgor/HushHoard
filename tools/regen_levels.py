@@ -7,11 +7,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from levelbot import shape, build, run
 PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "HushHoard", "Resources", "levels.json")
 TRIES, NEED = 24, 22
+SALT = int(os.environ.get("SALT", "0"))   # try other seeds when the default ones keep a jammy board
 
 def regen(n):
     sh = shape(n); calm = 3 if n % 20 == 0 else 2; best = None
     for att in range(300):
-        rng = random.Random(n * 7919 + att * 104729 + 17)
+        rng = random.Random(n * 7919 + att * 104729 + 17 + SALT * 1_000_003)
         b = build(sh, rng)
         if b is None: continue
         peaks = sorted(p for p in (run(b, random.Random(n * 131 + att * 7 + k), calm=calm) for k in range(TRIES)) if p is not None)
