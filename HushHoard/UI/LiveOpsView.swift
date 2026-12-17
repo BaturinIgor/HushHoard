@@ -240,7 +240,7 @@ struct StoryCard: View {
             ZStack {
                 Stretch("dialog_panel", cap: 0.16)
                 GameText(L("exp_story_\(index)", L("exp_theme_" + Expedition.theme())), size: 13, color: Theme.ink, outline: Theme.cream, lines: 8)
-                    .frame(width: w - 68, height: 150)   // inside the panel's carved border on every size
+                    .frame(width: w - 80, height: 150)   // inside the panel's carved border on every size
             }
             .frame(width: w, height: 190)
             ArtButton(art: "btn_green", title: L("next"), width: min(w, 220), height: 54, action: close)

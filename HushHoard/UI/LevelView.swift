@@ -412,9 +412,11 @@ struct LevelView: View {
                 }
             }
             .frame(width: r.width, height: r.height)
-            .position(x: r.midX, y: r.midY)
+            // Touch area = this shelf only. (contentShape after .position made every shelf cover the
+            // whole screen, so the last shelf swallowed taps on the pause button.)
             .contentShape(Rectangle())
             .onTapGesture { tapShelf(i) }
+            .position(x: r.midX, y: r.midY)
         }
     }
 
