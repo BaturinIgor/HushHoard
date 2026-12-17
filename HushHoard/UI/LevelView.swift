@@ -448,7 +448,9 @@ struct LevelView: View {
             }
             .onEnded { v in
                 if dragging != nil {
-                    let p = CGPoint(x: v.location.x, y: v.location.y + geo.sh * 0.1)
+                    // Drop where the drawn item is (what the player sees), falling back to the finger.
+                    let finger = CGPoint(x: v.location.x, y: v.location.y + geo.sh * 0.1)
+                    let p = geo.shelf(at: drag.p) != nil ? drag.p : finger
                     let id = session.shelves[slot.shelf].front[slot.pos]?.id
                     // The item lands from where it was let go, not from its old slot.
                     var t = Transaction(); t.disablesAnimations = true
