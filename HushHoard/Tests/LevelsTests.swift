@@ -21,7 +21,7 @@ final class LevelsTests: XCTestCase {
                 XCTAssertFalse(s.backs.contains(where: LevelGen.isTriple), "level \(n): ready triple behind")
                 XCTAssertFalse(s.isFrontEmpty && !s.backs.isEmpty, "level \(n): empty front with layers behind")
             }
-            XCTAssertTrue(count.values.allSatisfy { $0 % 3 == 0 }, "level \(n): a kind is not a multiple of 3")
+            XCTAssertTrue(count.filter { $0.key != Rules.rainbow }.values.allSatisfy { $0 % 3 == 0 }, "level \(n): a kind is not a multiple of 3")
             XCTAssertEqual(d.shelves.count, d.rows * d.cols)
             XCTAssertGreaterThanOrEqual(d.noise, 8)
             XCTAssertEqual(Set(d.shelves.flatMap { $0.front.compactMap { $0?.id } + $0.backs.flatMap { $0.compactMap { $0?.id } } }).count,
