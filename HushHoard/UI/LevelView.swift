@@ -36,9 +36,9 @@ struct BoardGeo {
         let r = shelfRect(i)
         // Three slots spread over the whole compartment so neighbours never overlap;
         // the back layer is smaller and sits higher, peeking over the front row.
-        let size = back ? sw * 0.22 : sw * 0.285
+        let size = back ? sw * 0.21 : sw * 0.30   // bigger front; back row fully above its top edge
         let cx = r.minX + sw * (0.07 + 0.86 * (CGFloat(pos) + 0.5) / 3)
-        let bottom = r.minY + sh * (back ? 0.56 : 0.885)
+        let bottom = r.minY + sh * (back ? 0.50 : 0.885)
         return (CGPoint(x: cx, y: bottom - size / 2), size)
     }
 
