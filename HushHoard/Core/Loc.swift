@@ -131,6 +131,8 @@ enum Loc {
         "day_n": ("День %d", "Day %d"),
         "claim": ("Забрать", "Claim"),
         "notify_race": ("Драконья гонка началась! Кто первым соберёт тройки?", "The dragon race has started! Who sorts the triples first?"),
+        "notify_sup": ("Припасы лисы заканчиваются сегодня. Забери сундук!", "The fox's supplies end today. Grab the chest!"),
+        "notify_event_end": ("Последний день недели клада: успей за наградой!", "Last day of the hoard week: claim your rewards!"),
         "notify_exp": ("Поход заканчивается завтра. Дойди до клада!", "The quest ends tomorrow. Reach the treasure!"),
         "live_settled": ("Пока тебя не было", "While you were away"),
         "live_settled_sub": ("Награды из прошлых заданий не пропадают. Вот что ты заработал:", "Rewards from finished tasks never vanish. Here is what you earned:"),

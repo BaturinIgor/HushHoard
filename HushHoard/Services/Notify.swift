@@ -7,6 +7,21 @@
 import Foundation
 import UserNotifications
 
+/// Counts reminder taps (notify_open) so each reminder line can be judged by how many players it brings back.
+final class NotifyTaps: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = NotifyTaps()
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler done: @escaping () -> Void) {
+        let kind = response.notification.request.content.userInfo["kind"] as? String ?? "unknown"
+        DispatchQueue.main.async { Track.log("notify_open", ["kind": kind, "level": Player.shared.save.level]) }
+        done()
+    }
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent n: UNNotification,
+                                withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
+        done([])   // never interrupt a level that is being played
+    }
+}
+
 enum Notify {
     static func ask() {
         guard !Services.isTesting else { return }
@@ -37,10 +52,19 @@ enum Notify {
             let last = Expedition.end(now).addingTimeInterval(-86_400)
             special.append((cal.date(bySettingHour: 19, minute: 0, second: 0, of: last) ?? last, "notify_exp"))
         }
+        if p.supOn, !p.live().supChest {
+            let last = Supplies.end(now).addingTimeInterval(-6 * 3600)   // 18:00 on the last day
+            special.append((last, "notify_sup"))
+        }
+        if p.eventOn, p.eventClaimed < Event.steps.count {
+            let sun = LiveClock.start(ofDay: day0 - wd + 6)   // Sunday: last day of the weekly event
+            special.append((cal.date(bySettingHour: 19, minute: 0, second: 0, of: sun) ?? sun, "notify_event_end"))
+        }
         special = special.filter { $0.0 > now }
         for (i, (date, key)) in special.enumerated() {
             let content = UNMutableNotificationContent()
             content.title = L("notify_title"); content.body = L(key); content.sound = .default
+            content.userInfo = ["kind": key]
             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: date)
             c.add(UNNotificationRequest(identifier: "hush_live_\(i)", content: content,
                                         trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
@@ -62,6 +86,7 @@ enum Notify {
             content.title = L("notify_title")
             content.body = L(key)
             content.sound = .default
+            content.userInfo = ["kind": key]
             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: day)
             c.add(UNNotificationRequest(identifier: "hush_\(d)", content: content,
                                         trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))

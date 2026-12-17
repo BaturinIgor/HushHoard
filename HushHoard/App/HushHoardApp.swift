@@ -3,12 +3,14 @@
 //
 
 import SwiftUI
+import UserNotifications
 import UIKit
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         Services.configure()
+        UNUserNotificationCenter.current().delegate = NotifyTaps.shared
         return true
     }
 }
