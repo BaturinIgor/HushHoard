@@ -35,7 +35,7 @@ final class ScreenshotTests: XCTestCase {
         var list: [(String, AnyView)] = [("hall", AnyView(HallView()))]
         list.append(("level1", AnyView(LevelView(level: 1, session: session(level: 1, moves: 0)))))
         list.append(("level", AnyView(LevelView(level: 33, session: session(level: 33, moves: Self.device == "store" ? 0 : 6)))))
-        list.append(("mech", AnyView(LevelView(level: 75, session: session(level: 75, moves: 2)))))
+        list.append(("mech", AnyView(LevelView(level: 73, session: session(level: 73, moves: 0)))))   // chains + padlock, as the store caption says
         if Self.device != "store" {
             for n in [85, 105, 125, 145] {
                 list.append(("rule\(n)", AnyView(LevelView(level: n, session: session(level: n, moves: 0)))))
@@ -43,7 +43,16 @@ final class ScreenshotTests: XCTestCase {
         }
         list.append(("intro", AnyView(ZStack { LevelView(level: 63, session: session(level: 63, moves: 0))
             IntroCard(mechanic: "lock", width: min(Self.size.width - 32, 360)) {} })))
-        list.append(("boss", AnyView(LevelView(level: 40, session: session(level: 40, moves: 3)))))
+        let boss = session(level: 40, moves: 3)
+        // store hook: the dragon is close to waking (moves without a match raise the noise)
+        while boss.state == .playing, boss.noiseFraction < 0.72 {
+            guard let f = boss.shelves.indices.lazy.compactMap({ i in (0..<3).first { boss.canPick(Slot(shelf: i, pos: $0)) }.map { Slot(shelf: i, pos: $0) } }).first,
+                  let t = boss.shelves.indices.first(where: { $0 != f.shelf && boss.canDrop(on: $0) }) else { break }
+            let before = boss.noise
+            boss.move(f, to: t)
+            if boss.noise <= before { break }
+        }
+        list.append(("boss", AnyView(LevelView(level: 40, session: boss))))
         list.append(("win", AnyView(LevelView(level: 3, session: session(level: 3, moves: 400)))))
         let woke = GameSession(def: LevelGen.level(9))
         while woke.state == .playing {

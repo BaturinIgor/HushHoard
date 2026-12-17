@@ -11,7 +11,7 @@ ORDER = [  # (raw screen, EN caption, RU caption): the hook first
     ("boss", "Shh! Don't wake\nthe dragon", "Тсс! Не разбуди\nдракона"),
     ("lose", "Too loud?\nHe wakes up!", "Шумно?\nОн проснётся!"),
     ("level", "Sort treasure\nby threes", "Собирай клад\nпо три"),
-    ("mech", "Ice, chains\nand padlocks", "Лёд, цепи\nи замки"),
+    ("mech", "Chains\nand padlocks", "Цепи\nи замки"),
     ("expedition", "Quest for the\ngolden egg", "Поход за\nзолотым яйцом"),
     ("hall", "Restore the\ntreasure hall", "Восстанови\nзал сокровищ"),
 ]
