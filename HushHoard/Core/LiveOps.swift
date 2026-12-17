@@ -237,6 +237,8 @@ extension Player {
             add(Race.rewards[min(place, 5) - 1])
             rDone = true
         }
+        // Weekly event: steps of a past week that were reached but not claimed (bg goes straight to the hall).
+        if let ev = settleEvent(now) { add(ev) }
         guard r.coins > 0 || !r.boosters.isEmpty || r.skin != nil else { return nil }
         // Mark the old cycles as paid out, so a second call grants nothing.
         update { s in

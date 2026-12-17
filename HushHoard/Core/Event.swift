@@ -69,11 +69,33 @@ extension Player {
 
     func addEventPoints(_ n: Int) {
         guard eventOn, n > 0 else { return }
+        _ = settleLive()   // a past week's unclaimed steps are paid before the new week starts
         let wk = Event.week()
         update { s in
             if s.eventWeek != wk { s.eventWeek = wk; s.eventPoints = 0; s.eventClaimed = 0 }
+            s.eventTheme = Event.theme()
             s.eventPoints += n
         }
+    }
+
+    /// Steps a past week's stars already earned but the player never claimed (granted by settleLive).
+    func settleEvent(_ now: Date = Date()) -> LiveReward? {
+        let s0 = save
+        guard !s0.eventWeek.isEmpty, s0.eventWeek != Event.week(now) else { return nil }
+        var r = LiveReward(), bg: String? = nil, i = s0.eventClaimed
+        while i < Event.steps.count && s0.eventPoints >= Event.steps[i].need {
+            let st = Event.steps[i]; r.coins += st.coins
+            for (k, v) in st.boosters { r.boosters[k, default: 0] += v }
+            if st.bg { if s0.eventTheme.isEmpty || s0.backgrounds.contains(s0.eventTheme) { r.coins += 500 } else { bg = s0.eventTheme } }
+            i += 1
+        }
+        update { s in
+            s.eventWeek = ""; s.eventPoints = 0; s.eventClaimed = 0
+            if let bg { s.backgrounds.append(bg); s.background = bg }
+        }
+        guard r.coins > 0 || !r.boosters.isEmpty else { return nil }
+        Track.log("event_settle", ["coins": r.coins, "bg": bg ?? ""])
+        return r
     }
 
     /// Claims the next step; returns it.

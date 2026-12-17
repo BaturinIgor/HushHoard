@@ -35,6 +35,7 @@ struct PlayerSave: Codable, Equatable {
     var eventWeek = ""
     var eventPoints = 0
     var eventClaimed = 0
+    var eventTheme = ""
     var backgrounds: [String] = []
     var background = ""
     /// Album: owned cards (item kinds) and finished sets (chapter ids).
@@ -64,7 +65,7 @@ struct PlayerSave: Codable, Equatable {
         dailyDay = v(.dailyDay, z.dailyDay); dailyLast = v(.dailyLast, z.dailyLast)
         streak = v(.streak, z.streak); bestCombo = v(.bestCombo, z.bestCombo)
         bestStreak = v(.bestStreak, z.bestStreak); vibration = v(.vibration, z.vibration)
-        eventWeek = v(.eventWeek, z.eventWeek); eventPoints = v(.eventPoints, z.eventPoints); eventClaimed = v(.eventClaimed, z.eventClaimed)
+        eventWeek = v(.eventWeek, z.eventWeek); eventPoints = v(.eventPoints, z.eventPoints); eventClaimed = v(.eventClaimed, z.eventClaimed); eventTheme = v(.eventTheme, z.eventTheme)
         backgrounds = v(.backgrounds, z.backgrounds); background = v(.background, z.background)
         cards = v(.cards, z.cards); setsDone = v(.setsDone, z.setsDone); notifyAsked = v(.notifyAsked, z.notifyAsked); notifyLater = v(.notifyLater, z.notifyLater)
         levelStars = v(.levelStars, z.levelStars); seenIntros = v(.seenIntros, z.seenIntros)

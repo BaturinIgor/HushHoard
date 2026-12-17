@@ -67,6 +67,10 @@ struct EventPopup: View {
                     Sprite(Boosters.icon(k)).frame(width: 24, height: 24)
                     if (st.boosters[k] ?? 0) > 1 { GameText("×\(st.boosters[k] ?? 0)", size: 13, color: Theme.ink, outline: Theme.cream) }
                 }
+                if st.bg {   // the prize itself: this week's level background
+                    FillArt("bg_" + Event.theme()).frame(width: 22, height: 36)
+                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                }
             }
             Spacer(minLength: 0)
             if claimed {

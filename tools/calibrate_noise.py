@@ -39,8 +39,8 @@ if __name__ == '__main__':
     peaks = sorted(p for p in res if p is not None)
     # Runs where the bot got stuck count as losses at any limit, so the share is over ALL runs.
     need = int(round(target(n) * RUNS))
-    # Too hard for the target share: use the median won peak (never a near-unlimited 45).
-    if len(peaks) < need: hard.append((n, len(peaks))); q = peaks[len(peaks) // 2] if peaks else 20
+    # Too hard for the target share: use the highest won peak, so every winnable run still fits.
+    if len(peaks) < need: hard.append((n, len(peaks))); q = peaks[-1] if peaks else 20
     else: q = peaks[need - 1]
     l['noise'] = max(8, min(30, q + 1))
   json.dump(L, open(PATH, "w"), separators=(",", ":"))
