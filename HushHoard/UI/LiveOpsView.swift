@@ -144,6 +144,8 @@ struct ExpeditionPopup: View {
                     // What waits on the milestone stones ahead (boosters every 5th step).
                     if s >= l.expStep, !last, let b = Expedition.reward(s).boosters.keys.first {
                         Sprite(Boosters.icon(b)).frame(width: 26, height: 26).offset(x: size * 0.62, y: -size * 0.2)
+                    } else if s >= l.expStep, !last, s < l.expStep + 3 {   // coins on the next stones
+                        Sprite("map_reward_pouch").frame(width: 24, height: 22).offset(x: size * 0.62, y: -size * 0.2)
                     }
                 }
                 .position(p)
@@ -254,7 +256,7 @@ struct SuppliesPopup: View {
     @ObservedObject private var player = Player.shared
     @State private var got: LiveReward?
 
-    private static let icons: [Supplies.Kind: String] = [.triples: "pearl_icon", .wins: "ico_trophy", .stars3: "ico_star", .clean: "booster_lullaby"]
+    private static let icons: [Supplies.Kind: String] = [.triples: "pearl_icon", .wins: "ico_trophy", .stars3: "ico_star", .clean: "task_noboost"]
 
     var body: some View {
         ZStack {
@@ -295,7 +297,7 @@ struct SuppliesPopup: View {
         let goal = Supplies.goal(k), n = min(goal, l.supProg[i])
         let claimed = player.supClaimed(i), ready = player.supDone(i) && !claimed
         return HStack(spacing: 6) {
-            Sprite(Self.icons[k] ?? "ico_star").frame(width: 34, height: 34).saturation(k == .clean ? 0 : 1)
+            Sprite(Self.icons[k] ?? "ico_star").frame(width: 34, height: 34)
             VStack(alignment: .leading, spacing: 2) {
                 GameText(L("sup_" + k.rawValue, goal), size: 14, color: Theme.ink, outline: Theme.cream, lines: 3)
                     .frame(width: w - 34 - 84 - 12, alignment: .leading)

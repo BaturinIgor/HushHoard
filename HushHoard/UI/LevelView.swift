@@ -20,6 +20,7 @@ struct LevelScreen: View {
 
 /// Geometry of the board, computed once per size.
 struct BoardGeo {
+    var low = false
     var sw: CGFloat = 100, sh: CGFloat = 80, gx: CGFloat = 0, gy: CGFloat = 0, gap: CGFloat = 4
     var cols = 3, rows = 3
     var keeper = CGRect.zero
@@ -38,7 +39,8 @@ struct BoardGeo {
         // the back layer is smaller and sits higher, peeking over the front row.
         let size = back ? sw * 0.21 : sw * 0.285   // neighbours never touch; back row fully above the front row
         let cx = r.minX + sw * (0.07 + 0.86 * (CGFloat(pos) + 0.5) / 3)
-        let bottom = r.minY + sh * (back ? 0.49 : 0.885)
+        // The shallow cell's floor is higher up (its front lip is thicker).
+        let bottom = r.minY + sh * (back ? 0.49 : (low ? 0.83 : 0.885))
         return (CGPoint(x: cx, y: bottom - size / 2), size)
     }
 
@@ -57,6 +59,7 @@ struct BoardGeo {
     static func make(size: CGSize, top: CGFloat, bottom: CGFloat, rows: Int, cols: Int, shelfArt: String) -> BoardGeo {
         var g = BoardGeo()
         g.rows = rows; g.cols = cols
+        g.low = shelfArt == "shelf_low"
         let ratio = Art.aspectInv(shelfArt) // h / w of one compartment
         let keeperRatio = Art.aspectInv("keeper_sleep")
         let colW = min(size.width - 32, 560)
@@ -266,19 +269,30 @@ struct LevelView: View {
     // MARK: top bar
 
     private func hud(_ geo: BoardGeo, width: CGFloat) -> some View {
-        let meterW = min(width - 32 - 108 - 100 - 24, 210)
+        let plateW: CGFloat = def.isBoss ? 128 : 108
+        let meterW = min(width - 32 - plateW - 100 - 24, 210)
         return HStack(spacing: 0) {
             Button(action: { withAnimation(.easeInOut(duration: 0.2)) { paused = true } }) {
                 // Pause / exit: the plate carries a pause icon so the way out is visible.
                 ZStack {
-                    Stretch("plate", cap: 0.3)
-                    HStack(spacing: 2) {
-                        Sprite("act_pause").frame(width: 24, height: 24)
-                        GameText(def.isBoss ? L("boss_n", level) : L("level_short", level), size: 14)
-                            .frame(width: 74)
+                    if def.isBoss {
+                        // Red-gold boss plaque (skull on the left), pause icon on the right.
+                        Sprite("plaque_boss")
+                        HStack(spacing: 0) {
+                            Spacer().frame(width: 34)
+                            GameText(L("boss_n", level), size: 13).frame(width: 64)
+                            Sprite("act_pause").frame(width: 20, height: 20)
+                        }
+                    } else {
+                        Stretch("plate", cap: 0.3)
+                        HStack(spacing: 2) {
+                            Sprite("act_pause").frame(width: 24, height: 24)
+                            GameText(L("level_short", level), size: 14)
+                                .frame(width: 74)
+                        }
                     }
                 }
-                .frame(width: 108, height: 40)
+                .frame(width: plateW, height: def.isBoss ? 43 : 40)
             }
             .buttonStyle(PressStyle())
             Spacer(minLength: 0)

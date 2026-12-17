@@ -46,7 +46,13 @@ struct LevelDef: Equatable {
     let chapter: Int
     var isBoss: Bool { number % Chapters.levelsPerChapter == 0 }
     var background: String { "bg_" + Chapters.all[chapter].id }
-    var shelfArt: String { isBoss ? "shelf_gold" : Chapters.all[chapter].shelf }
+    /// Wooden chapters without back layers use the shallow cell, so items fill it instead of a third of it.
+    var shelfArt: String {
+        if isBoss { return "shelf_gold" }
+        let art = Chapters.all[chapter].shelf
+        let flat = shelves.allSatisfy { sh in sh.backs.allSatisfy { row in row.allSatisfy { $0 == nil } } }
+        return art == "shelf_wood" && flat ? "shelf_low" : art
+    }
 }
 
 enum LevelGen {
