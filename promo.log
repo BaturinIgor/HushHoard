@@ -1,0 +1,75 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project HushHoard.xcodeproj -scheme HushHoard -configuration Release ENABLE_TESTABILITY=YES -destination id=5BE88E82-DDE6-4997-8300-42700B0FD914 -clonedSourcePackagesDirPath /Users/runner/spm "-only-testing:HushHoardTests/PromoRecordTests" CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    ENABLE_TESTABILITY = YES
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  leveldb: https://github.com/firebase/leveldb.git @ 1.22.5
+  gRPC: https://github.com/google/grpc-binary.git @ 1.69.1
+  GoogleDataTransport: https://github.com/google/GoogleDataTransport.git @ 10.1.1
+  InteropForGoogle: https://github.com/google/interop-ios-for-google-sdks.git @ 101.0.0
+  GoogleMobileAds: https://github.com/googleads/swift-package-manager-google-mobile-ads @ 12.14.0
+  abseil: https://github.com/google/abseil-cpp-binary.git @ 1.2024072200.0
+  Firebase: https://github.com/firebase/firebase-ios-sdk @ 12.19.3
+  GoogleUserMessagingPlatform: https://github.com/googleads/swift-package-manager-google-user-messaging-platform @ 3.1.0
+  GTMSessionFetcher: https://github.com/google/gtm-session-fetcher.git @ 5.3.1
+  GoogleUtilities: https://github.com/google/GoogleUtilities.git @ 8.1.6
+  Promises: https://github.com/google/promises.git @ 2.4.1
+  nanopb: https://github.com/firebase/nanopb.git @ 2.30910.1
+  GoogleAppMeasurement: https://github.com/google/GoogleAppMeasurement.git @ 12.19.2
+  AppCheck: https://github.com/google/app-check.git @ 11.3.2
+  GoogleAdsOnDeviceConversion: https://github.com/googleads/google-ads-on-device-conversion-ios-sdk @ 3.7.0
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:5BE88E82-DDE6-4997-8300-42700B0FD914, OS:26.5, name:iPhone 17 Pro Max }
+{ platform:iOS Simulator, arch:x86_64, id:5BE88E82-DDE6-4997-8300-42700B0FD914, OS:26.5, name:iPhone 17 Pro Max }
+2026-12-18 11:53:46.260279+0000 HushHoard[22468:64939] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x10b2608c0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-18 11:53:46.631175+0000 HushHoard[22468:66318] [Client] Updating selectors failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 11:53:46.632939+0000 HushHoard[22468:66295] [Client] Synchronous remote object proxy returned error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 11:53:46.637425+0000 HushHoard[22468:66295] [Client] Synchronous remote object proxy returned error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 11:53:46.637757+0000 HushHoard[22468:66324] [Client] Updating selectors failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 11:53:47.178829+0000 HushHoard[22468:66324] [Client] Updating selectors failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 11:53:47.185442+0000 HushHoard[22468:66324] [Client] Updating selectors after delegate addition failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+Test Suite 'Selected tests' started at 2026-12-18 11:53:48.145.
+Test Suite 'HushHoardTests.xctest' started at 2026-12-18 11:53:48.146.
+Test Suite 'PromoRecordTests' started at 2026-12-18 11:53:48.146.
+Test Case '-[HushHoardTests.PromoRecordTests testRecordPromo]' started.
+2026-12-18 11:54:21.333881+0000 HushHoard[24159:69356] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x10d919d80> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-18 11:54:21.500356+0000 HushHoard[24159:69799] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-18 11:54:21.698977+0000 HushHoard[24159:69740] [Client] Updating selectors failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 11:54:21.699190+0000 HushHoard[24159:69798] [Client] Synchronous remote object proxy returned error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 11:54:21.701185+0000 HushHoard[24159:69798] [Client] Synchronous remote object proxy returned error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 11:54:21.701711+0000 HushHoard[24159:69799] [Client] Updating selectors failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 11:54:21.752390+0000 HushHoard[24159:69739] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-18 11:54:22.234438+0000 HushHoard[24159:69799] [Client] Updating selectors failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 11:54:23.071564+0000 HushHoard[24159:69799] [Client] Updating selectors after delegate addition failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-12-18 11:54:23.503.
+Test Suite 'HushHoardTests.xctest' started at 2026-12-18 11:54:23.504.
+Test Suite 'PromoRecordTests' started at 2026-12-18 11:54:23.505.
+Test Suite 'PromoRecordTests' passed at 2026-12-18 11:54:23.505.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'HushHoardTests.xctest' passed at 2026-12-18 11:54:23.505.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'Selected tests' passed at 2026-12-18 11:54:23.506.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.003) seconds
+2026-12-18 11:55:24.740 xcodebuild[20022:58323] [MT] IDETestOperationsObserverDebug: 158.595 elapsed -- Testing started completed.
+2026-12-18 11:55:24.740 xcodebuild[20022:58323] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-18 11:55:24.740 xcodebuild[20022:58323] [MT] IDETestOperationsObserverDebug: 158.595 sec, +158.595 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Logs/Test/Test-HushHoard-2026.12.18_11-52-38-+0000.xcresult
+
+Failing tests:
+	PromoRecordTests.testRecordPromo()
+
+** TEST EXECUTE FAILED **
+
+Testing started

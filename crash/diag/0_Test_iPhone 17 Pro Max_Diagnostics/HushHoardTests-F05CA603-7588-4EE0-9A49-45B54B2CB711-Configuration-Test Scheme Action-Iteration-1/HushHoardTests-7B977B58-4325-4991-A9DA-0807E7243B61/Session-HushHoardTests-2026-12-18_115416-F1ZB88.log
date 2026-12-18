@@ -1,0 +1,380 @@
+Xcode version: 26.6 (17F113)
+11:54:16.602 xcodebuild[20022:58323] Beginning test session HushHoardTests-F5B5B470-8FA4-4CC8-B044-6080E05DD7D2 at 2026-12-18 11:54:16.597 on target <DVTiPhoneSimulator: 0xa6f23f480> {
+		SimDevice: iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914, iOS 26.5, Booted)
+			PairedSim: <DVTiPhoneSimulator: 0xa6f244000> {
+		SimDevice: Apple Watch Series 11 (46mm) (B982F1AF-20A0-4635-A99D-684D00237B0F, watchOS 26.5, Shutdown)
+}
+} (26.5 (23F77))
+11:54:16.602 xcodebuild[20022:58323] 	/Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild
+test-without-building
+-project
+HushHoard.xcodeproj
+-scheme
+HushHoard
+-configuration
+Release
+ENABLE_TESTABILITY=YES
+-destination
+id=5BE88E82-DDE6-4997-8300-42700B0FD914
+-clonedSourcePackagesDirPath
+/Users/runner/spm
+-only-testing:HushHoardTests/PromoRecordTests
+CODE_SIGNING_ALLOWED=NO
+11:54:16.603 xcodebuild[20022:58323] Appending test standard output and standard error to /Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Logs/Test/Test-HushHoard-2026.12.18_11-52-38-+0000.xcresult/Staging/1_Test/Diagnostics/HushHoardTests-F05CA603-7588-4EE0-9A49-45B54B2CB711-Configuration-Test Scheme Action-Iteration-1/HushHoardTests-7B977B58-4325-4991-A9DA-0807E7243B61/StandardOutputAndStandardError.txt
+11:54:16.640 xcodebuild[20022:62087] 📱<DVTiPhoneSimulator (0xa6f23f480), iPhone 17 Pro Max, unknown class, 26.5 (23F77), 5BE88E82-DDE6-4997-8300-42700B0FD914> claim LaunchSessionClaim_0xa6c3ee280 on simulator was issued, 2 claims exist.
+11:54:16.641 xcodebuild[20022:58323] Setting up test runner session
+11:54:16.641 xcodebuild[20022:58323] Registering/updating daemon-based crash report observer for process names (
+    xctest,
+    debugserver,
+    FrontBoard,
+    assertiond,
+    runningboardd,
+    SpringBoard,
+    testmanagerd,
+    backboardd,
+    DTServiceHub,
+    HushHoardTests,
+    HushHoard
+)
+11:54:16.641 xcodebuild[20022:62087] Sim iPhone 17 Pro Max: Unregistering for sim device notification with token 12
+11:54:16.641 xcodebuild[20022:62087] Calling -[SimDevice getenv:error:] for TESTMANAGERD_SIM_SOCK
+11:54:16.658 xcodebuild[20022:58323] Finished requesting crash reports. Continuing with testing.
+11:54:16.712 xcodebuild[20022:62087] Sim iPhone 17 Pro Max has testmanagerd socket at /private/var/tmp/com.apple.launchd.cbTtKV0CC3/com.apple.testmanagerd.unix-domain.socket
+11:54:16.712 xcodebuild[20022:62087] Validating test connection socket path (/private/var/tmp/com.apple.launchd.cbTtKV0CC3/com.apple.testmanagerd.unix-domain.socket)
+11:54:16.712 xcodebuild[20022:62087] Constructing transport for test connection socket
+11:54:16.712 xcodebuild[20022:62087] Connected socket 32 to testmanagerd for Sim iPhone 17 Pro Max
+11:54:16.714 xcodebuild[20022:62087] Received connection for test runner session
+11:54:16.714 xcodebuild[20022:62087] Listening for proxy connection request from the test bundle
+11:54:16.715 xcodebuild[20022:62087] Initiating session with identifier: F5B5B470-8FA4-4CC8-B044-6080E05DD7D2
+11:54:16.776 xcodebuild[20022:64943] Got reply to session initiation request with identifier F5B5B470-8FA4-4CC8-B044-6080E05DD7D2 (error: (null))
+11:54:16.787 xcodebuild[20022:58323] Launch session started.
+11:54:16.787 xcodebuild[20022:58323] Test runner session acquired connection.
+11:54:16.818 xcodebuild[20022:64951] 📱<DVTiPhoneSimulator (0xa6f23f480), iPhone 17 Pro Max, unknown class, 26.5 (23F77), 5BE88E82-DDE6-4997-8300-42700B0FD914> claim LaunchSessionClaim_0xa6c3ee280 on simulator was issued, 2 claims exist.
+11:54:16.845 xcodebuild[20022:62087] 📱<DVTiPhoneSimulator (0xa6f23f480), iPhone 17 Pro Max, unknown class, 26.5 (23F77), 5BE88E82-DDE6-4997-8300-42700B0FD914> claim LaunchSessionClaim_0xa6c3ee280 on simulator was issued, 2 claims exist.
+11:54:16.845 xcodebuild[20022:62087] 5BE88E82-DDE6-4997-8300-42700B0FD914: Registered for sim device notification, got token 15
+11:54:16.846 xcodebuild[20022:62087] 5BE88E82-DDE6-4997-8300-42700B0FD914: Unregistering for sim device notification with token 15
+11:54:16.876 xcodebuild[20022:62087] 5BE88E82-DDE6-4997-8300-42700B0FD914: Launching app with identifier: com.dawnwell.hushhoard and options: {
+    "activate_suspended" = 0;
+    arguments =     (
+    );
+    environment =     {
+        "APP_DISTRIBUTOR_ID_OVERRIDE" = "com.apple.AppStore";
+        "CA_ASSERT_MAIN_THREAD_TRANSACTIONS" = 0;
+        "CA_DEBUG_TRANSACTIONS" = 0;
+        "DYLD_FRAMEWORK_PATH" = "/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator:/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator/PackageFrameworks:/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks:/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator:/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator/PackageFrameworks:/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks";
+        "DYLD_INSERT_LIBRARIES" = "/usr/lib/libRPAC.dylib:/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator/HushHoard.app/Frameworks/libXCTestBundleInject.dylib:/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libMainThreadChecker.dylib:/usr/lib/libRPAC.dylib:/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator/HushHoard.app/Frameworks/libXCTestBundleInject.dylib:/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libMainThreadChecker.dylib:/usr/lib/libRPAC.dylib";
+        "DYLD_LIBRARY_PATH" = "/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator:/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib:/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator:/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib";
+        "LLVM_PROFILE_FILE" = "/dev/null";
+        NSUnbufferedIO = YES;
+        "OS_ACTIVITY_DT_MODE" = YES;
+        "PERFC_ENABLE_EXTENDED_DIAGNOSTIC_FORMAT" = 1;
+        "PERFC_ENABLE_PROFILE_MODE" = 1;
+        "PERFC_RESET_INSERT_LIBRARIES" = 1;
+        "PERFC_SUPPRESS_SYSTEM_REPORTS" = 1;
+        "PROMO_DIR" = "/Users/runner/work/_temp/promo";
+        "PROMO_LEVELS" = 8;
+        "PROMO_SET" = levels;
+        "RUN_DESTINATION_DEVICE_NAME" = "iPhone 17 Pro Max";
+        "RUN_DESTINATION_DEVICE_PLATFORM_IDENTIFIER" = "com.apple.platform.iphonesimulator";
+        "RUN_DESTINATION_DEVICE_UDID" = "5BE88E82-DDE6-4997-8300-42700B0FD914";
+        "SQLITE_ENABLE_THREAD_ASSERTIONS" = 1;
+        "SWIFT_BACKTRACE" = "enable=no";
+        TERM = dumb;
+        XCInjectBundleInto = unused;
+        "XCODE_SCHEME_NAME" = HushHoard;
+        XCTestBundleInjectPath = "/usr/lib/libRPAC.dylib:/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator/HushHoard.app/Frameworks/libXCTestBundleInject.dylib:/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libMainThreadChecker.dylib:/usr/lib/libRPAC.dylib:/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator/HushHoard.app/Frameworks/libXCTestBundleInject.dylib:/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libMainThreadChecker.dylib:/usr/lib/libRPAC.dylib";
+        XCTestBundlePath = "PlugIns/HushHoardTests.xctest";
+        XCTestConfigurationFilePath = "";
+        XCTestSessionIdentifier = "F5B5B470-8FA4-4CC8-B044-6080E05DD7D2";
+        "__XCODE_BUILT_PRODUCTS_DIR_PATHS" = "/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator";
+        "__XPC_DYLD_FRAMEWORK_PATH" = "/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator:/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator";
+        "__XPC_DYLD_LIBRARY_PATH" = "/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator:/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator";
+        "__XPC_LLVM_PROFILE_FILE" = "/dev/null";
+    };
+    stderr = "/dev/ttys000";
+    stdout = "/dev/ttys000";
+    "terminate_running_process" = 1;
+    "wait_for_debugger" = 1;
+}
+11:54:17.376 xcodebuild[20022:69283] 5BE88E82-DDE6-4997-8300-42700B0FD914: Launched app with identifier: com.dawnwell.hushhoard (pid = 24159)
+11:54:18.058 xcodebuild[20022:69283] 📱<DVTiPhoneSimulator (0xa6f23f480), iPhone 17 Pro Max, unknown class, 26.5 (23F77), 5BE88E82-DDE6-4997-8300-42700B0FD914> tracking pid 24159
+11:54:18.059 xcodebuild[20022:69283] 📱<DVTiPhoneSimulator (0xa6f23f480), iPhone 17 Pro Max, unknown class, 26.5 (23F77), 5BE88E82-DDE6-4997-8300-42700B0FD914> checking to see if pid 24159 is valid: kill(pid, 0) = 0 (YES, it's still running)
+11:54:18.159 xcodebuild[20022:58323] Test process runnable PID is 24159.
+11:54:18.167 xcodebuild[20022:64943] XCTHTestOperationStateMachine: Transitioning from state Initial to AcquiredPID
+2026-12-18 11:54:21.333881+0000 HushHoard[24159:69356] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x10d919d80> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-18 11:54:21.500356+0000 HushHoard[24159:69799] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+11:54:21.996 xcodebuild[20022:62087] Handling proxy channel request from test runner
+11:54:21.634 HushHoard[24159:69356] Creating future for 'requesting test configuration' with timeout 600.00
+11:54:21.634 HushHoard[24159:69356] Notifying test runner ready
+11:54:22.287 xcodebuild[20022:62087] Test runner is ready with capabilities: <XCTCapabilities: 0xa6e968720>: {
+    "delayed attachment transfer" = 1;
+    "fetch all test identifiers" = 2;
+    "ubiquitous test identifiers" = 1;
+}
+2026-12-18 11:54:21.698977+0000 HushHoard[24159:69740] [Client] Updating selectors failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 11:54:21.699190+0000 HushHoard[24159:69798] [Client] Synchronous remote object proxy returned error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+11:54:21.635 HushHoard[24159:69356] <XCTWaiter: 0x10dae05a0> entering wait loop for 600.00s with expectations: `requesting test configuration`
+11:54:21.681 HushHoard[24159:69740] -[XCTRunnerDaemonSession(XCTMessagingRole_UIApplicationStateUpdating) _XCT_applicationDidUpdateState:] com.dawnwell.hushhoard@/Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Bundle/Application/254A0F1F-2767-452A-B852-096C098CD145/HushHoard.app processName: HushHoard pid: 24159 state: running foreground
+11:54:22.081 HushHoard[24159:69792] -[XCTRunnerDaemonSession(XCTMessagingRole_UIApplicationStateUpdating) _XCT_applicationDidUpdateState:] com.dawnwell.hushhoard@/Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Bundle/Application/254A0F1F-2767-452A-B852-096C098CD145/HushHoard.app processName: HushHoard pid: 24159 state: running foreground
+11:54:23.132 xcodebuild[20022:58323] Test runner session successfully initiated.
+11:54:23.132 xcodebuild[20022:58323] Authorizing test process ID 24159
+11:54:22.973 HushHoard[24159:69794] Received test runner ready reply. Waiting for request to start running tests.
+11:54:22.974 HushHoard[24159:69356] Returning result XCTWaiterResultCompleted for synchronous waiter <XCTWaiter: 0x10dae05a0>
+11:54:22.974 HushHoard[24159:69356] Wait <XCTWaiterWait: 0x1091460c0> completed after 1.339s
+11:54:22.974 HushHoard[24159:69356] cleaning up requesting test configuration
+11:54:22.974 HushHoard[24159:69356] Loading test bundle at: file:///Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Bundle/Application/254A0F1F-2767-452A-B852-096C098CD145/HushHoard.app/PlugIns/HushHoardTests.xctest/
+11:54:22.974 HushHoard[24159:69356] Finished loading test bundle
+11:54:22.975 HushHoard[24159:69356] Interop: not enabled, so skipping install
+11:54:22.975 HushHoard[24159:69356] Registering in-process symbolication service with image names: HushHoardTests, HushHoard
+11:54:22.981 HushHoard[24159:69356] Running tests with active test configuration: <XCTestConfiguration: 0x1092f1f80>
+	                  testBundleURL:file:///Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Bundle/Application/254A0F1F-2767-452A-B852-096C098CD145/HushHoard.app/PlugIns/HushHoardTests.xctest/
+	         testBundleRelativePath:PlugIns/HushHoardTests.xctest
+	              productModuleName:HushHoardTests
+	                  testSelection:<XCTTestSelection: 0x10dae0c00>
+	            identifiersToRun:<XCTTestIdentifier container, class ["PromoRecordTests"]>, <XCTTestIdentifier container ["PromoRecordTests"]>, <XCTTestIdentifier leaf ["PromoRecordTests"]>
+	            identifiersToSkip:<XCTTestIdentifier leaf, method, swift ["PromoRecordTests", "testRecordPromo"]>, <XCTTestIdentifier leaf, method ["PromoRecordTests", "testRecordPromo"]>
+	            tagsToRun:(null)
+	            tagsToSkip:<XCTTagSelection: 0x10d85e5c0>
+	            mode:and
+	            tags:{(
+)}
+	  includeXCTests:NO
+
+
+	             reportResultsToIDE:YES
+	               testsDrivenByIDE:NO
+	inProcessParallelizationEnabled:NO
+	              sessionIdentifier:F5B5B470-8FA4-4CC8-B044-6080E05DD7D2
+	      disablePerformanceMetrics:NO
+	treatMissingBaselinesAsFailures:NO
+	                baselineFileURL:(null)
+	       baselineFileRelativePath:(null)
+	          targetApplicationPath:(null)
+	      targetApplicationBundleID:(null)
+	 testApplicationDependencies:
+{
+    "com.dawnwell.hushhoard" = "/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Build/Products/Release-iphonesimulator/HushHoard.app";
+}
+	 bundleIDsForCrashReportEmphasis:
+{(
+    "com.dawnwell.hushhoard",
+    "com.dawnwell.hushhoard.tests"
+)}
+	 testApplicationUserOverrides:(null)
+	     targetApplicationArguments:
+	   targetApplicationEnvironment:(null)
+	                  reportActivities:YES
+	          testsMustRunOnMainThread:NO
+	            initializeForUITesting:NO
+	            traceCollectionEnabled:(null)
+	 enablePerformanceTestsDiagnostics:(null)
+	 aggregateStatisticsBeforeCrash:
+{
+    XCSuiteRecordsKey =     {
+        "HushHoardTests.xctest" =         {
+            XCExecutionCountBeforeCrashKey = 0;
+            XCExpectedFailureCountBeforeCrashKey = 0;
+            XCFailureCountBeforeCrashKey = 0;
+            XCSkipCountBeforeCrashKey = 0;
+            XCUnexpectedExceptionCountBeforeCrashKey = 0;
+        };
+        PromoRecordTests =         {
+            XCExecutionCountBeforeCrashKey = 0;
+            XCExpectedFailureCountBeforeCrashKey = 0;
+            XCFailureCountBeforeCrashKey = 0;
+            XCSkipCountBeforeCrashKey = 0;
+            XCUnexpectedExceptionCountBeforeCrashKey = 0;
+        };
+        "Selected tests" =         {
+            XCExecutionCountBeforeCrashKey = 0;
+            XCExpectedFailureCountBeforeCrashKey = 0;
+            XCFailureCountBeforeCrashKey = 0;
+            XCSkipCountBeforeCrashKey = 0;
+            XCUnexpectedExceptionCountBeforeCrashKey = 0;
+        };
+    };
+}
+	        automationFrameworkPath:/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework
+	                     emitOSLogs:NO
+	       systemAttachmentLifetime:deleteOnSuccess
+	         userAttachmentLifetime:deleteOnSuccess
+	   preferredScreenCaptureFormat:screenRecording
+	   gatherLocalizableStringsData:NO
+	          testExecutionOrdering:alphabetical
+	    randomExecutionOrderingSeed:(null)
+	               repetitionPolicy:<XCTRepetitionPolicy: 0x10d85e7a0>
+	            mode:None
+	            maximumIterations:1
+	            repeatInNewRunnerProcess:NO
+
+	       runtimeDiagnosticsPolicy:<XCTRuntimeDiagnosticsPolicy: 0x10dae1d40>
+	            otherRuntimeIssuesDetectionPolicy:<XCTRuntimeIssueDetectionPolicy: 0x10d85e7c0>
+	            detectionEnabled:YES
+	            severity:warning
+
+	            threadPerformanceCheckerRuntimeIssueDetectionPolicy:<XCTRuntimeIssueDetectionPolicy: 0x10d85e7c0>
+	            detectionEnabled:YES
+	            severity:warning
+
+	            mainThreadCheckerDetectionPolicy:<XCTRuntimeIssueDetectionPolicy: 0x10d85e7c0>
+	            detectionEnabled:YES
+	            severity:warning
+
+	            checkedAllocations:disabled
+
+	            testTimeoutsEnabled:NO
+	              leaksCheckingMode:off
+	 defaultTestExecutionTimeAllowance:600
+	 maximumTestExecutionTimeAllowance:0
+	                IDECapabilities:<XCTCapabilities: 0x109332890>: {
+    "XCTIssue capability" = 1;
+    "daemon container sandbox extension" = 1;
+    "delayed attachment transfer" = 1;
+    "expected failure test capability" = 1;
+    "in-process test parallelization capability" = 1;
+    "request diagnostics for specific devices" = 1;
+    "runner plan" = 1;
+    "skipped suite capability" = 1;
+    "skipped test capability" = 1;
+    "test case run configurations" = 1;
+    "test iterations" = 2;
+    "test timeout capability" = 1;
+    traits = 1;
+    "ubiquitous test identifiers" = 1;
+    "unified issue recorded" = 1;
+}
+	        symbolicationImageNames:HushHoardTests, HushHoard
+	         applicationBundleInfos:(null)
+
+11:54:22.983 HushHoard[24159:69356] <XCTWaiter: 0x10dae1fe0> entering wait loop for 600.00s with expectations: `requesting ready for testing`
+2026-12-18 11:54:21.701185+0000 HushHoard[24159:69798] [Client] Synchronous remote object proxy returned error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 11:54:21.701711+0000 HushHoard[24159:69799] [Client] Updating selectors failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 11:54:21.752390+0000 HushHoard[24159:69739] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-18 11:54:22.234438+0000 HushHoard[24159:69799] [Client] Updating selectors failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+11:54:23.172 xcodebuild[20022:62087] XCTHTestOperationStateMachine: Transitioning from state AcquiredPID to ReportedReady
+11:54:23.176 xcodebuild[20022:58323] Got authorization response from test daemon: Success
+11:54:23.176 xcodebuild[20022:58323] Registering/updating daemon-based crash report observer for process names (
+    xctest,
+    debugserver,
+    FrontBoard,
+    assertiond,
+    runningboardd,
+    SpringBoard,
+    testmanagerd,
+    backboardd,
+    DTServiceHub,
+    HushHoardTests,
+    HushHoard
+)
+2026-12-18 11:54:23.071564+0000 HushHoard[24159:69799] [Client] Updating selectors after delegate addition failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+11:54:23.206 xcodebuild[20022:58323] Telling test runner to start executing tests.
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+11:54:23.213 HushHoard[24159:69799] _IDE_startExecutingTestPlanWithProtocolVersion:36
+11:54:23.213 HushHoard[24159:69356] Returning result XCTWaiterResultCompleted for synchronous waiter <XCTWaiter: 0x10dae1fe0>
+11:54:23.213 HushHoard[24159:69356] Wait <XCTWaiterWait: 0x109144d40> completed after 0.230s
+11:54:23.213 HushHoard[24159:69356] cleaning up requesting ready for testing
+11:54:23.213 HushHoard[24159:69356] <XCTWaiter: 0x10dae0c60> entering wait loop for 600.00s with expectations: `IDE proxy`
+11:54:23.213 HushHoard[24159:69356] Returning result XCTWaiterResultCompleted for synchronous waiter <XCTWaiter: 0x10dae0c60>
+11:54:23.213 HushHoard[24159:69356] Wait <XCTWaiterWait: 0x109145dc0> completed after 0.000s
+11:54:23.214 HushHoard[24159:69356] cleaning up IDE proxy
+11:54:23.214 HushHoard[24159:69356] Bypassing UI testing initialization because the test configuration does not request it.
+11:54:23.215 HushHoard[24159:69356] Loading test suite...
+11:54:23.216 HushHoard[24159:69356] Finished loading test suite, took 0.001s
+11:54:23.217 HushHoard[24159:69356] <XCTWaiter: 0x109081890> entering wait loop for 598.28s with expectations: `preparing execution worker`
+11:54:23.465 HushHoard[24159:69356] Returning result XCTWaiterResultCompleted for synchronous waiter <XCTWaiter: 0x109081890>
+Test Suite 'Selected tests' started at 2026-12-18 11:54:23.503.
+Test Suite 'HushHoardTests.xctest' started at 2026-12-18 11:54:23.504.
+Test Suite 'PromoRecordTests' started at 2026-12-18 11:54:23.505.
+Test Suite 'PromoRecordTests' passed at 2026-12-18 11:54:23.505.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'HushHoardTests.xctest' passed at 2026-12-18 11:54:23.505.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'Selected tests' passed at 2026-12-18 11:54:23.506.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.003) seconds
+11:54:23.465 HushHoard[24159:69356] Wait <XCTWaiterWait: 0x109147940> completed after 0.248s
+11:54:23.465 HushHoard[24159:69356] cleaning up preparing execution worker
+11:54:23.785 xcodebuild[20022:58323] Test runner started executing tests.
+11:54:23.466 HushHoard[24159:69356] Entering test execution event loop
+11:54:23.502 HushHoard[24159:69356] Setting a new interop record handler: Optional(XCTestCore.XCTestInteropRecordHandler())
+11:54:23.503 HushHoard[24159:69356] -[XCTRunnerIDESession(_XCTestObservationInternal) testBundleWillStart:]
+11:54:23.503 HushHoard[24159:69356] Running suite...
+11:54:23.503 HushHoard[24159:69356] -[XCTRunnerIDESession(_XCTestObservationInternal) testSuiteWillStart:]
+11:54:23.785 xcodebuild[20022:58323] _XCT_testSuiteWithIdentifier:<XCTTestIdentifier container ["Selected tests"]> didStartAt:2026-12-18 11:54:23 +0000 traits:(null)
+11:54:23.785 xcodebuild[20022:58323] Nothing to delete
+11:54:23.504 HushHoard[24159:69356] -[XCTRunnerIDESession(_XCTestObservationInternal) testSuiteWillStart:]
+11:54:23.785 xcodebuild[20022:58323] _XCT_testSuiteWithIdentifier:<XCTTestIdentifier container []> didStartAt:2026-12-18 11:54:23 +0000 traits:(null)
+11:54:23.785 xcodebuild[20022:58323] Nothing to delete
+11:54:23.505 HushHoard[24159:69356] -[XCTRunnerIDESession(_XCTestObservationInternal) testSuiteWillStart:]
+11:54:23.785 xcodebuild[20022:58323] _XCT_testSuiteWithIdentifier:<XCTTestIdentifier container, class ["PromoRecordTests"]> didStartAt:2026-12-18 11:54:23 +0000 traits:(null)
+11:54:23.786 xcodebuild[20022:58323] Nothing to delete
+11:54:23.505 HushHoard[24159:69356] -[XCTRunnerIDESession(_XCTestObservationInternal) testSuiteDidFinish:]
+11:54:23.786 xcodebuild[20022:58323] Nothing to delete
+11:54:23.786 xcodebuild[20022:58323] Nothing to delete
+11:54:23.786 xcodebuild[20022:58323] Nothing to delete
+11:54:23.786 xcodebuild[20022:58323] Nothing to delete
+11:54:23.786 xcodebuild[20022:58323] Nothing to delete
+11:54:23.786 xcodebuild[20022:58323] Nothing to delete
+11:54:23.786 xcodebuild[20022:58323] Nothing to delete
+11:54:23.787 xcodebuild[20022:69283] XCTHTestOperationStateMachine: Transitioning from state ReportedReady to ExecutingTests
+11:54:23.811 xcodebuild[20022:58323] _XCT_testSuiteWithIdentifier:<XCTTestIdentifier container, class ["PromoRecordTests"]> didFinishAt:2026-12-18 11:54:23 +0000 runCount:0 skipCount:0 failureCount:0 expectedFailureCount:0 uncaughtExceptionCount:0 testDuration:0 totalDuration:0.000249028205871582
+11:54:23.811 xcodebuild[20022:58323] Nothing to delete
+11:54:23.933 xcodebuild[20022:58323] Nothing to delete
+11:54:23.505 HushHoard[24159:69356] -[XCTRunnerIDESession(_XCTestObservationInternal) testSuiteDidFinish:]
+11:54:23.933 xcodebuild[20022:58323] _XCT_testSuiteWithIdentifier:<XCTTestIdentifier container []> didFinishAt:2026-12-18 11:54:23 +0000 runCount:0 skipCount:0 failureCount:0 expectedFailureCount:0 uncaughtExceptionCount:0 testDuration:0 totalDuration:0.0009250640869140625
+11:54:23.933 xcodebuild[20022:58323] Nothing to delete
+11:54:23.934 xcodebuild[20022:58323] Nothing to delete
+11:54:23.506 HushHoard[24159:69356] -[XCTRunnerIDESession(_XCTestObservationInternal) testSuiteDidFinish:]
+11:54:23.934 xcodebuild[20022:58323] _XCT_testSuiteWithIdentifier:<XCTTestIdentifier container ["Selected tests"]> didFinishAt:2026-12-18 11:54:23 +0000 runCount:0 skipCount:0 failureCount:0 expectedFailureCount:0 uncaughtExceptionCount:0 testDuration:0 totalDuration:0.002873063087463379
+11:54:23.934 xcodebuild[20022:58323] Nothing to delete
+11:54:23.935 xcodebuild[20022:58323] Nothing to delete
+11:54:23.506 HushHoard[24159:69356] Finished running suite.
+11:54:23.506 HushHoard[24159:69356] Setting a new interop record handler: nil
+11:54:23.506 HushHoard[24159:69356] <XCTWaiter: 0x10dae17d0> entering indefinite wait loop for expectations: `XCTAsyncEnumerateWithWaiter(<XCTest.SwiftTestingExecutionExtension: 0x10db22f80>)`
+11:54:23.508 HushHoard[24159:69749] -[XCTRuntimeIssueDetectionManager runtimeIssueDetectionEnabled] runtimeIssueDetectionEnabled based on XCTDisableRuntimeIssues and runtime diagnostics policies: YES
+11:54:23.508 HushHoard[24159:69749] -[XCTRuntimeIssueDetectionManager runtimeIssueDetectionEnabled] runtimeIssueDetectionEnabled based on XCTDisableRuntimeIssues and runtime diagnostics policies: YES
+11:54:23.528 HushHoard[24159:69749] Setting a new interop record handler: Optional(XCTest.SwiftTestingInteropRecordHandler())
+11:54:23.536 HushHoard[24159:69739] Setting a new interop record handler: nil
+11:54:23.536 HushHoard[24159:69356] Returning result XCTWaiterResultCompleted for synchronous waiter <XCTWaiter: 0x10dae17d0>
+11:54:23.537 HushHoard[24159:69356] Wait <XCTWaiterWait: 0x109147a80> completed after 0.030s
+11:54:23.537 HushHoard[24159:69356] cleaning up XCTAsyncEnumerateWithWaiter(<XCTest.SwiftTestingExecutionExtension: 0x10db22f80>)
+11:54:23.537 HushHoard[24159:69356] <XCTWaiter: 0x10dae17d0> entering indefinite wait loop for expectations: `XCTAsyncEnumerateWithWaiter(<XCTTestRunSession: 0x10d85e040>)`
+11:54:23.537 HushHoard[24159:69356] Returning result XCTWaiterResultCompleted for synchronous waiter <XCTWaiter: 0x10dae17d0>
+11:54:23.537 HushHoard[24159:69356] Wait <XCTWaiterWait: 0x1091479c0> completed after 0.000s
+11:54:23.538 HushHoard[24159:69356] cleaning up XCTAsyncEnumerateWithWaiter(<XCTTestRunSession: 0x10d85e040>)
+11:54:23.538 HushHoard[24159:69356] -[XCTRunnerIDESession(_XCTestObservationInternal) testBundleDidFinish:], Flushing connection to IDE...
+11:54:23.538 HushHoard[24159:69356] Exited test execution event loop
+11:54:23.538 HushHoard[24159:69356] Creating future for 'flushing telemetry' with timeout 10.00
+11:54:23.538 HushHoard[24159:69356] <XCTWaiter: 0x10dae2e50> entering wait loop for 10.00s with expectations: `flushing telemetry`
+11:54:23.538 HushHoard[24159:69356] Returning result XCTWaiterResultCompleted for synchronous waiter <XCTWaiter: 0x10dae2e50>
+11:54:23.538 HushHoard[24159:69356] Wait <XCTWaiterWait: 0x109147c80> completed after 0.000s
+11:54:23.538 HushHoard[24159:69356] cleaning up flushing telemetry
+11:54:23.538 HushHoard[24159:69356] Creating future for 'confirming end of session with the harness' with timeout 1800.00
+11:54:23.538 HushHoard[24159:69356] <XCTWaiter: 0x10dae30c0> entering wait loop for 1800.00s with expectations: `confirming end of session with the harness`
+11:54:23.936 xcodebuild[20022:58323] -[XCTTestRunnerSession _XCT_didFinishExecutingTestPlan]_block_invoke
+11:54:23.936 xcodebuild[20022:58323] Nothing to delete
+11:54:24.194 xcodebuild[20022:58323] Nothing to delete
+11:54:23.940 HushHoard[24159:69798] Creating future for 'flushing telemetry' with timeout 10.00
+11:54:23.940 HushHoard[24159:69798] <XCTWaiter: 0x10dae2a30> entering wait loop for 10.00s with expectations: `flushing telemetry`
+11:54:23.940 HushHoard[24159:69798] Returning result XCTWaiterResultCompleted for synchronous waiter <XCTWaiter: 0x10dae2a30>
+11:54:23.940 HushHoard[24159:69798] Wait <XCTWaiterWait: 0x109147e00> completed after 0.000s
+11:54:23.940 HushHoard[24159:69798] cleaning up flushing telemetry
+11:54:23.940 HushHoard[24159:69356] Returning result XCTWaiterResultCompleted for synchronous waiter <XCTWaiter: 0x10dae30c0>
+11:54:23.940 HushHoard[24159:69356] Wait <XCTWaiterWait: 0x109147dc0> completed after 0.402s
+11:54:23.940 HushHoard[24159:69356] cleaning up confirming end of session with the harness
+11:54:24.199 xcodebuild[20022:58323] 📱<DVTiPhoneSimulator (0xa6f23f480), iPhone 17 Pro Max, unknown class, 26.5 (23F77), 5BE88E82-DDE6-4997-8300-42700B0FD914> got death notice for pid 24159 (exit code: 0, signal: (null)), removing from SimulatorSessionMap
+11:54:24.218 xcodebuild[20022:64951] <XCTTestRunnerSession: 0xa706519f0> lost its connection.
+11:54:24.252 xcodebuild[20022:69283] Closing socket 32 to testmanagerd for Sim iPhone 17 Pro Max
+11:54:24.499 xcodebuild[20022:58323] 📱<DVTiPhoneSimulator (0xa6f23f480), iPhone 17 Pro Max, unknown class, 26.5 (23F77), 5BE88E82-DDE6-4997-8300-42700B0FD914> claim LaunchSessionClaim_0xa6c3ee280 on simulator was relinquished, 1 claims remain.
+11:54:24.500 xcodebuild[20022:58323] 📱<DVTiPhoneSimulator (0xa6f23f480), iPhone 17 Pro Max, unknown class, 26.5 (23F77), 5BE88E82-DDE6-4997-8300-42700B0FD914> claim LaunchSessionClaim_0xa6c3ee280 on simulator was relinquished, 1 claims remain.
+11:54:24.500 xcodebuild[20022:58323] 📱<DVTiPhoneSimulator (0xa6f23f480), iPhone 17 Pro Max, unknown class, 26.5 (23F77), 5BE88E82-DDE6-4997-8300-42700B0FD914> claim LaunchSessionClaim_0xa6c3ee280 on simulator was relinquished, 1 claims remain.
+11:54:24.500 xcodebuild[20022:58323] Launch session expired.
+11:54:24.501 xcodebuild[20022:58323] Lost connection to test process
+11:54:24.858 xcodebuild[20022:58323] <XCTHTestOperationCoordinator: 0xa6c3ed800> finished receiving data from testing launch session
+11:54:24.858 xcodebuild[20022:58323] <XCTHTestOperationCoordinator: 0xa6c3ed800>: _considerFlushingDelegateBlockQueue - nothing to flush
+11:54:24.858 xcodebuild[20022:58323] Nothing to delete
+11:54:24.858 xcodebuild[20022:58323] Can finish test, forceToNotWaitForAsynchronousDiagnostics is NO. Finishing...
+11:54:24.858 xcodebuild[20022:58323] _finishWithError:(null)
+11:54:24.858 xcodebuild[20022:58323] Current state: testRunnerLaunchSessionHasFinishedReceivingData: YES, delegateBlockQueue.count: 0
+11:54:24.858 xcodebuild[20022:58323] <XCTHTestOperationCoordinator: 0xa6c3ed800>: _considerFlushingDelegateBlockQueue - nothing to flush

@@ -1,0 +1,230 @@
+== Device Types ==
+iPhone 17 Pro (com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype]
+iPhone 17 Pro Max (com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro Max.simdevicetype]
+iPhone 17e (com.apple.CoreSimulator.SimDeviceType.iPhone-17e) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17e.simdevicetype]
+iPhone Air (com.apple.CoreSimulator.SimDeviceType.iPhone-Air) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone Air.simdevicetype]
+iPhone 17 (com.apple.CoreSimulator.SimDeviceType.iPhone-17) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17.simdevicetype]
+iPhone 16 Pro (com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Pro.simdevicetype]
+iPhone 16 Pro Max (com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro-Max) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Pro Max.simdevicetype]
+iPhone 16e (com.apple.CoreSimulator.SimDeviceType.iPhone-16e) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16e.simdevicetype]
+iPhone 16 (com.apple.CoreSimulator.SimDeviceType.iPhone-16) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16.simdevicetype]
+iPhone 16 Plus (com.apple.CoreSimulator.SimDeviceType.iPhone-16-Plus) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Plus.simdevicetype]
+iPhone 15 Pro (com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Pro.simdevicetype]
+iPhone 15 Pro Max (com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Pro Max.simdevicetype]
+iPhone 15 (com.apple.CoreSimulator.SimDeviceType.iPhone-15) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15.simdevicetype]
+iPhone 15 Plus (com.apple.CoreSimulator.SimDeviceType.iPhone-15-Plus) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Plus.simdevicetype]
+iPhone 14 Pro (com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Pro.simdevicetype]
+iPhone 14 Pro Max (com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Pro Max.simdevicetype]
+iPhone 14 (com.apple.CoreSimulator.SimDeviceType.iPhone-14) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14.simdevicetype]
+iPhone 14 Plus (com.apple.CoreSimulator.SimDeviceType.iPhone-14-Plus) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Plus.simdevicetype]
+iPhone SE (3rd generation) (com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone SE (3rd generation).simdevicetype]
+iPhone 13 Pro (com.apple.CoreSimulator.SimDeviceType.iPhone-13-Pro) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 Pro.simdevicetype]
+iPhone 13 Pro Max (com.apple.CoreSimulator.SimDeviceType.iPhone-13-Pro-Max) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 Pro Max.simdevicetype]
+iPhone 13 (com.apple.CoreSimulator.SimDeviceType.iPhone-13) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13.simdevicetype]
+iPhone 13 mini (com.apple.CoreSimulator.SimDeviceType.iPhone-13-mini) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 mini.simdevicetype]
+iPhone 12 Pro (com.apple.CoreSimulator.SimDeviceType.iPhone-12-Pro) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 Pro.simdevicetype]
+iPhone 12 Pro Max (com.apple.CoreSimulator.SimDeviceType.iPhone-12-Pro-Max) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 Pro Max.simdevicetype]
+iPhone 12 (com.apple.CoreSimulator.SimDeviceType.iPhone-12) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12.simdevicetype]
+iPhone 12 mini (com.apple.CoreSimulator.SimDeviceType.iPhone-12-mini) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 mini.simdevicetype]
+iPhone SE (2nd generation) (com.apple.CoreSimulator.SimDeviceType.iPhone-SE--2nd-generation-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone SE (2nd generation).simdevicetype]
+iPhone 11 Pro (com.apple.CoreSimulator.SimDeviceType.iPhone-11-Pro) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11 Pro.simdevicetype]
+iPhone 11 Pro Max (com.apple.CoreSimulator.SimDeviceType.iPhone-11-Pro-Max) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11 Pro Max.simdevicetype]
+iPhone 11 (com.apple.CoreSimulator.SimDeviceType.iPhone-11) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11.simdevicetype]
+iPhone Xʀ (com.apple.CoreSimulator.SimDeviceType.iPhone-XR) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone Xʀ.simdevicetype]
+iPhone Xs (com.apple.CoreSimulator.SimDeviceType.iPhone-XS) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone Xs.simdevicetype]
+iPhone Xs Max (com.apple.CoreSimulator.SimDeviceType.iPhone-XS-Max) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone Xs Max.simdevicetype]
+iPhone X (com.apple.CoreSimulator.SimDeviceType.iPhone-X) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone X.simdevicetype]
+iPhone 8 (com.apple.CoreSimulator.SimDeviceType.iPhone-8) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 8.simdevicetype]
+iPhone 8 Plus (com.apple.CoreSimulator.SimDeviceType.iPhone-8-Plus) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 8 Plus.simdevicetype]
+iPhone 7 (com.apple.CoreSimulator.SimDeviceType.iPhone-7) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 7.simdevicetype]
+iPhone 7 Plus (com.apple.CoreSimulator.SimDeviceType.iPhone-7-Plus) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 7 Plus.simdevicetype]
+iPhone SE (1st generation) (com.apple.CoreSimulator.SimDeviceType.iPhone-SE) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone SE (1st generation).simdevicetype]
+iPhone 6s (com.apple.CoreSimulator.SimDeviceType.iPhone-6s) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 6s.simdevicetype]
+iPhone 6s Plus (com.apple.CoreSimulator.SimDeviceType.iPhone-6s-Plus) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 6s Plus.simdevicetype]
+iPad Pro 13-inch (M5) (16GB) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-16GB) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M5) (16GB).simdevicetype]
+iPad Pro 13-inch (M5) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M5).simdevicetype]
+iPad Pro 11-inch (M5) (16GB) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-16GB) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M5) (16GB).simdevicetype]
+iPad Pro 11-inch (M5) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M5).simdevicetype]
+iPad Pro 11-inch (M4) (16GB) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-16GB) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M4) (16GB).simdevicetype]
+iPad Pro 11-inch (M4) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-8GB) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M4).simdevicetype]
+iPad Pro 13-inch (M4) (16GB) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M4-16GB) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M4) (16GB).simdevicetype]
+iPad Pro 13-inch (M4) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M4-8GB) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M4).simdevicetype]
+iPad Air 13-inch (M4) (com.apple.CoreSimulator.SimDeviceType.iPad-Air-13-inch-M4) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 13-inch (M4).simdevicetype]
+iPad Air 11-inch (M4) (com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 11-inch (M4).simdevicetype]
+iPad (A16) (com.apple.CoreSimulator.SimDeviceType.iPad-A16) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (A16).simdevicetype]
+iPad Air 13-inch (M3) (com.apple.CoreSimulator.SimDeviceType.iPad-Air-13-inch-M3) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 13-inch (M3).simdevicetype]
+iPad Air 11-inch (M3) (com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M3) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 11-inch (M3).simdevicetype]
+iPad Air 11-inch (M2) (com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M2) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 11-inch (M2).simdevicetype]
+iPad Air 13-inch (M2) (com.apple.CoreSimulator.SimDeviceType.iPad-Air-13-inch-M2) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 13-inch (M2).simdevicetype]
+iPad mini (A17 Pro) (com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad mini (A17 Pro).simdevicetype]
+iPad Pro (11-inch) (4th generation) (16GB) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-4th-generation-16GB) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (4th generation) (16GB).simdevicetype]
+iPad Pro (11-inch) (4th generation) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-4th-generation-8GB) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (4th generation).simdevicetype]
+iPad Pro (12.9-inch) (6th generation) (16GB) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-6th-generation-16GB) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (6th generation) (16GB).simdevicetype]
+iPad Pro (12.9-inch) (6th generation) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-6th-generation-8GB) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (6th generation).simdevicetype]
+iPad (10th generation) (com.apple.CoreSimulator.SimDeviceType.iPad-10th-generation) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (10th generation).simdevicetype]
+iPad Air (5th generation) (com.apple.CoreSimulator.SimDeviceType.iPad-Air-5th-generation) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air (5th generation).simdevicetype]
+iPad mini (6th generation) (com.apple.CoreSimulator.SimDeviceType.iPad-mini-6th-generation) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad mini (6th generation).simdevicetype]
+iPad Pro (11-inch) (3rd generation) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-3rd-generation) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (3rd generation).simdevicetype]
+iPad Pro (12.9-inch) (5th generation) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-5th-generation) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (5th generation).simdevicetype]
+iPad (9th generation) (com.apple.CoreSimulator.SimDeviceType.iPad-9th-generation) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (9th generation).simdevicetype]
+iPad Air (4th generation) (com.apple.CoreSimulator.SimDeviceType.iPad-Air--4th-generation-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air (4th generation).simdevicetype]
+iPad (8th generation) (com.apple.CoreSimulator.SimDeviceType.iPad--8th-generation-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (8th generation).simdevicetype]
+iPad Air (3rd generation) (com.apple.CoreSimulator.SimDeviceType.iPad-Air--3rd-generation-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air (3rd generation).simdevicetype]
+iPad mini (5th generation) (com.apple.CoreSimulator.SimDeviceType.iPad-mini--5th-generation-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad mini (5th generation).simdevicetype]
+iPad Pro (11-inch) (2nd generation) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro--11-inch---2nd-generation-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (2nd generation).simdevicetype]
+iPad Pro (12.9-inch) (4th generation) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro--12-9-inch---4th-generation-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (4th generation).simdevicetype]
+iPad Pro (11-inch) (1st generation) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro--11-inch-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (1st generation).simdevicetype]
+iPad Pro (12.9-inch) (3rd generation) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro--12-9-inch---3rd-generation-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (3rd generation).simdevicetype]
+iPad (7th generation) (com.apple.CoreSimulator.SimDeviceType.iPad--7th-generation-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (7th generation).simdevicetype]
+iPad Pro (10.5-inch) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro--10-5-inch-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (10.5-inch).simdevicetype]
+iPad Pro (12.9-inch) (2nd generation) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro--12-9-inch---2nd-generation-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (2nd generation).simdevicetype]
+iPad (6th generation) (com.apple.CoreSimulator.SimDeviceType.iPad--6th-generation-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (6th generation).simdevicetype]
+iPad Pro (9.7-inch) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro--9-7-inch-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (9.7-inch).simdevicetype]
+iPad Pro (12.9-inch) (1st generation) (com.apple.CoreSimulator.SimDeviceType.iPad-Pro) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (1st generation).simdevicetype]
+iPad (5th generation) (com.apple.CoreSimulator.SimDeviceType.iPad--5th-generation-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (5th generation).simdevicetype]
+iPad Air 2 (com.apple.CoreSimulator.SimDeviceType.iPad-Air-2) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 2.simdevicetype]
+iPad mini 4 (com.apple.CoreSimulator.SimDeviceType.iPad-mini-4) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad mini 4.simdevicetype]
+Apple TV 4K (3rd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (3rd generation).simdevicetype]
+Apple TV 4K (3rd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (3rd generation) (at 1080p).simdevicetype]
+Apple TV 4K (2nd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-2nd-generation-4K) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (2nd generation).simdevicetype]
+Apple TV 4K (2nd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-2nd-generation-1080p) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (2nd generation) (at 1080p).simdevicetype]
+Apple TV 4K (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-4K) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K.simdevicetype]
+Apple TV 4K (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-1080p) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (at 1080p).simdevicetype]
+Apple TV (com.apple.CoreSimulator.SimDeviceType.Apple-TV-1080p) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV.simdevicetype]
+Apple Watch Series 11 (46mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-11-46mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 11 (46mm).simdevicetype]
+Apple Watch Series 11 (42mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-11-42mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 11 (42mm).simdevicetype]
+Apple Watch Series 10 (46mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-10-46mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 10 (46mm).simdevicetype]
+Apple Watch Series 10 (42mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-10-42mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 10 (42mm).simdevicetype]
+Apple Watch Series 9 (45mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-9-45mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 9 (45mm).simdevicetype]
+Apple Watch Series 9 (41mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-9-41mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 9 (41mm).simdevicetype]
+Apple Watch Ultra 3 (49mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Ultra-3-49mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Ultra 3 (49mm).simdevicetype]
+Apple Watch Ultra 2 (49mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Ultra-2-49mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Ultra 2 (49mm).simdevicetype]
+Apple Watch SE 3 (44mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE 3 (44mm).simdevicetype]
+Apple Watch SE 3 (40mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-40mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE 3 (40mm).simdevicetype]
+Apple Watch Series 8 (45mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-8-45mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 8 (45mm).simdevicetype]
+Apple Watch Series 8 (41mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-8-41mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 8 (41mm).simdevicetype]
+Apple Watch Ultra (49mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Ultra-49mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Ultra (49mm).simdevicetype]
+Apple Watch SE (44mm) (2nd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-44mm-2nd-generation) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE (44mm) (2nd generation).simdevicetype]
+Apple Watch SE (40mm) (2nd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-40mm-2nd-generation) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE (40mm) (2nd generation).simdevicetype]
+Apple Watch Series 7 (45mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-7-45mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 7 (45mm).simdevicetype]
+Apple Watch Series 7 (41mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-7-41mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 7 (41mm).simdevicetype]
+Apple Watch Series 6 (44mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-6-44mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 6 (44mm).simdevicetype]
+Apple Watch Series 6 (40mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-6-40mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 6 (40mm).simdevicetype]
+Apple Watch SE (44mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-44mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE (44mm).simdevicetype]
+Apple Watch SE (40mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-40mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE (40mm).simdevicetype]
+Apple Watch Series 5 (44mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-5-44mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 5 (44mm).simdevicetype]
+Apple Watch Series 5 (40mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-5-40mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 5 (40mm).simdevicetype]
+Apple Watch Series 4 (44mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-4-44mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 4 (44mm).simdevicetype]
+Apple Watch Series 4 (40mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-4-40mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 4 (40mm).simdevicetype]
+Apple Watch Series 3 (42mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-3-42mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 3 (42mm).simdevicetype]
+Apple Watch Series 3 (38mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-3-38mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 3 (38mm).simdevicetype]
+Apple Watch Series 2 (42mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-2-42mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 2 (42mm).simdevicetype]
+Apple Watch Series 2 (38mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-2-38mm) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 2 (38mm).simdevicetype]
+Apple Vision Pro (com.apple.CoreSimulator.SimDeviceType.Apple-Vision-Pro-4K) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype]
+Apple Vision Pro (at 2732x2048) (com.apple.CoreSimulator.SimDeviceType.Apple-Vision-Pro) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype]
+iPod touch (7th generation) (com.apple.CoreSimulator.SimDeviceType.iPod-touch--7th-generation-) [/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPod touch (7th generation).simdevicetype]
+== Runtimes ==
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2 [/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime]
+iOS 26.4 (26.4.1 - 23E254a) - com.apple.CoreSimulator.SimRuntime.iOS-26-4 [/Library/Developer/CoreSimulator/Volumes/iOS_23E254a/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime]
+iOS 26.5 (26.5 - 23F77) - com.apple.CoreSimulator.SimRuntime.iOS-26-5 [/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime]
+tvOS 26.2 (26.2 - 23K51) - com.apple.CoreSimulator.SimRuntime.tvOS-26-2 [/Library/Developer/CoreSimulator/Volumes/tvOS_23K51/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 26.2.simruntime]
+tvOS 26.4 (26.4 - 23L243a) - com.apple.CoreSimulator.SimRuntime.tvOS-26-4 [/Library/Developer/CoreSimulator/Volumes/tvOS_23L243a/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 26.4.simruntime]
+tvOS 26.5 (26.5 - 23L470) - com.apple.CoreSimulator.SimRuntime.tvOS-26-5 [/Library/Developer/CoreSimulator/Volumes/tvOS_23L470/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 26.5.simruntime]
+watchOS 26.2 (26.2 - 23S303) - com.apple.CoreSimulator.SimRuntime.watchOS-26-2 [/Library/Developer/CoreSimulator/Volumes/watchOS_23S303/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.2.simruntime]
+watchOS 26.4 (26.4 - 23T240b) - com.apple.CoreSimulator.SimRuntime.watchOS-26-4 [/Library/Developer/CoreSimulator/Volumes/watchOS_23T240b/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.4.simruntime]
+watchOS 26.5 (26.5 - 23T570) - com.apple.CoreSimulator.SimRuntime.watchOS-26-5 [/Library/Developer/CoreSimulator/Volumes/watchOS_23T570/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.5.simruntime]
+visionOS 26.2 (26.2 - 23N301) - com.apple.CoreSimulator.SimRuntime.xrOS-26-2 [/Library/Developer/CoreSimulator/Volumes/xrOS_23N301/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.2.simruntime]
+visionOS 26.4 (26.4.1 - 23O249a) - com.apple.CoreSimulator.SimRuntime.xrOS-26-4 [/Library/Developer/CoreSimulator/Volumes/xrOS_23O249a/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.4.simruntime]
+visionOS 26.5 (26.5 - 23O470) - com.apple.CoreSimulator.SimRuntime.xrOS-26-5 [/Library/Developer/CoreSimulator/Volumes/xrOS_23O470/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.5.simruntime]
+== Devices ==
+-- iOS 26.2 (23C54) [/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime] --
+    iPhone 17 Pro (E532DC3C-15C7-4959-93EC-4FB8FC0D4585) (Shutdown) 
+    iPhone 17 Pro Max (FE35E0E6-E9D0-43D9-B622-8DC82794E7D8) (Shutdown) 
+    iPhone Air (16682C28-2453-4BAF-9691-5EC066D0EB9D) (Shutdown) 
+    iPhone 17 (8AE78EEB-4FA1-45F8-B224-9DD122CDDA18) (Shutdown) 
+    iPhone 16e (9BCEBB3C-0C28-41F3-AB47-A863C2F4A483) (Shutdown) 
+    iPad Pro 13-inch (M5) (B7280DEA-8D5A-496C-B84F-F991F229C2BA) (Shutdown) 
+    iPad Pro 11-inch (M5) (2897D55B-D852-4AE1-B583-58719982232E) (Shutdown) 
+    iPad mini (A17 Pro) (343DA99A-2BE9-4B14-ABDE-71E313ACE11F) (Shutdown) 
+    iPad (A16) (0BAF49C7-5DE3-4DE5-9503-7412C4D6B6D9) (Shutdown) 
+    iPad Air 13-inch (M3) (D2D091E3-4C6B-409F-B568-FF406E5AE898) (Shutdown) 
+    iPad Air 11-inch (M3) (DE5242E5-94C1-421C-8F4B-168FC0B70BB4) (Shutdown) 
+-- iOS 26.4 (23E254a) [/Library/Developer/CoreSimulator/Volumes/iOS_23E254a/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime] --
+    iPhone 17 Pro (74815C59-F2D8-41E2-BEEC-1E9FF785356A) (Shutdown) 
+    iPhone 17 Pro Max (20185151-E8A6-4B57-9FE6-C348195A2EB0) (Shutdown) 
+    iPhone 17e (0CB5E252-4DEF-4257-B57F-E18389ADE198) (Shutdown) 
+    iPhone Air (789839E7-CB1D-4DDE-8701-96FD8F0F6E4D) (Shutdown) 
+    iPhone 17 (6A1F4BAF-CA7C-40DC-94DF-F7EC156912F4) (Shutdown) 
+    iPad Pro 13-inch (M5) (DA68B69B-3108-4305-BDA3-B1FDAE162398) (Shutdown) 
+    iPad Pro 11-inch (M5) (411FBA9D-9BF5-44E5-A201-E88DF2BA7C73) (Shutdown) 
+    iPad mini (A17 Pro) (DF189F80-41F7-43C9-99E1-93BF2AFDA36F) (Shutdown) 
+    iPad Air 13-inch (M4) (5B1E02B2-F4CB-4D99-990C-10F6FEE8FA43) (Shutdown) 
+    iPad Air 11-inch (M4) (71EE1B96-899F-400E-ABEA-5035C295FC70) (Shutdown) 
+    iPad (A16) (1658FB41-C90F-4815-A05A-4DD5D1C9B9DE) (Shutdown) 
+-- iOS 26.5 (23F77) [/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime] --
+    iPhone 17 Pro (8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F) (Shutdown) 
+    iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914) (Booted) 
+    iPhone 17e (A1A70056-8531-4E08-904B-B405ED12AC34) (Shutdown) 
+    iPhone Air (6021438A-F2FE-4FAB-8823-F0743BA54C91) (Shutdown) 
+    iPhone 17 (2842ADE0-EA39-4B18-B79F-3874B9EB5ECE) (Shutdown) 
+    iPad Pro 13-inch (M5) (841ABD24-B6C9-421B-A1DA-AF75DFD7C874) (Shutdown) 
+    iPad Pro 11-inch (M5) (E52FF063-C6C6-41ED-ABC5-DCA85E02BEF5) (Shutdown) 
+    iPad mini (A17 Pro) (ED1E37F8-36C5-4898-8ABF-EE702F531759) (Shutdown) 
+    iPad Air 13-inch (M4) (509F0A29-898E-4AF4-9C04-5331C4B2EE30) (Shutdown) 
+    iPad Air 11-inch (M4) (BB674A5A-607E-47FD-9BFA-9830B6BE4534) (Shutdown) 
+    iPad (A16) (B162E23C-3E15-4C71-AEEE-BEE2161DE1D6) (Shutdown) 
+-- tvOS 26.2 (23K51) [/Library/Developer/CoreSimulator/Volumes/tvOS_23K51/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 26.2.simruntime] --
+    Apple TV 4K (3rd generation) (364ABF55-CA16-4EBD-8365-B6827691F757) (Shutdown) 
+    Apple TV 4K (3rd generation) (at 1080p) (F7120E12-A0A6-4377-B77F-A9AC3871542A) (Shutdown) 
+    Apple TV (0D87F63E-D0B1-43FC-A8F7-DB4B642103B7) (Shutdown) 
+-- tvOS 26.4 (23L243a) [/Library/Developer/CoreSimulator/Volumes/tvOS_23L243a/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 26.4.simruntime] --
+    Apple TV 4K (3rd generation) (84204823-1D25-4A43-8D19-F50DFC3262BE) (Shutdown) 
+    Apple TV 4K (3rd generation) (at 1080p) (84D4FCB3-D33F-43AE-AA99-31DF3B27B489) (Shutdown) 
+    Apple TV (001DC3A1-2C8D-4E66-99D1-8716E625A9CE) (Shutdown) 
+-- tvOS 26.5 (23L470) [/Library/Developer/CoreSimulator/Volumes/tvOS_23L470/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 26.5.simruntime] --
+    Apple TV 4K (3rd generation) (95CD96EE-68B0-4971-88A0-414F38900AD2) (Shutdown) 
+    Apple TV 4K (3rd generation) (at 1080p) (18322EC9-77B7-46B3-8A10-30FDCBA0F568) (Shutdown) 
+    Apple TV (7A6CA174-4025-45F2-BF39-69EDF07E0A3F) (Shutdown) 
+-- watchOS 26.2 (23S303) [/Library/Developer/CoreSimulator/Volumes/watchOS_23S303/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.2.simruntime] --
+    Apple Watch Series 11 (46mm) (A11C40F1-E571-4703-985B-F74EE299266D) (Shutdown) 
+    Apple Watch Series 11 (42mm) (AE1E450C-13DA-47B6-B154-F81A1B879A4F) (Shutdown) 
+    Apple Watch Ultra 3 (49mm) (2AE804E7-75FF-426A-8997-2300DD11BF0C) (Shutdown) 
+    Apple Watch SE 3 (44mm) (20A89377-1FF5-4B62-91A8-E6AB7EAC1FA4) (Shutdown) 
+    Apple Watch SE 3 (40mm) (32BF94B4-E561-42F4-9AE3-71291512D9A4) (Shutdown) 
+-- watchOS 26.4 (23T240b) [/Library/Developer/CoreSimulator/Volumes/watchOS_23T240b/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.4.simruntime] --
+    Apple Watch Series 11 (46mm) (8BB88600-2DD5-410A-8752-A307D5E11459) (Shutdown) 
+    Apple Watch Series 11 (42mm) (3A569CA6-0E52-482A-9F8B-9BB3C734511B) (Shutdown) 
+    Apple Watch Ultra 3 (49mm) (917DD030-EB81-4368-AA6C-1A9FC91AF1C3) (Shutdown) 
+    Apple Watch SE 3 (44mm) (AB41433B-B17A-4F25-B839-50569AE52486) (Shutdown) 
+    Apple Watch SE 3 (40mm) (C541F81E-83CD-4798-B00F-954AAC8E6F39) (Shutdown) 
+-- watchOS 26.5 (23T570) [/Library/Developer/CoreSimulator/Volumes/watchOS_23T570/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.5.simruntime] --
+    Apple Watch Series 11 (46mm) (B982F1AF-20A0-4635-A99D-684D00237B0F) (Shutdown) 
+    Apple Watch Series 11 (42mm) (FDBF649B-535F-4A70-9900-8DB4472E54EB) (Shutdown) 
+    Apple Watch Ultra 3 (49mm) (2FB3329A-A658-4930-8A43-35FA7C27485A) (Shutdown) 
+    Apple Watch SE 3 (44mm) (FD062120-EAC0-4A39-888F-5D021572AB39) (Shutdown) 
+    Apple Watch SE 3 (40mm) (79708234-3D6E-400F-A679-B1E818A7B138) (Shutdown) 
+-- visionOS 26.2 (23N301) [/Library/Developer/CoreSimulator/Volumes/xrOS_23N301/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.2.simruntime] --
+    Apple Vision Pro (0A8B5A05-473E-40AA-8581-CF4CA6507C93) (Shutdown) 
+-- visionOS 26.4 (23O249a) [/Library/Developer/CoreSimulator/Volumes/xrOS_23O249a/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.4.simruntime] --
+    Apple Vision Pro (A83AB5E7-599C-475B-AB87-E62E63AE27C9) (Shutdown) 
+-- visionOS 26.5 (23O470) [/Library/Developer/CoreSimulator/Volumes/xrOS_23O470/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.5.simruntime] --
+    Apple Vision Pro (7B5CA1FE-12DE-46A9-A94B-695C8B5A9EE3) (Shutdown) 
+== Device Pairs ==
+2B9F3F0F-AACD-4B47-862B-B7A15CE0F150 (active, disconnected)
+    Watch: Apple Watch Series 11 (46mm) (A11C40F1-E571-4703-985B-F74EE299266D) (Shutdown)
+    Phone: iPhone 17 Pro Max (FE35E0E6-E9D0-43D9-B622-8DC82794E7D8) (Shutdown)
+F72AD373-3F76-40E9-A278-6ADFCD2FA14D (active, disconnected)
+    Watch: Apple Watch Series 11 (42mm) (AE1E450C-13DA-47B6-B154-F81A1B879A4F) (Shutdown)
+    Phone: iPhone Air (16682C28-2453-4BAF-9691-5EC066D0EB9D) (Shutdown)
+3F4F0D45-862E-4234-ADF2-B48D449A9590 (active, disconnected)
+    Watch: Apple Watch Ultra 3 (49mm) (2AE804E7-75FF-426A-8997-2300DD11BF0C) (Shutdown)
+    Phone: iPhone 17 (8AE78EEB-4FA1-45F8-B224-9DD122CDDA18) (Shutdown)
+216F856B-03F1-4E78-AD8A-A4EBE3B5EE4E (active, disconnected)
+    Watch: Apple Watch Series 11 (46mm) (B982F1AF-20A0-4635-A99D-684D00237B0F) (Shutdown)
+    Phone: iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914) (Booted)
+35C958FC-412F-441C-A43B-BDD0EC1F9713 (active, disconnected)
+    Watch: Apple Watch Series 11 (42mm) (FDBF649B-535F-4A70-9900-8DB4472E54EB) (Shutdown)
+    Phone: iPhone Air (6021438A-F2FE-4FAB-8823-F0743BA54C91) (Shutdown)
+847A1233-D637-4712-8886-17BBCDAA36E5 (active, disconnected)
+    Watch: Apple Watch Ultra 3 (49mm) (2FB3329A-A658-4930-8A43-35FA7C27485A) (Shutdown)
+    Phone: iPhone 17 (2842ADE0-EA39-4B18-B79F-3874B9EB5ECE) (Shutdown)

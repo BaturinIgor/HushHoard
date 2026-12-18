@@ -1,0 +1,4 @@
+Dec 18 11:38:45 sjc22-bm210-24876946-6885-4456-bb04-710930119a61-AE9482CB0E1F bootlog[0]: BOOT_TIME 1797593925 0
+Dec 18 11:40:52 sjc22-bm210-24876946-6885-4456-bb04-710930119a61-AE9482CB0E1F syslogd[1799]: Configuration Notice:
+	ASL Module "com.apple.contacts.ContactsAutocomplete" claims selected messages.
+	Those messages may not appear in standard system log files or in the ASL database.

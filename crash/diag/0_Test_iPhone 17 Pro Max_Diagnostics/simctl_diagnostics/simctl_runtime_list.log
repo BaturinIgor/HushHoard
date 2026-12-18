@@ -1,0 +1,164 @@
+== Disk Images ==
+-- iOS --
+iOS 26.2 (23C54) - F859E70A-5C12-495F-8953-26515E6998D8
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/iOS_23C54
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/a257ee54b043b745017ba5ac3d89a9aa75b37a87.asset/AssetData/Restore/iOSSimulatorRuntime_Cryptex.dmg
+    Size: 9.7G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/a257ee54b043b745017ba5ac3d89a9aa75b37a87.asset/AssetData
+iOS 26.4.1 (23E254a) - 79899F70-CD39-4FEE-A9F7-67B0FAC1157D
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/iOS_23E254a
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/92508e530a9afee2fff4e0764451170bddc486ee.asset/AssetData/Restore/iOSSimulatorRuntime_Cryptex.dmg
+    Size: 9.9G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/iOS_23E254a/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/92508e530a9afee2fff4e0764451170bddc486ee.asset/AssetData
+iOS 26.5 (23F77) - 8801BE5A-FBD1-491E-AB28-D6DB4E32B726
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Last Used At: 2026-12-18 11:49:43 +0000
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/iOS_23F77
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/af14d04fa4f5b29c2471951b01491c6403eab68f.asset/AssetData/Restore/iOSSimulatorRuntime_Cryptex.dmg
+    Size: 9.9G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/af14d04fa4f5b29c2471951b01491c6403eab68f.asset/AssetData
+-- tvOS --
+tvOS 26.2 (23K51) - 8A60CD13-E42F-4FE3-BEA7-BBC667E7F131
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/tvOS_23K51
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime/a42d0e6c8e42481b01f0aad2b6846a53c3dec14f.asset/AssetData/Restore/AppleTVOSSimulatorRuntime_Cryptex.dmg
+    Size: 4.5G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/tvOS_23K51/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 26.2.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime/a42d0e6c8e42481b01f0aad2b6846a53c3dec14f.asset/AssetData
+tvOS 26.5 (23L470) - 209D4E3C-B58C-46E9-8C1F-A50EA03D8737
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/tvOS_23L470
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime/7b5e038b1833607f4d6a2e4358fa9ccb36160577.asset/AssetData/Restore/AppleTVOSSimulatorRuntime_Cryptex.dmg
+    Size: 4.7G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/tvOS_23L470/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 26.5.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime/7b5e038b1833607f4d6a2e4358fa9ccb36160577.asset/AssetData
+tvOS 26.4 (23L243a) - 42B37082-3D0F-4CDA-A125-061B1A67618C
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/tvOS_23L243a
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime/149c98450998425ea0c5a29962088453ff8d45d5.asset/AssetData/Restore/AppleTVOSSimulatorRuntime_Cryptex.dmg
+    Size: 4.7G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/tvOS_23L243a/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 26.4.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime/149c98450998425ea0c5a29962088453ff8d45d5.asset/AssetData
+-- watchOS --
+watchOS 26.2 (23S303) - 52250C75-DC8E-4772-BB66-02B4A6790F01
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/watchOS_23S303
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime/ff9afe561e34bb53c49e24f4a6ae05a2e597a659.asset/AssetData/Restore/WatchOSSimulatorRuntime_Cryptex.dmg
+    Size: 4.8G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/watchOS_23S303/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.2.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime/ff9afe561e34bb53c49e24f4a6ae05a2e597a659.asset/AssetData
+watchOS 26.5 (23T570) - AEE4E5D2-8353-47E2-A1A8-5849F1567D61
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/watchOS_23T570
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime/9abbe617b29829bb37df4be2a5bfd67f9af757e1.asset/AssetData/Restore/WatchOSSimulatorRuntime_Cryptex.dmg
+    Size: 4.9G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/watchOS_23T570/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.5.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime/9abbe617b29829bb37df4be2a5bfd67f9af757e1.asset/AssetData
+watchOS 26.4 (23T240b) - 24F0BD3E-6394-4D9A-932A-D2C67E025183
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/watchOS_23T240b
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime/a3335e50cc5aa3a213ea0fb776d8c79075763fcb.asset/AssetData/Restore/WatchOSSimulatorRuntime_Cryptex.dmg
+    Size: 4.9G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/watchOS_23T240b/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.4.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime/a3335e50cc5aa3a213ea0fb776d8c79075763fcb.asset/AssetData
+-- xrOS --
+xrOS 26.5 (23O470) - 91E3044D-83FA-4F0F-93D1-1B9DF657F890
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/xrOS_23O470
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_xrOSSimulatorRuntime/c87ba053fa993c1835e52757dea3bf12b783f76a.asset/AssetData/Restore/XROSSimulatorRuntime_Cryptex.dmg
+    Size: 8.7G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/xrOS_23O470/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.5.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_xrOSSimulatorRuntime/c87ba053fa993c1835e52757dea3bf12b783f76a.asset/AssetData
+xrOS 26.2 (23N301) - 23DE9782-1A7A-4A2E-8DCA-A2A2F420BA48
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/xrOS_23N301
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_xrOSSimulatorRuntime/398cfaf70d31ca74ee86b6daf05d99f5380ef493.asset/AssetData/Restore/XROSSimulatorRuntime_Cryptex.dmg
+    Size: 8.5G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/xrOS_23N301/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.2.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_xrOSSimulatorRuntime/398cfaf70d31ca74ee86b6daf05d99f5380ef493.asset/AssetData
+xrOS 26.4.1 (23O249a) - 9E5E88EC-EB36-46F0-B865-8CA93ABA668D
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/xrOS_23O249a
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_xrOSSimulatorRuntime/b88d9bbd45e1cdc5f2e7c8bc99c8b2f5ba820f8b.asset/AssetData/Restore/XROSSimulatorRuntime_Cryptex.dmg
+    Size: 8.7G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/xrOS_23O249a/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.4.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_xrOSSimulatorRuntime/b88d9bbd45e1cdc5f2e7c8bc99c8b2f5ba820f8b.asset/AssetData
+
+Total Disk Images: 12 (83.8G)

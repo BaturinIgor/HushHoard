@@ -1,0 +1,8 @@
+2026-12-18 11:40:44+0000 logd[1783]: libtrace_kic=0
+2026-12-18 11:40:44+0000 logd[1783]: _read_kernel_uuid calling _logd_uuiddb_harvest_kernel for 888212F6-7851-3F25-8FD0-BFA99ED83AF7
+2026-12-18 11:40:44+0000 logd[1783]: assertion failed: 25G342 23F77: logd + 83684 [4F34909B-3D61-3ACA-93FD-3FD49B5ACE02]: 0x2
+2026-12-18 11:40:44+0000 logd[1783]: assertion failed: 25G342 23F77: logd + 83684 [4F34909B-3D61-3ACA-93FD-3FD49B5ACE02]: 0x2
+2026-12-18 11:40:44+0000 logd[1783]: assertion failed: 25G342 23F77: logd + 83684 [4F34909B-3D61-3ACA-93FD-3FD49B5ACE02]: 0x2
+2026-12-18 11:40:45+0000 logd[1783]: starting realtime listener
+2026-12-18 11:40:45+0000 logd[1783]: realtime listener: started
+2026-12-18 11:45:50+0000 logd[1783]: Quarantined: /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/ApplePushService.framework/apsd

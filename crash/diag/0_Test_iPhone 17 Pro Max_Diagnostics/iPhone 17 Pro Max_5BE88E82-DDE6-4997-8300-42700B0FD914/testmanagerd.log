@@ -1,0 +1,26 @@
+11:52:47.566 xcodebuild[20022:58369] Sim iPhone 17 Pro Max: Unregistering for sim device notification with token 3
+11:52:47.567 xcodebuild[20022:58369] Calling -[SimDevice getenv:error:] for TESTMANAGERD_SIM_SOCK
+11:52:47.577 xcodebuild[20022:58369] Sim iPhone 17 Pro Max has testmanagerd socket at /private/var/tmp/com.apple.launchd.cbTtKV0CC3/com.apple.testmanagerd.unix-domain.socket
+11:52:47.577 xcodebuild[20022:58369] Validating test connection socket path (/private/var/tmp/com.apple.launchd.cbTtKV0CC3/com.apple.testmanagerd.unix-domain.socket)
+11:52:47.577 xcodebuild[20022:58369] Constructing transport for test connection socket
+11:52:47.577 xcodebuild[20022:58369] Connected socket 29 to testmanagerd for Sim iPhone 17 Pro Max
+11:52:47.582 xcodebuild[20022:58369] Initiating control session with IDE capabilities: <XCTCapabilities: 0xa6e968230>: {
+}
+11:52:58.562 xcodebuild[20022:58369] Got reply to control session initiation request (result:error): <XCTCapabilities: 0xa6e968250>: {
+    "authorize test session capability" = 1;
+    "automation mode" = 1;
+    "daemon container sandbox extension" = 1;
+    "initiate daemon control session capability" = 4;
+    "initiate test runner session capability" = 2;
+    "record UI interaction capability" = 2;
+    "recording events as source code" = 1;
+    "report crashes capability" = 1;
+    "request log archive capability" = 1;
+    "supports delayed attachment transfers" = 1;
+}: (null)
+11:52:58.586 xcodebuild[20022:58369] Requesting crash report collection for process names: xctest, SpringBoard, testmanagerd, backboardd, DTServiceHub, HushHoardTests, FrontBoard, runningboardd, debugserver, assertiond, HushHoard
+11:52:58.690 xcodebuild[20022:58359] Got reply to crash report collection request (error: (null))
+11:53:47.891 xcodebuild[20022:64716] Requesting authorization for pid 22468
+11:53:47.913 xcodebuild[20022:64943] Got reply to authorization request for pid 22468 (result:error): 1: (null)
+11:54:23.167 xcodebuild[20022:64943] Requesting authorization for pid 24159
+11:54:23.173 xcodebuild[20022:62087] Got reply to authorization request for pid 24159 (result:error): 1: (null)

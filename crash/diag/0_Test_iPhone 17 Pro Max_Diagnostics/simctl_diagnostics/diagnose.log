@@ -1,0 +1,15 @@
+Skipping '/Users/runner/Library/Logs/CoreSimulator/Simulator.log', file does not exist or is a directory
+Gathering device info for iOS 26.5 (23F77) - iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914)
+Gathering logarchive for iOS 26.5 (23F77) - iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914)
+Gathering launchd state for iOS 26.5 (23F77) - iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914)
+Gathering render server state for iOS 26.5 (23F77) - iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914)
+Gathering RunningBoard state for iOS 26.5 (23F77) - iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914)
+Gathering SharedWebCredentials state for iOS 26.5 (23F77) - iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914)
+Gathering Launch Services database for iOS 26.5 (23F77) - iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914)
+Gathering gmstool sysdiagnose for iOS 26.5 (23F77) - iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914)
+Gathering io enumerate for iOS 26.5 (23F77) - iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914)
+Gathering list of installed roots for iOS 26.5 (23F77) - iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914)
+Unable to run /usr/bin/darwinup: launch path not accessible
+Gathering host launchd state for iOS 26.5 (23F77) - iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914)
+Gathering device launchd bootstrap logs for iOS 26.5 (23F77) - iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914)
+Gathering logs for iOS 26.5 (23F77) - iPhone 17 Pro Max (5BE88E82-DDE6-4997-8300-42700B0FD914)
