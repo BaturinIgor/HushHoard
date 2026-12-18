@@ -1,0 +1,24 @@
+12:13:18.533 xcodebuild[13338:44253] Sim iPhone 17 Pro Max: Unregistering for sim device notification with token 3
+12:13:18.620 xcodebuild[13338:44253] Calling -[SimDevice getenv:error:] for TESTMANAGERD_SIM_SOCK
+12:13:18.774 xcodebuild[13338:44253] Sim iPhone 17 Pro Max has testmanagerd socket at /private/var/tmp/com.apple.launchd.8g4yKVivtS/com.apple.testmanagerd.unix-domain.socket
+12:13:18.774 xcodebuild[13338:44253] Validating test connection socket path (/private/var/tmp/com.apple.launchd.8g4yKVivtS/com.apple.testmanagerd.unix-domain.socket)
+12:13:18.774 xcodebuild[13338:44253] Constructing transport for test connection socket
+12:13:18.775 xcodebuild[13338:44253] Connected socket 30 to testmanagerd for Sim iPhone 17 Pro Max
+12:13:19.429 xcodebuild[13338:44253] Initiating control session with IDE capabilities: <XCTCapabilities: 0xb05e755e0>: {
+}
+12:13:20.619 xcodebuild[13338:44253] Got reply to control session initiation request (result:error): <XCTCapabilities: 0xb05e756f0>: {
+    "authorize test session capability" = 1;
+    "automation mode" = 1;
+    "daemon container sandbox extension" = 1;
+    "initiate daemon control session capability" = 4;
+    "initiate test runner session capability" = 2;
+    "record UI interaction capability" = 2;
+    "recording events as source code" = 1;
+    "report crashes capability" = 1;
+    "request log archive capability" = 1;
+    "supports delayed attachment transfers" = 1;
+}: (null)
+12:13:20.639 xcodebuild[13338:44253] Requesting crash report collection for process names: FrontBoard, assertiond, HushHoard, debugserver, HushHoardTests, backboardd, runningboardd, SpringBoard, testmanagerd, DTServiceHub, xctest
+12:13:21.579 xcodebuild[13338:44553] Got reply to crash report collection request (error: (null))
+12:14:34.225 xcodebuild[13338:46656] Requesting authorization for pid 16455
+12:14:34.243 xcodebuild[13338:46656] Got reply to authorization request for pid 16455 (result:error): 1: (null)

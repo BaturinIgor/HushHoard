@@ -1,0 +1,600 @@
+2026-12-18 12:18:52.006 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2bde0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:18:54.273 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef28280> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:18:57.722 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef28460> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:01.141 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2b160> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:01.208 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95c80>
+2026-12-18 12:19:01.209 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:19:01.209 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:19:01.209 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef10460>
+2026-12-18 12:19:01.218 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef10460>
+2026-12-18 12:19:01.218 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca0cc0>: taskID = 39, taskName = GDTCCTUploader-upload, creationTime = 1199 (elapsed = 0).
+2026-12-18 12:19:01.219 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 39
+2026-12-18 12:19:01.219 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending task with identifier 39 and description: <_UIBackgroundTaskInfo: 0x10eca0cc0>: taskID = 39, taskName = GDTCCTUploader-upload, creationTime = 1199 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95f40>
+2026-12-18 12:19:01.219 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef10460> (used by background task with identifier 39: <_UIBackgroundTaskInfo: 0x10eca0cc0>: taskID = 39, taskName = GDTCCTUploader-upload, creationTime = 1199 (elapsed = 0))
+2026-12-18 12:19:01.219 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef10460> for task identifier: 39
+2026-12-18 12:19:01.220 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed941c0>
+2026-12-18 12:19:01.221 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:19:01.222 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:19:01.222 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef10460>
+2026-12-18 12:19:01.226 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef10460>
+2026-12-18 12:19:01.227 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca0cc0>: taskID = 40, taskName = GDTCCTUploader-upload, creationTime = 1199 (elapsed = 0).
+2026-12-18 12:19:01.234 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 40
+2026-12-18 12:19:01.234 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending task with identifier 40 and description: <_UIBackgroundTaskInfo: 0x10eca0cc0>: taskID = 40, taskName = GDTCCTUploader-upload, creationTime = 1199 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed96d00>
+2026-12-18 12:19:01.234 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef10460> (used by background task with identifier 40: <_UIBackgroundTaskInfo: 0x10eca0cc0>: taskID = 40, taskName = GDTCCTUploader-upload, creationTime = 1199 (elapsed = 0))
+2026-12-18 12:19:01.234 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef10460> for task identifier: 40
+2026-12-18 12:19:01.234 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95c80>
+2026-12-18 12:19:01.234 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:19:01.234 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:19:01.235 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef10460>
+2026-12-18 12:19:01.236 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef10460>
+2026-12-18 12:19:01.236 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca0cc0>: taskID = 41, taskName = GDTCCTUploader-upload, creationTime = 1199 (elapsed = 0).
+2026-12-18 12:19:01.237 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 41
+2026-12-18 12:19:01.237 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending task with identifier 41 and description: <_UIBackgroundTaskInfo: 0x10eca0cc0>: taskID = 41, taskName = GDTCCTUploader-upload, creationTime = 1199 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed96c80>
+2026-12-18 12:19:01.237 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef10460> (used by background task with identifier 41: <_UIBackgroundTaskInfo: 0x10eca0cc0>: taskID = 41, taskName = GDTCCTUploader-upload, creationTime = 1199 (elapsed = 0))
+2026-12-18 12:19:01.237 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef10460> for task identifier: 41
+2026-12-18 12:19:01.238 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed94980>
+2026-12-18 12:19:01.238 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:19:01.238 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:19:01.242 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef10460>
+2026-12-18 12:19:01.244 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef10460>
+2026-12-18 12:19:01.244 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca0cc0>: taskID = 42, taskName = GDTCCTUploader-upload, creationTime = 1199 (elapsed = 0).
+2026-12-18 12:19:01.247 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 42
+2026-12-18 12:19:01.247 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending task with identifier 42 and description: <_UIBackgroundTaskInfo: 0x10eca0cc0>: taskID = 42, taskName = GDTCCTUploader-upload, creationTime = 1199 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed96340>
+2026-12-18 12:19:01.247 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef10460> (used by background task with identifier 42: <_UIBackgroundTaskInfo: 0x10eca0cc0>: taskID = 42, taskName = GDTCCTUploader-upload, creationTime = 1199 (elapsed = 0))
+2026-12-18 12:19:01.247 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef10460> for task identifier: 42
+2026-12-18 12:19:08.023 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef29180> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:11.476 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef286e0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:13.738 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef281e0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:17.142 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef28c80> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:20.557 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef29c20> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:23.994 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef28aa0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:25.146 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2ada0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:26.291 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2b0c0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:27.394 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef28aa0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:28.523 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2ac60> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:29.660 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef29d60> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:31.256 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed94680>
+2026-12-18 12:19:31.256 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:19:31.256 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:19:31.257 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef10230>
+2026-12-18 12:19:31.276 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef10230>
+2026-12-18 12:19:31.276 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca3e80>: taskID = 43, taskName = GDTCCTUploader-upload, creationTime = 1229 (elapsed = 0).
+2026-12-18 12:19:31.280 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 43
+2026-12-18 12:19:31.280 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending task with identifier 43 and description: <_UIBackgroundTaskInfo: 0x10eca3e80>: taskID = 43, taskName = GDTCCTUploader-upload, creationTime = 1229 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed94a00>
+2026-12-18 12:19:31.280 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef10230> (used by background task with identifier 43: <_UIBackgroundTaskInfo: 0x10eca3e80>: taskID = 43, taskName = GDTCCTUploader-upload, creationTime = 1229 (elapsed = 0))
+2026-12-18 12:19:31.281 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef10230> for task identifier: 43
+2026-12-18 12:19:31.281 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed97fc0>
+2026-12-18 12:19:31.281 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:19:31.281 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:19:31.281 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef10230>
+2026-12-18 12:19:31.283 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef10230>
+2026-12-18 12:19:31.283 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca3e80>: taskID = 44, taskName = GDTCCTUploader-upload, creationTime = 1229 (elapsed = 0).
+2026-12-18 12:19:31.284 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 44
+2026-12-18 12:19:31.284 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending task with identifier 44 and description: <_UIBackgroundTaskInfo: 0x10eca3e80>: taskID = 44, taskName = GDTCCTUploader-upload, creationTime = 1229 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95640>
+2026-12-18 12:19:31.284 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef10230> (used by background task with identifier 44: <_UIBackgroundTaskInfo: 0x10eca3e80>: taskID = 44, taskName = GDTCCTUploader-upload, creationTime = 1229 (elapsed = 0))
+2026-12-18 12:19:31.284 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef10230> for task identifier: 44
+2026-12-18 12:19:31.284 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed94300>
+2026-12-18 12:19:31.284 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:19:31.284 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:19:31.284 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef10230>
+2026-12-18 12:19:31.286 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef10230>
+2026-12-18 12:19:31.287 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca07c0>: taskID = 45, taskName = GDTCCTUploader-upload, creationTime = 1229 (elapsed = 0).
+2026-12-18 12:19:31.292 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 45
+2026-12-18 12:19:31.293 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95b80>
+2026-12-18 12:19:31.293 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x10ef10230>
+2026-12-18 12:19:31.293 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef10230>
+2026-12-18 12:19:31.293 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending task with identifier 45 and description: <_UIBackgroundTaskInfo: 0x10eca07c0>: taskID = 45, taskName = GDTCCTUploader-upload, creationTime = 1229 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95640>
+2026-12-18 12:19:31.294 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef10230> (used by background task with identifier 45: <_UIBackgroundTaskInfo: 0x10eca07c0>: taskID = 45, taskName = GDTCCTUploader-upload, creationTime = 1229 (elapsed = 0))
+2026-12-18 12:19:31.294 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca02c0>: taskID = 46, taskName = GDTCCTUploader-upload, creationTime = 1229 (elapsed = 0).
+2026-12-18 12:19:31.296 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 46
+2026-12-18 12:19:31.296 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending task with identifier 46 and description: <_UIBackgroundTaskInfo: 0x10eca02c0>: taskID = 46, taskName = GDTCCTUploader-upload, creationTime = 1229 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed94c00>
+2026-12-18 12:19:31.296 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef10230> (used by background task with identifier 46: <_UIBackgroundTaskInfo: 0x10eca02c0>: taskID = 46, taskName = GDTCCTUploader-upload, creationTime = 1229 (elapsed = 0))
+2026-12-18 12:19:31.296 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef10230> for task identifier: 46
+2026-12-18 12:19:34.258 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef28d20> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:35.376 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2a760> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:35.417 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef29180> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:48.027 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef280a0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:51.480 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef285a0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:55.032 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2a6c0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:57.307 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2b160> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:19:59.574 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef283c0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:01.205 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed96dc0>
+2026-12-18 12:20:01.205 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:20:01.205 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:20:01.206 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef11e50>
+2026-12-18 12:20:01.210 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef11e50>
+2026-12-18 12:20:01.210 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca2b40>: taskID = 47, taskName = GDTCCTUploader-upload, creationTime = 1259 (elapsed = 0).
+2026-12-18 12:20:01.212 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 47
+2026-12-18 12:20:01.212 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending task with identifier 47 and description: <_UIBackgroundTaskInfo: 0x10eca2b40>: taskID = 47, taskName = GDTCCTUploader-upload, creationTime = 1259 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed96480>
+2026-12-18 12:20:01.212 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef11e50> (used by background task with identifier 47: <_UIBackgroundTaskInfo: 0x10eca2b40>: taskID = 47, taskName = GDTCCTUploader-upload, creationTime = 1259 (elapsed = 0))
+2026-12-18 12:20:01.212 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef11e50> for task identifier: 47
+2026-12-18 12:20:01.212 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed97700>
+2026-12-18 12:20:01.213 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:20:01.213 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:20:01.213 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef11e50>
+2026-12-18 12:20:01.215 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef11e50>
+2026-12-18 12:20:01.215 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca2b40>: taskID = 48, taskName = GDTCCTUploader-upload, creationTime = 1259 (elapsed = 0).
+2026-12-18 12:20:01.216 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 48
+2026-12-18 12:20:01.216 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending task with identifier 48 and description: <_UIBackgroundTaskInfo: 0x10eca2b40>: taskID = 48, taskName = GDTCCTUploader-upload, creationTime = 1259 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed96480>
+2026-12-18 12:20:01.216 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef11e50> (used by background task with identifier 48: <_UIBackgroundTaskInfo: 0x10eca2b40>: taskID = 48, taskName = GDTCCTUploader-upload, creationTime = 1259 (elapsed = 0))
+2026-12-18 12:20:01.216 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef11e50> for task identifier: 48
+2026-12-18 12:20:01.216 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed96dc0>
+2026-12-18 12:20:01.216 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:20:01.216 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:20:01.217 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef11e50>
+2026-12-18 12:20:01.218 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef11e50>
+2026-12-18 12:20:01.218 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca2b40>: taskID = 49, taskName = GDTCCTUploader-upload, creationTime = 1259 (elapsed = 0).
+2026-12-18 12:20:01.219 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 49
+2026-12-18 12:20:01.219 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending task with identifier 49 and description: <_UIBackgroundTaskInfo: 0x10eca2b40>: taskID = 49, taskName = GDTCCTUploader-upload, creationTime = 1259 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed94e40>
+2026-12-18 12:20:01.219 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef11e50> (used by background task with identifier 49: <_UIBackgroundTaskInfo: 0x10eca2b40>: taskID = 49, taskName = GDTCCTUploader-upload, creationTime = 1259 (elapsed = 0))
+2026-12-18 12:20:01.219 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef11e50> for task identifier: 49
+2026-12-18 12:20:01.219 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed97700>
+2026-12-18 12:20:01.219 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:20:01.219 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:20:01.219 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef11e50>
+2026-12-18 12:20:01.222 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef11e50>
+2026-12-18 12:20:01.222 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca2b40>: taskID = 50, taskName = GDTCCTUploader-upload, creationTime = 1259 (elapsed = 0).
+2026-12-18 12:20:01.222 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 50
+2026-12-18 12:20:01.222 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending task with identifier 50 and description: <_UIBackgroundTaskInfo: 0x10eca2b40>: taskID = 50, taskName = GDTCCTUploader-upload, creationTime = 1259 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed94a00>
+2026-12-18 12:20:01.222 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef11e50> (used by background task with identifier 50: <_UIBackgroundTaskInfo: 0x10eca2b40>: taskID = 50, taskName = GDTCCTUploader-upload, creationTime = 1259 (elapsed = 0))
+2026-12-18 12:20:01.222 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef11e50> for task identifier: 50
+2026-12-18 12:20:01.809 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef28280> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:07.495 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2a580> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:09.773 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2b8e0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:14.307 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2abc0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:16.611 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2b160> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:18.855 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef29c20> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:19.957 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef28820> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:21.101 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2a580> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:22.210 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef297c0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:23.322 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2a620> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:27.856 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef29860> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:28.959 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2aa80> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:29.001 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef28dc0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:31.245 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95340>
+2026-12-18 12:20:31.247 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:20:31.247 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:20:31.247 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef11e00>
+2026-12-18 12:20:31.255 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef11e00>
+2026-12-18 12:20:31.255 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef26c40>: taskID = 51, taskName = GDTCCTUploader-upload, creationTime = 1289 (elapsed = 0).
+2026-12-18 12:20:31.262 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 51
+2026-12-18 12:20:31.262 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending task with identifier 51 and description: <_UIBackgroundTaskInfo: 0x10ef26c40>: taskID = 51, taskName = GDTCCTUploader-upload, creationTime = 1289 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed94280>
+2026-12-18 12:20:31.262 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef11e00> (used by background task with identifier 51: <_UIBackgroundTaskInfo: 0x10ef26c40>: taskID = 51, taskName = GDTCCTUploader-upload, creationTime = 1289 (elapsed = 0))
+2026-12-18 12:20:31.262 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef11e00> for task identifier: 51
+2026-12-18 12:20:31.262 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95900>
+2026-12-18 12:20:31.263 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:20:31.263 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:20:31.263 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef11e00>
+2026-12-18 12:20:31.267 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef11e00>
+2026-12-18 12:20:31.267 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef26c40>: taskID = 52, taskName = GDTCCTUploader-upload, creationTime = 1289 (elapsed = 0).
+2026-12-18 12:20:31.269 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 52
+2026-12-18 12:20:31.269 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending task with identifier 52 and description: <_UIBackgroundTaskInfo: 0x10ef26c40>: taskID = 52, taskName = GDTCCTUploader-upload, creationTime = 1289 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed96640>
+2026-12-18 12:20:31.269 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef11e00> (used by background task with identifier 52: <_UIBackgroundTaskInfo: 0x10ef26c40>: taskID = 52, taskName = GDTCCTUploader-upload, creationTime = 1289 (elapsed = 0))
+2026-12-18 12:20:31.269 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef11e00> for task identifier: 52
+2026-12-18 12:20:31.269 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95340>
+2026-12-18 12:20:31.269 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:20:31.269 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:20:31.270 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef11e00>
+2026-12-18 12:20:31.272 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef11e00>
+2026-12-18 12:20:31.272 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef26c40>: taskID = 53, taskName = GDTCCTUploader-upload, creationTime = 1289 (elapsed = 0).
+2026-12-18 12:20:31.275 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 53
+2026-12-18 12:20:31.281 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed959c0>
+2026-12-18 12:20:31.281 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x10ef11e00>
+2026-12-18 12:20:31.281 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef11e00>
+2026-12-18 12:20:31.281 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef25200>: taskID = 54, taskName = GDTCCTUploader-upload, creationTime = 1289 (elapsed = 0).
+2026-12-18 12:20:31.283 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending task with identifier 53 and description: <_UIBackgroundTaskInfo: 0x10ef26c40>: taskID = 53, taskName = GDTCCTUploader-upload, creationTime = 1289 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed94e40>
+2026-12-18 12:20:31.286 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef11e00> (used by background task with identifier 53: <_UIBackgroundTaskInfo: 0x10ef26c40>: taskID = 53, taskName = GDTCCTUploader-upload, creationTime = 1289 (elapsed = 0))
+2026-12-18 12:20:31.310 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 54
+2026-12-18 12:20:31.311 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending task with identifier 54 and description: <_UIBackgroundTaskInfo: 0x10ef25200>: taskID = 54, taskName = GDTCCTUploader-upload, creationTime = 1289 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95480>
+2026-12-18 12:20:31.311 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef11e00> (used by background task with identifier 54: <_UIBackgroundTaskInfo: 0x10ef25200>: taskID = 54, taskName = GDTCCTUploader-upload, creationTime = 1289 (elapsed = 0))
+2026-12-18 12:20:31.311 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef11e00> for task identifier: 54
+2026-12-18 12:20:45.210 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ecab200> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:54.375 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ecabe80> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:55.500 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ecabd40> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:56.623 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ecaa1c0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:20:58.892 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10eca83c0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:01.208 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10eca9540> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:01.209 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95e40>
+2026-12-18 12:21:01.211 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:21:01.211 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:21:01.212 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef124e0>
+2026-12-18 12:21:01.221 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef124e0>
+2026-12-18 12:21:01.221 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef25280>: taskID = 55, taskName = GDTCCTUploader-upload, creationTime = 1319 (elapsed = 0).
+2026-12-18 12:21:01.223 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 55
+2026-12-18 12:21:01.224 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending task with identifier 55 and description: <_UIBackgroundTaskInfo: 0x10ef25280>: taskID = 55, taskName = GDTCCTUploader-upload, creationTime = 1319 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95d00>
+2026-12-18 12:21:01.224 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef124e0> (used by background task with identifier 55: <_UIBackgroundTaskInfo: 0x10ef25280>: taskID = 55, taskName = GDTCCTUploader-upload, creationTime = 1319 (elapsed = 0))
+2026-12-18 12:21:01.224 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef124e0> for task identifier: 55
+2026-12-18 12:21:01.224 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed97c00>
+2026-12-18 12:21:01.224 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:21:01.226 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:21:01.226 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef124e0>
+2026-12-18 12:21:01.228 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef124e0>
+2026-12-18 12:21:01.228 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef25280>: taskID = 56, taskName = GDTCCTUploader-upload, creationTime = 1319 (elapsed = 0).
+2026-12-18 12:21:01.229 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 56
+2026-12-18 12:21:01.229 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending task with identifier 56 and description: <_UIBackgroundTaskInfo: 0x10ef25280>: taskID = 56, taskName = GDTCCTUploader-upload, creationTime = 1319 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95d00>
+2026-12-18 12:21:01.229 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef124e0> (used by background task with identifier 56: <_UIBackgroundTaskInfo: 0x10ef25280>: taskID = 56, taskName = GDTCCTUploader-upload, creationTime = 1319 (elapsed = 0))
+2026-12-18 12:21:01.229 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef124e0> for task identifier: 56
+2026-12-18 12:21:01.230 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95e40>
+2026-12-18 12:21:01.230 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:21:01.230 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:21:01.230 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef124e0>
+2026-12-18 12:21:01.233 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef124e0>
+2026-12-18 12:21:01.234 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef25280>: taskID = 57, taskName = GDTCCTUploader-upload, creationTime = 1319 (elapsed = 0).
+2026-12-18 12:21:01.235 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 57
+2026-12-18 12:21:01.236 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending task with identifier 57 and description: <_UIBackgroundTaskInfo: 0x10ef25280>: taskID = 57, taskName = GDTCCTUploader-upload, creationTime = 1319 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed94080>
+2026-12-18 12:21:01.236 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef124e0> (used by background task with identifier 57: <_UIBackgroundTaskInfo: 0x10ef25280>: taskID = 57, taskName = GDTCCTUploader-upload, creationTime = 1319 (elapsed = 0))
+2026-12-18 12:21:01.236 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef124e0> for task identifier: 57
+2026-12-18 12:21:01.236 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed96640>
+2026-12-18 12:21:01.237 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:21:01.237 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:21:01.237 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef124e0>
+2026-12-18 12:21:01.239 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef124e0>
+2026-12-18 12:21:01.239 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef25280>: taskID = 58, taskName = GDTCCTUploader-upload, creationTime = 1319 (elapsed = 0).
+2026-12-18 12:21:01.244 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 58
+2026-12-18 12:21:01.244 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending task with identifier 58 and description: <_UIBackgroundTaskInfo: 0x10ef25280>: taskID = 58, taskName = GDTCCTUploader-upload, creationTime = 1319 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed94080>
+2026-12-18 12:21:01.244 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef124e0> (used by background task with identifier 58: <_UIBackgroundTaskInfo: 0x10ef25280>: taskID = 58, taskName = GDTCCTUploader-upload, creationTime = 1319 (elapsed = 0))
+2026-12-18 12:21:01.245 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef124e0> for task identifier: 58
+2026-12-18 12:21:03.472 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10eca9720> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:07.989 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10eca8140> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:09.111 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10eca9a40> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:09.143 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ecaa6c0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:25.223 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10eca8460> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:27.458 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ecab660> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:28.605 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10eca90e0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:29.724 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ecaa3a0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:31.206 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95d00>
+2026-12-18 12:21:31.206 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:21:31.206 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:21:31.207 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef12300>
+2026-12-18 12:21:31.210 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef12300>
+2026-12-18 12:21:31.210 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca3d80>: taskID = 59, taskName = GDTCCTUploader-upload, creationTime = 1349 (elapsed = 0).
+2026-12-18 12:21:31.217 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 59
+2026-12-18 12:21:31.217 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending task with identifier 59 and description: <_UIBackgroundTaskInfo: 0x10eca3d80>: taskID = 59, taskName = GDTCCTUploader-upload, creationTime = 1349 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed94980>
+2026-12-18 12:21:31.217 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef12300> (used by background task with identifier 59: <_UIBackgroundTaskInfo: 0x10eca3d80>: taskID = 59, taskName = GDTCCTUploader-upload, creationTime = 1349 (elapsed = 0))
+2026-12-18 12:21:31.217 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef12300> for task identifier: 59
+2026-12-18 12:21:31.218 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95140>
+2026-12-18 12:21:31.218 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:21:31.218 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:21:31.218 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef12300>
+2026-12-18 12:21:31.221 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef12300>
+2026-12-18 12:21:31.221 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca3d80>: taskID = 60, taskName = GDTCCTUploader-upload, creationTime = 1349 (elapsed = 0).
+2026-12-18 12:21:31.222 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 60
+2026-12-18 12:21:31.222 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending task with identifier 60 and description: <_UIBackgroundTaskInfo: 0x10eca3d80>: taskID = 60, taskName = GDTCCTUploader-upload, creationTime = 1349 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed94dc0>
+2026-12-18 12:21:31.222 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef12300> (used by background task with identifier 60: <_UIBackgroundTaskInfo: 0x10eca3d80>: taskID = 60, taskName = GDTCCTUploader-upload, creationTime = 1349 (elapsed = 0))
+2026-12-18 12:21:31.222 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef12300> for task identifier: 60
+2026-12-18 12:21:31.222 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95d00>
+2026-12-18 12:21:31.226 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:21:31.226 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:21:31.226 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef12300>
+2026-12-18 12:21:31.227 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef12300>
+2026-12-18 12:21:31.227 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca3d80>: taskID = 61, taskName = GDTCCTUploader-upload, creationTime = 1349 (elapsed = 0).
+2026-12-18 12:21:31.228 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 61
+2026-12-18 12:21:31.229 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending task with identifier 61 and description: <_UIBackgroundTaskInfo: 0x10eca3d80>: taskID = 61, taskName = GDTCCTUploader-upload, creationTime = 1349 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed96f80>
+2026-12-18 12:21:31.229 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef12300> (used by background task with identifier 61: <_UIBackgroundTaskInfo: 0x10eca3d80>: taskID = 61, taskName = GDTCCTUploader-upload, creationTime = 1349 (elapsed = 0))
+2026-12-18 12:21:31.229 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef12300> for task identifier: 61
+2026-12-18 12:21:31.229 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95140>
+2026-12-18 12:21:31.229 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:21:31.229 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:21:31.230 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef12300>
+2026-12-18 12:21:31.232 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef12300>
+2026-12-18 12:21:31.232 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca3d80>: taskID = 62, taskName = GDTCCTUploader-upload, creationTime = 1349 (elapsed = 0).
+2026-12-18 12:21:31.233 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 62
+2026-12-18 12:21:31.233 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Ending task with identifier 62 and description: <_UIBackgroundTaskInfo: 0x10eca3d80>: taskID = 62, taskName = GDTCCTUploader-upload, creationTime = 1349 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed976c0>
+2026-12-18 12:21:31.233 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef12300> (used by background task with identifier 62: <_UIBackgroundTaskInfo: 0x10eca3d80>: taskID = 62, taskName = GDTCCTUploader-upload, creationTime = 1349 (elapsed = 0))
+2026-12-18 12:21:31.233 Df HushHoard[16455:cda3] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef12300> for task identifier: 62
+2026-12-18 12:21:35.424 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ecaa6c0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:38.878 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10eca9f40> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:43.390 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ecaa6c0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:44.522 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10eca81e0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:45.657 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ecab5c0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:46.790 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10e7c3980> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:47.938 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10eca8000> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:49.043 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10e7c1b80> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:50.191 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10eca99a0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:21:50.223 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ecabd40> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:22:01.206 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed96c40>
+2026-12-18 12:22:01.214 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:22:01.214 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:22:01.214 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef113b0>
+2026-12-18 12:22:01.218 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef113b0>
+2026-12-18 12:22:01.218 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef243c0>: taskID = 63, taskName = GDTCCTUploader-upload, creationTime = 1379 (elapsed = 0).
+2026-12-18 12:22:01.220 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 63
+2026-12-18 12:22:01.221 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed965c0>
+2026-12-18 12:22:01.221 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x10ef113b0>
+2026-12-18 12:22:01.221 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef113b0>
+2026-12-18 12:22:01.221 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef273c0>: taskID = 64, taskName = GDTCCTUploader-upload, creationTime = 1379 (elapsed = 0).
+2026-12-18 12:22:01.221 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending task with identifier 63 and description: <_UIBackgroundTaskInfo: 0x10ef243c0>: taskID = 63, taskName = GDTCCTUploader-upload, creationTime = 1379 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed943c0>
+2026-12-18 12:22:01.222 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef113b0> (used by background task with identifier 63: <_UIBackgroundTaskInfo: 0x10ef243c0>: taskID = 63, taskName = GDTCCTUploader-upload, creationTime = 1379 (elapsed = 0))
+2026-12-18 12:22:01.223 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 64
+2026-12-18 12:22:01.223 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending task with identifier 64 and description: <_UIBackgroundTaskInfo: 0x10ef273c0>: taskID = 64, taskName = GDTCCTUploader-upload, creationTime = 1379 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed97fc0>
+2026-12-18 12:22:01.223 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef113b0> (used by background task with identifier 64: <_UIBackgroundTaskInfo: 0x10ef273c0>: taskID = 64, taskName = GDTCCTUploader-upload, creationTime = 1379 (elapsed = 0))
+2026-12-18 12:22:01.223 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef113b0> for task identifier: 64
+2026-12-18 12:22:01.223 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed965c0>
+2026-12-18 12:22:01.226 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:22:01.226 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:22:01.227 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef113b0>
+2026-12-18 12:22:01.230 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef113b0>
+2026-12-18 12:22:01.231 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef273c0>: taskID = 65, taskName = GDTCCTUploader-upload, creationTime = 1379 (elapsed = 0).
+2026-12-18 12:22:01.232 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 65
+2026-12-18 12:22:01.232 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending task with identifier 65 and description: <_UIBackgroundTaskInfo: 0x10ef273c0>: taskID = 65, taskName = GDTCCTUploader-upload, creationTime = 1379 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed958c0>
+2026-12-18 12:22:01.232 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef113b0> (used by background task with identifier 65: <_UIBackgroundTaskInfo: 0x10ef273c0>: taskID = 65, taskName = GDTCCTUploader-upload, creationTime = 1379 (elapsed = 0))
+2026-12-18 12:22:01.232 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef113b0> for task identifier: 65
+2026-12-18 12:22:01.232 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed97fc0>
+2026-12-18 12:22:01.232 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:22:01.232 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:22:01.233 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef113b0>
+2026-12-18 12:22:01.234 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef113b0>
+2026-12-18 12:22:01.234 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef273c0>: taskID = 66, taskName = GDTCCTUploader-upload, creationTime = 1379 (elapsed = 0).
+2026-12-18 12:22:01.236 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 66
+2026-12-18 12:22:01.237 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending task with identifier 66 and description: <_UIBackgroundTaskInfo: 0x10ef273c0>: taskID = 66, taskName = GDTCCTUploader-upload, creationTime = 1379 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed94e40>
+2026-12-18 12:22:01.237 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef113b0> (used by background task with identifier 66: <_UIBackgroundTaskInfo: 0x10ef273c0>: taskID = 66, taskName = GDTCCTUploader-upload, creationTime = 1379 (elapsed = 0))
+2026-12-18 12:22:01.237 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef113b0> for task identifier: 66
+2026-12-18 12:22:01.541 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ecaae40> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:22:03.777 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ecabca0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:22:06.078 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10eca8c80> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:22:10.589 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ecaaee0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:22:12.857 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10eca8640> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:22:31.205 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed94680>
+2026-12-18 12:22:31.206 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:22:31.206 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:22:31.206 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef12210>
+2026-12-18 12:22:31.211 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef12210>
+2026-12-18 12:22:31.211 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef27380>: taskID = 67, taskName = GDTCCTUploader-upload, creationTime = 1409 (elapsed = 0).
+2026-12-18 12:22:31.212 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 67
+2026-12-18 12:22:31.212 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed94d40>
+2026-12-18 12:22:31.212 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending task with identifier 67 and description: <_UIBackgroundTaskInfo: 0x10ef27380>: taskID = 67, taskName = GDTCCTUploader-upload, creationTime = 1409 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed97fc0>
+2026-12-18 12:22:31.213 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef12210> (used by background task with identifier 67: <_UIBackgroundTaskInfo: 0x10ef27380>: taskID = 67, taskName = GDTCCTUploader-upload, creationTime = 1409 (elapsed = 0))
+2026-12-18 12:22:31.213 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef12210> for task identifier: 67
+2026-12-18 12:22:31.213 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:22:31.213 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:22:31.213 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef12210>
+2026-12-18 12:22:31.215 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef12210>
+2026-12-18 12:22:31.215 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef27380>: taskID = 68, taskName = GDTCCTUploader-upload, creationTime = 1409 (elapsed = 0).
+2026-12-18 12:22:31.215 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 68
+2026-12-18 12:22:31.215 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending task with identifier 68 and description: <_UIBackgroundTaskInfo: 0x10ef27380>: taskID = 68, taskName = GDTCCTUploader-upload, creationTime = 1409 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed97fc0>
+2026-12-18 12:22:31.215 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed97140>
+2026-12-18 12:22:31.216 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef12210> (used by background task with identifier 68: <_UIBackgroundTaskInfo: 0x10ef27380>: taskID = 68, taskName = GDTCCTUploader-upload, creationTime = 1409 (elapsed = 0))
+2026-12-18 12:22:31.216 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef12210> for task identifier: 68
+2026-12-18 12:22:31.216 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:22:31.216 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:22:31.216 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef12210>
+2026-12-18 12:22:31.217 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef12210>
+2026-12-18 12:22:31.217 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef27380>: taskID = 69, taskName = GDTCCTUploader-upload, creationTime = 1409 (elapsed = 0).
+2026-12-18 12:22:31.218 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 69
+2026-12-18 12:22:31.218 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending task with identifier 69 and description: <_UIBackgroundTaskInfo: 0x10ef27380>: taskID = 69, taskName = GDTCCTUploader-upload, creationTime = 1409 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed97140>
+2026-12-18 12:22:31.218 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef12210> (used by background task with identifier 69: <_UIBackgroundTaskInfo: 0x10ef27380>: taskID = 69, taskName = GDTCCTUploader-upload, creationTime = 1409 (elapsed = 0))
+2026-12-18 12:22:31.218 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed94e00>
+2026-12-18 12:22:31.218 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef12210> for task identifier: 69
+2026-12-18 12:22:31.218 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:22:31.218 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:22:31.218 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef12210>
+2026-12-18 12:22:31.219 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef12210>
+2026-12-18 12:22:31.219 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef27380>: taskID = 70, taskName = GDTCCTUploader-upload, creationTime = 1409 (elapsed = 0).
+2026-12-18 12:22:31.219 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 70
+2026-12-18 12:22:31.220 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending task with identifier 70 and description: <_UIBackgroundTaskInfo: 0x10ef27380>: taskID = 70, taskName = GDTCCTUploader-upload, creationTime = 1409 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed97140>
+2026-12-18 12:22:31.220 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef12210> (used by background task with identifier 70: <_UIBackgroundTaskInfo: 0x10ef27380>: taskID = 70, taskName = GDTCCTUploader-upload, creationTime = 1409 (elapsed = 0))
+2026-12-18 12:22:31.220 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef12210> for task identifier: 70
+2026-12-18 12:23:01.204 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed96640>
+2026-12-18 12:23:01.211 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:23:01.211 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:23:01.212 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10e6255e0>
+2026-12-18 12:23:01.218 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10e6255e0>
+2026-12-18 12:23:01.218 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca0000>: taskID = 71, taskName = GDTCCTUploader-upload, creationTime = 1439 (elapsed = 0).
+2026-12-18 12:23:01.220 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 71
+2026-12-18 12:23:01.221 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending task with identifier 71 and description: <_UIBackgroundTaskInfo: 0x10eca0000>: taskID = 71, taskName = GDTCCTUploader-upload, creationTime = 1439 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed96c40>
+2026-12-18 12:23:01.221 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10e6255e0> (used by background task with identifier 71: <_UIBackgroundTaskInfo: 0x10eca0000>: taskID = 71, taskName = GDTCCTUploader-upload, creationTime = 1439 (elapsed = 0))
+2026-12-18 12:23:01.221 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10e6255e0> for task identifier: 71
+2026-12-18 12:23:01.221 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed96580>
+2026-12-18 12:23:01.221 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:23:01.221 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:23:01.223 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10e6255e0>
+2026-12-18 12:23:01.229 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10e6255e0>
+2026-12-18 12:23:01.229 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca0000>: taskID = 72, taskName = GDTCCTUploader-upload, creationTime = 1439 (elapsed = 0).
+2026-12-18 12:23:01.230 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 72
+2026-12-18 12:23:01.230 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending task with identifier 72 and description: <_UIBackgroundTaskInfo: 0x10eca0000>: taskID = 72, taskName = GDTCCTUploader-upload, creationTime = 1439 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95c80>
+2026-12-18 12:23:01.230 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10e6255e0> (used by background task with identifier 72: <_UIBackgroundTaskInfo: 0x10eca0000>: taskID = 72, taskName = GDTCCTUploader-upload, creationTime = 1439 (elapsed = 0))
+2026-12-18 12:23:01.230 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10e6255e0> for task identifier: 72
+2026-12-18 12:23:01.230 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed96640>
+2026-12-18 12:23:01.232 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:23:01.232 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:23:01.232 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10e6255e0>
+2026-12-18 12:23:01.233 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10e6255e0>
+2026-12-18 12:23:01.234 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca0000>: taskID = 73, taskName = GDTCCTUploader-upload, creationTime = 1439 (elapsed = 0).
+2026-12-18 12:23:01.235 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 73
+2026-12-18 12:23:01.235 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95e00>
+2026-12-18 12:23:01.235 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Ending task with identifier 73 and description: <_UIBackgroundTaskInfo: 0x10eca0000>: taskID = 73, taskName = GDTCCTUploader-upload, creationTime = 1439 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95ec0>
+2026-12-18 12:23:01.235 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x10e6255e0>
+2026-12-18 12:23:01.235 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10e6255e0>
+2026-12-18 12:23:01.236 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10e6255e0> (used by background task with identifier 73: <_UIBackgroundTaskInfo: 0x10eca0000>: taskID = 73, taskName = GDTCCTUploader-upload, creationTime = 1439 (elapsed = 0))
+2026-12-18 12:23:01.236 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca37c0>: taskID = 74, taskName = GDTCCTUploader-upload, creationTime = 1439 (elapsed = 0).
+2026-12-18 12:23:01.236 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 74
+2026-12-18 12:23:01.236 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending task with identifier 74 and description: <_UIBackgroundTaskInfo: 0x10eca37c0>: taskID = 74, taskName = GDTCCTUploader-upload, creationTime = 1439 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed97ac0>
+2026-12-18 12:23:01.237 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10e6255e0> (used by background task with identifier 74: <_UIBackgroundTaskInfo: 0x10eca37c0>: taskID = 74, taskName = GDTCCTUploader-upload, creationTime = 1439 (elapsed = 0))
+2026-12-18 12:23:01.237 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10e6255e0> for task identifier: 74
+2026-12-18 12:23:04.989 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10e7c3c00> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:11.856 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2bf20> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:16.439 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2b5c0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:17.606 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2b980> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:19.906 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2af80> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:22.174 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef29ea0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:25.527 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2bf20> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:27.808 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef28460> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:30.126 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef286e0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:31.207 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed947c0>
+2026-12-18 12:23:31.207 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:23:31.207 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:23:31.207 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10e627610>
+2026-12-18 12:23:31.214 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10e627610>
+2026-12-18 12:23:31.215 Df HushHoard[16455:cdae] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca19c0>: taskID = 75, taskName = GDTCCTUploader-upload, creationTime = 1469 (elapsed = 0).
+2026-12-18 12:23:31.218 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 75
+2026-12-18 12:23:31.219 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending task with identifier 75 and description: <_UIBackgroundTaskInfo: 0x10eca19c0>: taskID = 75, taskName = GDTCCTUploader-upload, creationTime = 1469 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95800>
+2026-12-18 12:23:31.219 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10e627610> (used by background task with identifier 75: <_UIBackgroundTaskInfo: 0x10eca19c0>: taskID = 75, taskName = GDTCCTUploader-upload, creationTime = 1469 (elapsed = 0))
+2026-12-18 12:23:31.219 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10e627610> for task identifier: 75
+2026-12-18 12:23:31.219 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95140>
+2026-12-18 12:23:31.219 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:23:31.219 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:23:31.221 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10e627610>
+2026-12-18 12:23:31.227 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10e627610>
+2026-12-18 12:23:31.227 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca19c0>: taskID = 76, taskName = GDTCCTUploader-upload, creationTime = 1469 (elapsed = 0).
+2026-12-18 12:23:31.228 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 76
+2026-12-18 12:23:31.228 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending task with identifier 76 and description: <_UIBackgroundTaskInfo: 0x10eca19c0>: taskID = 76, taskName = GDTCCTUploader-upload, creationTime = 1469 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed97ac0>
+2026-12-18 12:23:31.229 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10e627610> (used by background task with identifier 76: <_UIBackgroundTaskInfo: 0x10eca19c0>: taskID = 76, taskName = GDTCCTUploader-upload, creationTime = 1469 (elapsed = 0))
+2026-12-18 12:23:31.229 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10e627610> for task identifier: 76
+2026-12-18 12:23:31.230 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed947c0>
+2026-12-18 12:23:31.232 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:23:31.232 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:23:31.232 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10e627610>
+2026-12-18 12:23:31.235 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10e627610>
+2026-12-18 12:23:31.235 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca19c0>: taskID = 77, taskName = GDTCCTUploader-upload, creationTime = 1469 (elapsed = 0).
+2026-12-18 12:23:31.235 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 77
+2026-12-18 12:23:31.235 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending task with identifier 77 and description: <_UIBackgroundTaskInfo: 0x10eca19c0>: taskID = 77, taskName = GDTCCTUploader-upload, creationTime = 1469 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed96300>
+2026-12-18 12:23:31.235 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10e627610> (used by background task with identifier 77: <_UIBackgroundTaskInfo: 0x10eca19c0>: taskID = 77, taskName = GDTCCTUploader-upload, creationTime = 1469 (elapsed = 0))
+2026-12-18 12:23:31.235 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10e627610> for task identifier: 77
+2026-12-18 12:23:31.235 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed97d40>
+2026-12-18 12:23:31.237 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:23:31.237 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:23:31.237 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10e627610>
+2026-12-18 12:23:31.239 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10e627610>
+2026-12-18 12:23:31.239 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10eca19c0>: taskID = 78, taskName = GDTCCTUploader-upload, creationTime = 1469 (elapsed = 0).
+2026-12-18 12:23:31.241 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 78
+2026-12-18 12:23:31.241 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Ending task with identifier 78 and description: <_UIBackgroundTaskInfo: 0x10eca19c0>: taskID = 78, taskName = GDTCCTUploader-upload, creationTime = 1469 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95b80>
+2026-12-18 12:23:31.242 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10e627610> (used by background task with identifier 78: <_UIBackgroundTaskInfo: 0x10eca19c0>: taskID = 78, taskName = GDTCCTUploader-upload, creationTime = 1469 (elapsed = 0))
+2026-12-18 12:23:31.242 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10e627610> for task identifier: 78
+2026-12-18 12:23:33.542 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef29720> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:34.710 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2af80> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:35.857 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef29860> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:41.191 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2b840> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:41.220 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2a9e0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:52.628 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef29900> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:57.373 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2b0c0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:23:59.691 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2b2a0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:24:01.224 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed94a40>
+2026-12-18 12:24:01.227 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:24:01.227 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:24:01.228 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10e626440>
+2026-12-18 12:24:01.236 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10e626440>
+2026-12-18 12:24:01.236 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef26f40>: taskID = 79, taskName = GDTCCTUploader-upload, creationTime = 1499 (elapsed = 0).
+2026-12-18 12:24:01.239 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 79
+2026-12-18 12:24:01.239 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending task with identifier 79 and description: <_UIBackgroundTaskInfo: 0x10ef26f40>: taskID = 79, taskName = GDTCCTUploader-upload, creationTime = 1499 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95680>
+2026-12-18 12:24:01.239 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10e626440> (used by background task with identifier 79: <_UIBackgroundTaskInfo: 0x10ef26f40>: taskID = 79, taskName = GDTCCTUploader-upload, creationTime = 1499 (elapsed = 0))
+2026-12-18 12:24:01.239 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed94fc0>
+2026-12-18 12:24:01.239 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10e626440> for task identifier: 79
+2026-12-18 12:24:01.239 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:24:01.239 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:24:01.239 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10e626440>
+2026-12-18 12:24:01.241 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10e626440>
+2026-12-18 12:24:01.241 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef26f40>: taskID = 80, taskName = GDTCCTUploader-upload, creationTime = 1499 (elapsed = 0).
+2026-12-18 12:24:01.242 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 80
+2026-12-18 12:24:01.242 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Ending task with identifier 80 and description: <_UIBackgroundTaskInfo: 0x10ef26f40>: taskID = 80, taskName = GDTCCTUploader-upload, creationTime = 1499 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95680>
+2026-12-18 12:24:01.242 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10e626440> (used by background task with identifier 80: <_UIBackgroundTaskInfo: 0x10ef26f40>: taskID = 80, taskName = GDTCCTUploader-upload, creationTime = 1499 (elapsed = 0))
+2026-12-18 12:24:01.242 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95840>
+2026-12-18 12:24:01.242 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10e626440> for task identifier: 80
+2026-12-18 12:24:01.243 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:24:01.243 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:24:01.243 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10e626440>
+2026-12-18 12:24:01.244 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10e626440>
+2026-12-18 12:24:01.244 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef26f40>: taskID = 81, taskName = GDTCCTUploader-upload, creationTime = 1499 (elapsed = 0).
+2026-12-18 12:24:01.246 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 81
+2026-12-18 12:24:01.246 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending task with identifier 81 and description: <_UIBackgroundTaskInfo: 0x10ef26f40>: taskID = 81, taskName = GDTCCTUploader-upload, creationTime = 1499 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95680>
+2026-12-18 12:24:01.246 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed959c0>
+2026-12-18 12:24:01.246 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10e626440> (used by background task with identifier 81: <_UIBackgroundTaskInfo: 0x10ef26f40>: taskID = 81, taskName = GDTCCTUploader-upload, creationTime = 1499 (elapsed = 0))
+2026-12-18 12:24:01.246 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10e626440> for task identifier: 81
+2026-12-18 12:24:01.247 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:24:01.247 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:24:01.247 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10e626440>
+2026-12-18 12:24:01.249 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10e626440>
+2026-12-18 12:24:01.249 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef26f40>: taskID = 82, taskName = GDTCCTUploader-upload, creationTime = 1499 (elapsed = 0).
+2026-12-18 12:24:01.249 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 82
+2026-12-18 12:24:01.249 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Ending task with identifier 82 and description: <_UIBackgroundTaskInfo: 0x10ef26f40>: taskID = 82, taskName = GDTCCTUploader-upload, creationTime = 1499 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95680>
+2026-12-18 12:24:01.249 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10e626440> (used by background task with identifier 82: <_UIBackgroundTaskInfo: 0x10ef26f40>: taskID = 82, taskName = GDTCCTUploader-upload, creationTime = 1499 (elapsed = 0))
+2026-12-18 12:24:01.250 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10e626440> for task identifier: 82
+2026-12-18 12:24:04.288 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef29180> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:24:06.557 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef29ea0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:24:11.125 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2b3e0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:24:13.389 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef28c80> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:24:14.527 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef28a00> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:24:15.658 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef283c0> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:24:19.108 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef2a120> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:24:20.223 Df HushHoard[16455:ca3f] [com.apple.UIKit:Feedback] generator <UINotificationFeedbackGenerator: 0x10ef29540> cannot play feedback <nil: 0x0> (enabled=0)
+2026-12-18 12:24:31.260 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95f40>
+2026-12-18 12:24:31.261 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:24:31.261 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:24:31.261 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef10190>
+2026-12-18 12:24:31.266 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef10190>
+2026-12-18 12:24:31.266 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef25100>: taskID = 83, taskName = GDTCCTUploader-upload, creationTime = 1529 (elapsed = 0).
+2026-12-18 12:24:31.289 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 83
+2026-12-18 12:24:31.289 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending task with identifier 83 and description: <_UIBackgroundTaskInfo: 0x10ef25100>: taskID = 83, taskName = GDTCCTUploader-upload, creationTime = 1529 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95e00>
+2026-12-18 12:24:31.289 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef10190> (used by background task with identifier 83: <_UIBackgroundTaskInfo: 0x10ef25100>: taskID = 83, taskName = GDTCCTUploader-upload, creationTime = 1529 (elapsed = 0))
+2026-12-18 12:24:31.289 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef10190> for task identifier: 83
+2026-12-18 12:24:31.289 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed94fc0>
+2026-12-18 12:24:31.289 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:24:31.289 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:24:31.290 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef10190>
+2026-12-18 12:24:31.292 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef10190>
+2026-12-18 12:24:31.292 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef25100>: taskID = 84, taskName = GDTCCTUploader-upload, creationTime = 1529 (elapsed = 0).
+2026-12-18 12:24:31.293 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 84
+2026-12-18 12:24:31.293 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Ending task with identifier 84 and description: <_UIBackgroundTaskInfo: 0x10ef25100>: taskID = 84, taskName = GDTCCTUploader-upload, creationTime = 1529 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed94240>
+2026-12-18 12:24:31.293 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef10190> (used by background task with identifier 84: <_UIBackgroundTaskInfo: 0x10ef25100>: taskID = 84, taskName = GDTCCTUploader-upload, creationTime = 1529 (elapsed = 0))
+2026-12-18 12:24:31.293 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef10190> for task identifier: 84
+2026-12-18 12:24:31.293 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95f40>
+2026-12-18 12:24:31.293 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:24:31.293 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:24:31.295 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef10190>
+2026-12-18 12:24:31.298 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef10190>
+2026-12-18 12:24:31.298 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef25100>: taskID = 85, taskName = GDTCCTUploader-upload, creationTime = 1529 (elapsed = 0).
+2026-12-18 12:24:31.299 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 85
+2026-12-18 12:24:31.301 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Ending task with identifier 85 and description: <_UIBackgroundTaskInfo: 0x10ef25100>: taskID = 85, taskName = GDTCCTUploader-upload, creationTime = 1529 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed97fc0>
+2026-12-18 12:24:31.301 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef10190> (used by background task with identifier 85: <_UIBackgroundTaskInfo: 0x10ef25100>: taskID = 85, taskName = GDTCCTUploader-upload, creationTime = 1529 (elapsed = 0))
+2026-12-18 12:24:31.301 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef10190> for task identifier: 85
+2026-12-18 12:24:31.301 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed94fc0>
+2026-12-18 12:24:31.301 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:24:31.301 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:24:31.301 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef10190>
+2026-12-18 12:24:31.304 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef10190>
+2026-12-18 12:24:31.304 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef25100>: taskID = 86, taskName = GDTCCTUploader-upload, creationTime = 1529 (elapsed = 0).
+2026-12-18 12:24:31.305 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 86
+2026-12-18 12:24:31.305 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Ending task with identifier 86 and description: <_UIBackgroundTaskInfo: 0x10ef25100>: taskID = 86, taskName = GDTCCTUploader-upload, creationTime = 1529 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed94c00>
+2026-12-18 12:24:31.305 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef10190> (used by background task with identifier 86: <_UIBackgroundTaskInfo: 0x10ef25100>: taskID = 86, taskName = GDTCCTUploader-upload, creationTime = 1529 (elapsed = 0))
+2026-12-18 12:24:31.305 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef10190> for task identifier: 86
+2026-12-18 12:25:01.206 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95e00>
+2026-12-18 12:25:01.207 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:25:01.207 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:25:01.207 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef11680>
+2026-12-18 12:25:01.212 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef11680>
+2026-12-18 12:25:01.212 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef27f00>: taskID = 87, taskName = GDTCCTUploader-upload, creationTime = 1559 (elapsed = 0).
+2026-12-18 12:25:01.216 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 87
+2026-12-18 12:25:01.217 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Ending task with identifier 87 and description: <_UIBackgroundTaskInfo: 0x10ef27f00>: taskID = 87, taskName = GDTCCTUploader-upload, creationTime = 1559 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95340>
+2026-12-18 12:25:01.217 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef11680> (used by background task with identifier 87: <_UIBackgroundTaskInfo: 0x10ef27f00>: taskID = 87, taskName = GDTCCTUploader-upload, creationTime = 1559 (elapsed = 0))
+2026-12-18 12:25:01.217 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95040>
+2026-12-18 12:25:01.217 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef11680> for task identifier: 87
+2026-12-18 12:25:01.218 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:25:01.218 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:25:01.218 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef11680>
+2026-12-18 12:25:01.223 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef11680>
+2026-12-18 12:25:01.223 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef27f00>: taskID = 88, taskName = GDTCCTUploader-upload, creationTime = 1559 (elapsed = 0).
+2026-12-18 12:25:01.224 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 88
+2026-12-18 12:25:01.225 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending task with identifier 88 and description: <_UIBackgroundTaskInfo: 0x10ef27f00>: taskID = 88, taskName = GDTCCTUploader-upload, creationTime = 1559 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95340>
+2026-12-18 12:25:01.225 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef11680> (used by background task with identifier 88: <_UIBackgroundTaskInfo: 0x10ef27f00>: taskID = 88, taskName = GDTCCTUploader-upload, creationTime = 1559 (elapsed = 0))
+2026-12-18 12:25:01.225 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef11680> for task identifier: 88
+2026-12-18 12:25:01.225 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95e00>
+2026-12-18 12:25:01.225 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:25:01.225 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:25:01.226 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef11680>
+2026-12-18 12:25:01.227 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef11680>
+2026-12-18 12:25:01.228 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef27f00>: taskID = 89, taskName = GDTCCTUploader-upload, creationTime = 1559 (elapsed = 0).
+2026-12-18 12:25:01.229 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 89
+2026-12-18 12:25:01.230 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Ending task with identifier 89 and description: <_UIBackgroundTaskInfo: 0x10ef27f00>: taskID = 89, taskName = GDTCCTUploader-upload, creationTime = 1559 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95480>
+2026-12-18 12:25:01.230 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef11680> (used by background task with identifier 89: <_UIBackgroundTaskInfo: 0x10ef27f00>: taskID = 89, taskName = GDTCCTUploader-upload, creationTime = 1559 (elapsed = 0))
+2026-12-18 12:25:01.230 Df HushHoard[16455:cda4] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef11680> for task identifier: 89
+2026-12-18 12:25:01.230 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: GDTCCTUploader-upload, expirationHandler: <__NSMallocBlock__: 0x10ed95040>
+2026-12-18 12:25:01.230 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-18 12:25:01.230 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-18 12:25:01.230 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10ef11680>
+2026-12-18 12:25:01.231 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10ef11680>
+2026-12-18 12:25:01.231 Df HushHoard[16455:18451] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10ef27f00>: taskID = 90, taskName = GDTCCTUploader-upload, creationTime = 1559 (elapsed = 0).
+2026-12-18 12:25:01.233 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 90
+2026-12-18 12:25:01.233 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Ending task with identifier 90 and description: <_UIBackgroundTaskInfo: 0x10ef27f00>: taskID = 90, taskName = GDTCCTUploader-upload, creationTime = 1559 (elapsed = 0), _expireHandler: <__NSMallocBlock__: 0x10ed95480>
+2026-12-18 12:25:01.233 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10ef11680> (used by background task with identifier 90: <_UIBackgroundTaskInfo: 0x10ef27f00>: taskID = 90, taskName = GDTCCTUploader-upload, creationTime = 1559 (elapsed = 0))
+2026-12-18 12:25:01.233 Df HushHoard[16455:cda9] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10ef11680> for task identifier: 90
+2026-12-18 12:25:19.749 Df HushHoard[16455:ca3f] [com.apple.CoreAnalytics:client] Entering exit handler.
+2026-12-18 12:25:19.749 Df HushHoard[16455:ca3f] [com.apple.CoreAnalytics:client] Exiting exit handler.

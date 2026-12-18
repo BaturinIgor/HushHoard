@@ -1,0 +1,53 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64",
+      "deviceId" : "F3A058CD-8CF0-4931-8843-878665A783D7",
+      "deviceName" : "iPhone 17 Pro Max",
+      "modelName" : "iPhone 17 Pro Max",
+      "osBuildNumber" : "23F77",
+      "osVersion" : "26.5",
+      "platform" : "iOS Simulator"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "duration" : "10m",
+                  "durationInSeconds" : 644.5367349386215,
+                  "name" : "testRecordPromo()",
+                  "nodeIdentifier" : "PromoRecordTests/testRecordPromo()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/HushHoard/HushHoardTests/PromoRecordTests/testRecordPromo",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "PromoRecordTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/HushHoard/HushHoardTests/PromoRecordTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            }
+          ],
+          "name" : "HushHoardTests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/HushHoard/HushHoardTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Passed"
+        }
+      ],
+      "name" : "HushHoard",
+      "nodeType" : "Test Plan",
+      "result" : "Passed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}

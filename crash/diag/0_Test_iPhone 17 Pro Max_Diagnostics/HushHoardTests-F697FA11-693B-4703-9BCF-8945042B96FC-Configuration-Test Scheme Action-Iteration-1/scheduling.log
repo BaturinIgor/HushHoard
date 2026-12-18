@@ -1,0 +1,5 @@
+2026-12-18 12:13:18 +0000: Received worker from worker provider: <XCTHTestRunner: 0xb043aa440, PID: 0, device: iPhone 17 Pro Max (F3A058CD-8CF0-4931-8843-878665A783D7)>
+2026-12-18 12:14:34 +0000: Worker <XCTHTestRunner: 0xb043aa440, PID: 16455, device: iPhone 17 Pro Max (F3A058CD-8CF0-4931-8843-878665A783D7)> finished bootstrapping
+2026-12-18 12:14:34 +0000: Parallelization disabled; test execution driven by the test process
+2026-12-18 12:25:21 +0000: Worker <XCTHTestRunner: 0xb043aa440, PID: 16455, device: iPhone 17 Pro Max (F3A058CD-8CF0-4931-8843-878665A783D7)> finished successfully
+2026-12-18 12:25:21 +0000: Finished executing tests (cancelled: No)

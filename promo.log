@@ -1,0 +1,58 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project HushHoard.xcodeproj -scheme HushHoard -configuration Release ENABLE_TESTABILITY=YES -destination id=F3A058CD-8CF0-4931-8843-878665A783D7 -clonedSourcePackagesDirPath /Users/runner/spm "-only-testing:HushHoardTests/PromoRecordTests" CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    ENABLE_TESTABILITY = YES
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  abseil: https://github.com/google/abseil-cpp-binary.git @ 1.2024072200.0
+  GoogleMobileAds: https://github.com/googleads/swift-package-manager-google-mobile-ads @ 12.14.0
+  GoogleAdsOnDeviceConversion: https://github.com/googleads/google-ads-on-device-conversion-ios-sdk @ 3.7.0
+  gRPC: https://github.com/google/grpc-binary.git @ 1.69.1
+  Promises: https://github.com/google/promises.git @ 2.4.1
+  Firebase: https://github.com/firebase/firebase-ios-sdk @ 12.19.3
+  GoogleAppMeasurement: https://github.com/google/GoogleAppMeasurement.git @ 12.19.2
+  GoogleUserMessagingPlatform: https://github.com/googleads/swift-package-manager-google-user-messaging-platform @ 3.1.0
+  GTMSessionFetcher: https://github.com/google/gtm-session-fetcher.git @ 5.3.1
+  InteropForGoogle: https://github.com/google/interop-ios-for-google-sdks.git @ 101.0.0
+  leveldb: https://github.com/firebase/leveldb.git @ 1.22.5
+  AppCheck: https://github.com/google/app-check.git @ 11.3.2
+  GoogleDataTransport: https://github.com/google/GoogleDataTransport.git @ 10.1.1
+  nanopb: https://github.com/firebase/nanopb.git @ 2.30910.1
+  GoogleUtilities: https://github.com/google/GoogleUtilities.git @ 8.1.6
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:F3A058CD-8CF0-4931-8843-878665A783D7, OS:26.5, name:iPhone 17 Pro Max }
+{ platform:iOS Simulator, arch:x86_64, id:F3A058CD-8CF0-4931-8843-878665A783D7, OS:26.5, name:iPhone 17 Pro Max }
+2026-12-18 12:14:32.670962+0000 HushHoard[16455:51775] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x10c4df1c0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-18 12:14:33.290560+0000 HushHoard[16455:52645] [Client] Updating selectors failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 12:14:33.291198+0000 HushHoard[16455:52647] [Client] Synchronous remote object proxy returned error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 12:14:33.292685+0000 HushHoard[16455:52652] [Client] Updating selectors failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 12:14:33.485564+0000 HushHoard[16455:52647] [Client] Synchronous remote object proxy returned error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 12:14:33.490079+0000 HushHoard[16455:52647] [Client] Updating selectors failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-18 12:14:33.547248+0000 HushHoard[16455:52647] [Client] Updating selectors after delegate addition failed with: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+Test Suite 'Selected tests' started at 2026-12-18 12:14:34.576.
+Test Suite 'HushHoardTests.xctest' started at 2026-12-18 12:14:34.582.
+Test Suite 'PromoRecordTests' started at 2026-12-18 12:14:34.583.
+Test Case '-[HushHoardTests.PromoRecordTests testRecordPromo]' started.
+Test Case '-[HushHoardTests.PromoRecordTests testRecordPromo]' passed (644.537 seconds).
+Test Suite 'PromoRecordTests' passed at 2026-12-18 12:25:19.133.
+	 Executed 1 test, with 0 failures (0 unexpected) in 644.537 (644.550) seconds
+Test Suite 'HushHoardTests.xctest' passed at 2026-12-18 12:25:19.137.
+	 Executed 1 test, with 0 failures (0 unexpected) in 644.537 (644.555) seconds
+Test Suite 'Selected tests' passed at 2026-12-18 12:25:19.137.
+	 Executed 1 test, with 0 failures (0 unexpected) in 644.537 (644.561) seconds
+2026-12-18 12:25:22.183 xcodebuild[13338:43916] [MT] IDETestOperationsObserverDebug: 726.084 elapsed -- Testing started completed.
+2026-12-18 12:25:22.185 xcodebuild[13338:43916] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-18 12:25:22.185 xcodebuild[13338:43916] [MT] IDETestOperationsObserverDebug: 726.084 sec, +726.084 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/HushHoard-btmgolljairdnafvlbfqdxuyjrjo/Logs/Test/Test-HushHoard-2026.12.18_12-13-05-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
