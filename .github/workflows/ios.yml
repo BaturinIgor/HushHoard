@@ -170,7 +170,13 @@ jobs:
             -clonedSourcePackagesDirPath ~/spm -only-testing:HushHoardTests/PromoRecordTests \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/promo.log" | xcbeautify --renderer github-actions || true
           kill -INT $REC; wait $REC || true
-          ls -la "$OUT"; wc -l "$OUT/events.jsonl" || true
+          # Crash reports of the app (if the bot run died), for debugging the recording.
+          mkdir -p "$OUT/crash"
+          cp ~/Library/Logs/DiagnosticReports/*HushHoard* "$OUT/crash/" 2>/dev/null || true
+          find ~/Library/Logs/DiagnosticReports -newer "$OUT/record_start.txt" -name "*.ips" -exec cp {} "$OUT/crash/" \; 2>/dev/null || true
+          XCR=$(ls -td ~/Library/Developer/Xcode/DerivedData/*/Logs/Test/*.xcresult 2>/dev/null | head -1)
+          [ -n "$XCR" ] && xcrun xcresulttool get test-results tests --path "$XCR" > "$OUT/crash/tests.json" 2>/dev/null || true
+          ls -la "$OUT" "$OUT/crash"; wc -l "$OUT/events.jsonl" || true
 
       - name: Push promo recording to branch `promo-raw-<run>`
         if: always() && inputs.mode == 'promo'
