@@ -551,7 +551,10 @@ struct LevelView: View {
     /// lifted, carried on a small arc and dropped through the same code as a finger drop.
     private func promoDrag(_ from: Slot, to: Int) {
         let geo = lastGeo
-        guard session.canPick(from), let id = session.shelves[from.shelf].front[from.pos]?.id else { return }
+        let sh = session.shelves
+        guard sh.indices.contains(from.shelf), sh.indices.contains(to),
+              sh[from.shelf].front.indices.contains(from.pos), sh[from.shelf].chains.indices.contains(from.pos),
+              session.canPick(from), let id = session.shelves[from.shelf].front[from.pos]?.id else { return }
         let a = geo.item(from.shelf, pos: from.pos, back: false).0
         let tpos = from.shelf == to ? nil : session.shelves[to].freeSlot
         let r = geo.shelfRect(to)

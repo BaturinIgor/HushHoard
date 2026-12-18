@@ -34,6 +34,24 @@ final class PromoRecordTests: XCTestCase {
         marker?.rootViewController?.view.backgroundColor = c
     }
 
+    /// The first move of a winning line from the session's current board.
+    private static func nextMove(_ s: GameSession, _ def: LevelDef) -> (Int, Int, Int)? {
+        for seed in 0..<12 {
+            var rng = SplitMix(UInt64(seed) &+ UInt64(def.number) &+ UInt64(s.itemsLeft))
+            var sim = Sim(s.shelves, cols: def.cols, tail: def.tail, moves: s.moves); sim.noise = s.noise
+            if sim.play(&rng) != nil, let m = sim.path.first { return m }
+        }
+        return nil
+    }
+
+    /// True when one move is left to win.
+    private static func lastMove(_ s: GameSession, _ def: LevelDef) -> Bool {
+        guard let m = nextMove(s, def) else { return false }
+        var sim = Sim(s.shelves, cols: def.cols, tail: def.tail, moves: s.moves); sim.noise = s.noise
+        sim.apply(m)
+        return sim.won
+    }
+
     private func moveMark() { flip.toggle(); mark(flip ? .cyan : .yellow) }
 
     private func emit(_ fields: [String: Any]) {
@@ -115,13 +133,17 @@ final class PromoRecordTests: XCTestCase {
             }
         }
 
-        for (i, m) in sol.enumerated() where s.state == .playing {
-            if pauseBeforeLast > 0, i == sol.count - 1 {
+        // Re-plan from the live board before every move, so the bot never sends a move for a board it doesn't see.
+        var i = 0
+        while s.state == .playing, i < 200, let m = Self.nextMove(s, def) {
+            defer { i += 1 }
+            if pauseBeforeLast > 0, Self.lastMove(s, def) {
                 emit(["ev": "pause", "clip": clip]); await wait(pauseBeforeLast)
             }
-            let triples = s.matches
+            let triples = s.matches, movesBefore = s.moves
             PromoBot.moves.send((Slot(shelf: m.0, pos: m.1), m.2)); moveMark()
             await wait(PromoBot.dragTime + 0.1)
+            if s.moves == movesBefore { emit(["ev": "move_failed", "clip": clip, "move": [m.0, m.1, m.2]]); break }
             emit(["ev": "move", "clip": clip, "triple": s.matches > triples, "combo": s.combo,
                   "noise": s.noise, "left": s.itemsLeft, "won": s.state == .won])
             await wait(gap)
