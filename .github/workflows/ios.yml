@@ -175,7 +175,13 @@ jobs:
           cp ~/Library/Logs/DiagnosticReports/*HushHoard* "$OUT/crash/" 2>/dev/null || true
           find ~/Library/Logs/DiagnosticReports -newer "$OUT/record_start.txt" -name "*.ips" -exec cp {} "$OUT/crash/" \; 2>/dev/null || true
           XCR=$(ls -td ~/Library/Developer/Xcode/DerivedData/*/Logs/Test/*.xcresult 2>/dev/null | head -1)
-          [ -n "$XCR" ] && xcrun xcresulttool get test-results tests --path "$XCR" > "$OUT/crash/tests.json" 2>/dev/null || true
+          if [ -n "$XCR" ]; then
+            xcrun xcresulttool get test-results tests --path "$XCR" > "$OUT/crash/tests.json" 2>/dev/null || true
+            xcrun xcresulttool get test-results activities --path "$XCR" --test-id "PromoRecordTests/testRecordPromo()" > "$OUT/crash/activities.json" 2>/dev/null || true
+            xcrun xcresulttool export diagnostics --path "$XCR" --output-path "$OUT/crash/diag" 2>/dev/null || true
+            find "$OUT/crash/diag" -type f -size +5M -delete 2>/dev/null || true
+          fi
+          xcrun simctl spawn "$SIM" log show --last 10m --style compact --predicate 'process == "HushHoard"' 2>/dev/null | grep -v coretelephony | tail -600 > "$OUT/crash/syslog.txt" || true
           ls -la "$OUT" "$OUT/crash"; wc -l "$OUT/events.jsonl" || true
 
       - name: Push promo recording to branch `promo-raw-<run>`
