@@ -13,7 +13,7 @@ on:
         required: true
         default: compile
         type: choice
-        options: [compile, test, screens, testflight]
+        options: [compile, test, screens, promo, testflight]
       marketing_version:
         description: "Version shown in the store (e.g. 1.0.0)"
         required: false
@@ -30,9 +30,17 @@ on:
         description: "screens: only these screens, comma-separated (empty = all)"
         required: false
         default: ""
+      promo_set:
+        description: "promo: levels | fail | hall | all (raw footage for short videos, branch promo-raw-<run>)"
+        required: false
+        default: "levels"
+      promo_levels:
+        description: "promo: level numbers, comma-separated (empty = default list)"
+        required: false
+        default: ""
 
 concurrency:
-  group: ios-${{ github.ref }}-${{ inputs.mode }}-${{ inputs.sizes }}
+  group: ios-${{ github.ref }}-${{ inputs.mode }}${{ inputs.mode == 'promo' && format('-{0}', github.run_id) || '' }}-${{ inputs.sizes }}
   cancel-in-progress: true
 
 permissions:
@@ -135,6 +143,48 @@ jobs:
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "screens run ${{ github.run_number }} (${{ github.sha }})"
           B=screens; case ",${{ inputs.sizes }}," in *,store,*) B=store-screens;; esac
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "screens:$B"
+
+      - name: Promo gameplay recording
+        if: inputs.mode == 'promo'
+        working-directory: HushHoard
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; xs=[x for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')]; pm=[x for x in xs if 'Pro Max' in x['name']]; print((pm or xs)[0]['udid'])")
+          xcrun simctl list devices | grep "$SIM"
+          xcrun simctl boot "$SIM" || true
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          OUT="$RUNNER_TEMP/promo"; mkdir -p "$OUT"
+          export TEST_RUNNER_PROMO_DIR="$OUT"
+          export TEST_RUNNER_PROMO_SET="${{ inputs.promo_set }}"
+          export TEST_RUNNER_PROMO_LEVELS="${{ inputs.promo_levels }}"
+          # Optimised build: the debug build drops frames on the GPU-less runner.
+          REL="-configuration Release ENABLE_TESTABILITY=YES"
+          xcodebuild build-for-testing -project HushHoard.xcodeproj -scheme HushHoard $REL -destination "id=$SIM" \
+            -clonedSourcePackagesDirPath ~/spm CODE_SIGNING_ALLOWED=NO 2>&1 | xcbeautify --renderer github-actions
+          xcrun simctl io "$SIM" recordVideo --codec h264 --force "$OUT/screen.mp4" &
+          REC=$!
+          sleep 2
+          python3 -c "import time; print(time.time())" > "$OUT/record_start.txt"
+          xcodebuild test-without-building -project HushHoard.xcodeproj -scheme HushHoard $REL -destination "id=$SIM" \
+            -clonedSourcePackagesDirPath ~/spm -only-testing:HushHoardTests/PromoRecordTests \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/promo.log" | xcbeautify --renderer github-actions || true
+          kill -INT $REC; wait $REC || true
+          ls -la "$OUT"; wc -l "$OUT/events.jsonl" || true
+
+      - name: Push promo recording to branch `promo-raw-<run>`
+        if: always() && inputs.mode == 'promo'
+        run: |
+          OUT="$RUNNER_TEMP/promo"; cd "$OUT"
+          command -v ffmpeg >/dev/null || brew install ffmpeg
+          ffmpeg -v error -y -i screen.mp4 -vf "fps=30,scale=1080:-2" -c:v libx264 -preset veryfast -crf 20 -threads 0 -an screen_1080.mp4
+          rm -f screen.mp4
+          split -b 90m screen_1080.mp4 screen_1080.mp4.part_ && rm screen_1080.mp4
+          cp "$RUNNER_TEMP/promo.log" . 2>/dev/null || true
+          ls -la
+          git init -q -b promo-raw && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "promo run ${{ github.run_number }} (${{ github.sha }})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" promo-raw:promo-raw-${{ github.run_number }}
 
       - name: Snapshot throw-away signing certs
         if: inputs.mode == 'testflight'
