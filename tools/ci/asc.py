@@ -473,9 +473,9 @@ def editable_version(create=False):
             return v, vs
     if not create: return None, vs
     v = call("POST", "/appStoreVersions", {"data": {"type": "appStoreVersions",
-        "attributes": {"platform": "IOS", "versionString": "1.0.0"},
+        "attributes": {"platform": "IOS", "versionString": store_meta().get("version", "1.0.0")},
         "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]
-    say(f"- created appStoreVersion 1.0.0 ({v['id']})")
+    say(f"- created appStoreVersion {v['attributes'].get('versionString')} ({v['id']})")
     return v, vs
 
 def editable_info():
@@ -538,6 +538,7 @@ def cmd_meta_push(only=None):
             attrs = {"description": L["description"], "keywords": L["keywords"], "promotionalText": L["promotional_text"],
                      "supportUrl": L.get("support_url") or m["support_url"]}
             if L.get("marketing_url") or m.get("marketing_url"): attrs["marketingUrl"] = L.get("marketing_url") or m["marketing_url"]
+            if L.get("whats_new"): attrs["whatsNew"] = L["whats_new"]   # updates only (Apple refuses it on the first version)
             res.append("version " + _upsert("appStoreVersionLocalizations", "appStoreVersion", "appStoreVersions", v["id"], have_v, loc, attrs))
         except Exception as e:
             errors += 1; res.append(f"version ERROR {e}")
