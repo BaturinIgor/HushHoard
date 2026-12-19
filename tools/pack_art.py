@@ -37,6 +37,7 @@ for f in glob.glob(f"{H}/bg/*.png"): put(f, os.path.basename(f)[:-4], None, jpg=
 for f in glob.glob(f"{H}/hall/*.png"): put(f, "hall_" + os.path.basename(f)[:-4], 420)
 for n in ["victory_ribbon", "victory_rays", "vfx_poof_1", "vfx_poof_2", "vfx_poof_3"] + [f"ui_stars_{i}" for i in range(6)] + [f"defeat_{i}" for i in range(3)]:
     put(f"{H}/ui/{n}.png", n, 640)
+for f in glob.glob(f"{H}/fx/spk_*.png"): put(f, os.path.basename(f)[:-4], 128)   # sparkle sheet: match pops, shine sweeps, reward trails
 for i in range(1, 5): put(f"{C}/stations/st_hoard_{i}.png", f"hoard_{i}", 512)
 for n in ["btn_green", "btn_gold", "btn_red", "btn_close", "btn_wood", "panel_parchment", "plate"]: put(f"{C}/ui_kit/{n}.png", n, 480)
 for n in ["gold", "gem", "star", "heart"]: put(f"{C}/ui_icons/{n}.png", "ico_" + n, 128)

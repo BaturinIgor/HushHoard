@@ -276,42 +276,90 @@ struct RewardPopup: View {
     var title: String = L("thanks")
     let close: () -> Void
     @State private var pop = false
+    /// Chests arrive shut, shake, then burst open; the rewards show only after that.
+    @State private var opened = false
+    @State private var shake = false
+    @State private var artAt = CGPoint.zero
+
+    private var closedArt: String? { art.hasPrefix("chest_") && art.hasSuffix("_open") ? String(art.dropLast(5)) : nil }
+    private var rare: Bool { art.hasPrefix("chest_gold") }
 
     var body: some View {
-        PanelPopup(maxWidth: 320, close: close) { w in
+        PanelPopup(maxWidth: 320, close: finish) { w in
             GameText(title, size: 26, title: true)
             ZStack {
-                Sprite("victory_rays").frame(width: w, height: w).rotationEffect(.degrees(pop ? 40 : 0)).opacity(0.7)
-                Sprite(art).frame(width: w * 0.6, height: w * 0.5)
-                    .scaleEffect(pop ? 1 : 0.3)
-            }
-            .frame(height: w * 0.6)
-            if coins > 0 {
-                HStack(spacing: 4) {
-                    Sprite("ico_gold").frame(width: 36, height: 36)
-                    GameText("+" + fmt(coins), size: 22, color: Theme.ink, outline: Theme.cream)
+                if rare {
+                    Sprite("fx_rarity_1").frame(width: w * 0.9, height: w * 0.9)
+                        .rotationEffect(.degrees(pop ? -30 : 0)).opacity(opened ? 0.55 : 0)
+                }
+                Sprite("victory_rays").frame(width: w, height: w).rotationEffect(.degrees(pop ? 40 : 0)).opacity(opened ? 0.7 : 0.25)
+                if let c = closedArt, !opened {
+                    Sprite(c).frame(width: w * 0.6, height: w * 0.5)
+                        .rotationEffect(.degrees(shake ? 5 : -5), anchor: .bottom)
+                        .scaleEffect(pop ? 1 : 0.3)
+                        .transition(.opacity)
+                } else {
+                    Sprite(art).frame(width: w * 0.6, height: w * 0.5)
+                        .scaleEffect(pop ? 1 : 0.3)
+                        .transition(.scale(scale: 0.7).combined(with: .opacity))
+                }
+                if opened {
+                    SparkBurst(center: CGPoint(x: w / 2, y: w * 0.3), size: w * 0.45, tint: Color(red: 1, green: 0.85, blue: 0.45),
+                               count: rare ? 16 : 11, duration: rare ? 0.9 : 0.65)
                 }
             }
-            if !boosters.isEmpty {
-                // Equal columns, never wider than the panel.
-                let cw = min(80, (w - 20) / CGFloat(max(1, boosters.count)))
-                HStack(spacing: 10) {
-                    ForEach(boosters.keys.sorted(), id: \.self) { k in
-                        HStack(spacing: 2) {
-                            Sprite(Boosters.icon(k)).frame(width: min(36, cw * 0.48), height: min(36, cw * 0.48))
-                            GameText("+\(boosters[k] ?? 0)", size: 17, color: Theme.ink, outline: Theme.cream)
+            .frame(width: w, height: w * 0.6)
+            .background(GeometryReader { g in
+                Color.clear.onAppear { let f = g.frame(in: .global); artAt = CGPoint(x: f.midX, y: f.midY) }
+            })
+            Group {
+                if coins > 0 {
+                    HStack(spacing: 4) {
+                        Sprite("ico_gold").frame(width: 36, height: 36)
+                        GameText("+" + fmt(coins), size: 22, color: Theme.ink, outline: Theme.cream)
+                    }
+                }
+                if !boosters.isEmpty {
+                    // Equal columns, never wider than the panel.
+                    let cw = min(80, (w - 20) / CGFloat(max(1, boosters.count)))
+                    HStack(spacing: 10) {
+                        ForEach(boosters.keys.sorted(), id: \.self) { k in
+                            HStack(spacing: 2) {
+                                Sprite(Boosters.icon(k)).frame(width: min(36, cw * 0.48), height: min(36, cw * 0.48))
+                                GameText("+\(boosters[k] ?? 0)", size: 17, color: Theme.ink, outline: Theme.cream)
+                            }
+                            .frame(width: cw)
                         }
-                        .frame(width: cw)
                     }
                 }
             }
-            ArtButton(art: "btn_green", title: L("great"), width: min(220, w), height: 62, action: close)
+            .opacity(opened ? 1 : 0)
+            .scaleEffect(opened ? 1 : 0.6)
+            ArtButton(art: "btn_green", title: L("great"), width: min(220, w), height: 62, action: finish)
         }
         .onAppear {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.5)) { pop = true }
-            Sound.shared.play(.coin)
-            Haptic.win()
+            guard closedArt != nil, !Services.isTesting else { reveal(); return }
+            // Shake the shut chest (longer for the golden one), then burst it open.
+            let wait = rare ? 1.05 : 0.7
+            withAnimation(.easeInOut(duration: 0.09).repeatCount(Int(wait / 0.09), autoreverses: true).delay(0.25)) { shake = true }
+            Haptic.tap()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25 + wait) { reveal() }
         }
+    }
+
+    private func reveal() {
+        withAnimation(.spring(response: rare ? 0.6 : 0.4, dampingFraction: 0.55)) { opened = true; shake = false }
+        Sound.shared.play(.chest)
+        if rare { Sound.shared.play(.reveal, volume: 0.7) }
+        Haptic.win()
+    }
+
+    /// Coins fly to the coin counter as the popup closes.
+    private func finish() {
+        let from = artAt
+        close()
+        if coins > 0 { Juice.shared.flock("ico_gold", count: 4 + min(6, coins / 250), from: from, to: "coins") }
     }
 }
 

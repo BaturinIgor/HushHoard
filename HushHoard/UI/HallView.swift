@@ -69,6 +69,7 @@ struct HallView: View {
                 object(o, pt: pt, w: w)
             }
             Sprite(Hall.hoardImage(totalStages: player.hallStagesTotal))
+                .shine(true, every: 4...8)
                 .frame(width: w * HallLayout.hoard.w)
                 .position(pt(HallLayout.hoard.x, HallLayout.hoard.y))
             Sprite(player.save.live.skins.contains(Expedition.skin) ? "skin_explorer" : "keeper_sleep")
@@ -76,6 +77,8 @@ struct HallView: View {
                 .modifier(Breathe(active: true))
                 .position(pt(HallLayout.keeper.x, HallLayout.keeper.y))
             ForEach(["carpet", "fountain"], id: \.self) { o in object(o, pt: pt, w: w) }
+            Motes(rect: CGRect(x: 16, y: size.height * 0.3, width: size.width - 32, height: size.height * 0.4), count: 6)
+                .frame(width: size.width, height: size.height)
         }
         .frame(width: size.width, height: size.height)
         .clipped()
@@ -87,6 +90,7 @@ struct HallView: View {
         if st > 0, let spot = HallLayout.spots[o] {
             ZStack {
                 Sprite("hall_\(o)_\(st)")
+                    .shine(st >= Hall.stages, every: 6...13)   // fully restored treasures glint now and then
                     .id("\(o)_\(st)")
                     .transition(.scale(scale: 0.4).combined(with: .opacity))
                 if popped == o {
@@ -106,11 +110,11 @@ struct HallView: View {
         return VStack(spacing: 10) {
             HStack {
                 Button { Sound.shared.play(.click); Router.shared.show(.shop) } label: {
-                    CurrencyPill(icon: "ico_gold", value: fmt(player.save.coins), width: 104)
+                    CurrencyPill(icon: "ico_gold", value: fmt(player.save.coins), width: 104, amount: player.save.coins, key: "coins")
                 }
                 .buttonStyle(PressStyle())
                 Spacer(minLength: 0)
-                CurrencyPill(icon: "ico_star", value: fmt(player.save.stars), width: 104)
+                CurrencyPill(icon: "ico_star", value: fmt(player.save.stars), width: 104, amount: player.save.stars, key: "stars")
             }
             .frame(width: width - 32)
             HStack(spacing: 0) {

@@ -10,16 +10,22 @@ struct CurrencyPill: View {
     let icon: String
     let value: String
     var width: CGFloat = 104
+    /// With an amount the number counts up; with a key the pill catches reward flocks and hops.
+    var amount: Int? = nil
+    var key: String? = nil
 
     var body: some View {
         ZStack(alignment: .leading) {
             Stretch("plate", cap: 0.3).frame(width: width, height: width * 0.4)
             Sprite(icon).frame(width: width * 0.42, height: width * 0.42).offset(x: -width * 0.1)
-            GameText(value, size: width * 0.19)
+            Group {
+                if let a = amount { TickNumber(value: a, size: width * 0.19) } else { GameText(value, size: width * 0.19) }
+            }
                 .frame(width: width * 0.6)
                 .offset(x: width * 0.32)
         }
         .frame(width: width, height: width * 0.44)
+        .juiceTarget(key)
     }
 }
 
@@ -128,6 +134,7 @@ struct IconButton: View {
                     }
                 }
                 .frame(width: size + 4, height: size + 4)
+                .hop(dot)   // something new waits here
                 if let l = label { GameText(l, size: 12).frame(width: labelWidth ?? size + 12) }
             }
         }

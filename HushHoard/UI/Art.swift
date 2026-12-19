@@ -24,6 +24,34 @@ enum Art {
         return img
     }
 
+    private static var tints: [String: Color] = [:]
+    /// Light version of a picture's main colour (colourful pixels weigh more than outlines): sparks take it.
+    static func tint(_ name: String) -> Color {
+        if let c = tints[name] { return c }
+        var out = Color.white
+        if let cg = image(name)?.cgImage {
+            let w = 16, h = 16
+            var px = [UInt8](repeating: 0, count: w * h * 4)
+            px.withUnsafeMutableBytes { buf in
+                guard let ctx = CGContext(data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+                ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+            }
+            var r = 0.0, g = 0.0, b = 0.0, n = 0.0
+            for i in stride(from: 0, to: px.count, by: 4) where px[i + 3] > 200 {
+                let R = Double(px[i]), G = Double(px[i + 1]), B = Double(px[i + 2])
+                let sat = (max(R, G, B) - min(R, G, B)) / 255 + 0.05
+                r += R * sat; g += G * sat; b += B * sat; n += sat
+            }
+            if n > 0 {
+                out = Color(red: r / n / 255 * 0.6 + 0.4, green: g / n / 255 * 0.6 + 0.4, blue: b / n / 255 * 0.6 + 0.4)
+            }
+        }
+        tints[name] = out
+        return out
+    }
+
     static func aspect(_ name: String) -> CGFloat {
         guard let i = image(name), i.size.height > 0 else { return 1 }
         return i.size.width / i.size.height

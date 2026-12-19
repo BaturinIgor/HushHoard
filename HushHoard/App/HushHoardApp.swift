@@ -146,6 +146,7 @@ struct RootView: View {
                 .transition(.opacity)
                 .zIndex(90)
             }
+            JuiceLayer().zIndex(95)
             if let t = router.toast {
                 VStack {
                     Spacer()
