@@ -17,7 +17,7 @@ on:
       marketing_version:
         description: "Version shown in the store (e.g. 1.0.0)"
         required: false
-        default: "1.0.0"
+        default: "1.0.1"
       langs:
         description: "screens: only these languages, comma-separated (empty = all 20)"
         required: false
