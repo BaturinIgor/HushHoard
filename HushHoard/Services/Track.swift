@@ -32,6 +32,7 @@ enum Services {
            let opts = FirebaseOptions(contentsOfFile: p) {
             FirebaseApp.configure(options: opts)
             firebaseOn = true
+            BuildTypeLabel.apply()
             // Consent mode v2: ad signals stay off until the Google consent form allows ads.
             consent(ads: false)
         }
