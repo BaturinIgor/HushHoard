@@ -181,14 +181,8 @@ struct Shake: ViewModifier {
     @State private var on = false
     func body(content: Content) -> some View {
         content
-            .rotationEffect(.degrees(active && on ? 3 : (active ? -3 : 0)))
-            .onAppear { start() }
-            .onChange(of: active) { _ in start() }
-    }
-    private func start() {
-        on = false
-        guard active else { return }
-        withAnimation(.easeInOut(duration: 0.12).repeatForever(autoreverses: true)) { on = true }
+            .rotationEffect(.degrees(active ? (on ? 3 : -3) : 0))
+            .modifier(Loop(active: active, period: 0.12, on: $on))
     }
 }
 

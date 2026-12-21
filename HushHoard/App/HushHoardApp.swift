@@ -29,6 +29,7 @@ struct HushHoardApp: App {
                     Track.userProps()
                     Cloud.shared.push()
                     Store.shared.start()
+                    Sound.shared.warmUp()
                     if !Services.isTesting {
                         CloudSave.start()
                         // A save restored from iCloud after a reinstall: don't start in the tutorial.

@@ -68,7 +68,34 @@ struct PressStyle: ButtonStyle {
     }
 }
 
-/// Gentle repeating pulse (for the main call to action). repeatForever, not a redraw loop.
+/// Drives a repeating idle motion: flips `on` back and forth every `period` while `active` and the
+/// game is awake. It settles to rest when the player has not touched the screen for a while, in
+/// Low Power Mode, with Reduce Motion, or when the phone is warm (Juice.alive), because an endless
+/// SwiftUI animation keeps the render loop busy on every frame.
+struct Loop: ViewModifier {
+    var active: Bool
+    var period: Double
+    @Binding var on: Bool
+    @ObservedObject private var j = Juice.shared
+
+    func body(content: Content) -> some View {
+        let run = active && j.alive && !Juice.still
+        content
+            .onAppear { apply(run) }
+            .onChange(of: run) { apply($0) }
+    }
+
+    private func apply(_ run: Bool) {
+        if run {
+            on = false
+            withAnimation(.easeInOut(duration: period).repeatForever(autoreverses: true)) { on = true }
+        } else if on {
+            withAnimation(.easeOut(duration: 0.3)) { on = false }   // settle, don't snap
+        }
+    }
+}
+
+/// Gentle repeating pulse (for the main call to action).
 struct Pulse: ViewModifier {
     var amount: CGFloat = 0.05
     var active = true
@@ -76,11 +103,8 @@ struct Pulse: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .scaleEffect(active && on ? 1 + amount : 1)
-            .onAppear {
-                guard active else { return }
-                withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { on = true }
-            }
+            .scaleEffect(on ? 1 + amount : 1)
+            .modifier(Loop(active: active, period: 0.9, on: $on))
     }
 }
 
@@ -93,10 +117,9 @@ struct Bob: ViewModifier {
     func body(content: Content) -> some View {
         content
             .offset(y: up ? -height : 0)
-            .onAppear {
-                withAnimation(.easeInOut(duration: period).repeatForever(autoreverses: true)) { up = true }
-            }
+            .modifier(Loop(active: true, period: period, on: $up))
     }
+}
 }
 
 extension View {

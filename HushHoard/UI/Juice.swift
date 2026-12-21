@@ -22,8 +22,9 @@ final class Juice: ObservableObject {
 
     private init() {
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.check() }
-        NotificationCenter.default.addObserver(forName: .NSProcessInfoPowerStateDidChange, object: nil, queue: .main) { [weak self] _ in
-            self?.check()
+        for n in [Notification.Name.NSProcessInfoPowerStateDidChange, ProcessInfo.thermalStateDidChangeNotification,
+                  UIAccessibility.reduceMotionStatusDidChangeNotification] {
+            NotificationCenter.default.addObserver(forName: n, object: nil, queue: .main) { [weak self] _ in self?.check() }
         }
     }
 
@@ -34,19 +35,26 @@ final class Juice: ObservableObject {
 
     /// Perf test only: force idle effects on/off regardless of touches and test mode.
     static var perfOverride: Bool?
+    /// Perf test only: no looping motion at all (breathing, pulses, bobbing), to measure what the loops cost.
+    static var still = false
+    /// Effects are skipped in tests (still screenshots), except in the perf and storyboard runs.
+    static var muted: Bool { Services.isTesting && perfOverride == nil }
 
     func refresh() { check() }
 
     private func check() {
         if let o = Self.perfOverride { if o != alive { alive = o }; return }
-        let a = !Services.isTesting && !ProcessInfo.processInfo.isLowPowerModeEnabled && Date().timeIntervalSince(lastTouch) < 30
+        // Rest when nobody is playing, and whenever the phone or the player asks for calm.
+        let calm = ProcessInfo.processInfo.isLowPowerModeEnabled || UIAccessibility.isReduceMotionEnabled
+            || ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue
+        let a = !Juice.muted && !calm && Date().timeIntervalSince(lastTouch) < 30
         if a != alive { alive = a }
     }
 
     /// Reward icons fly as a flock from `from` (screen point) into the counter registered as `to`;
     /// the counter hops once per arriving icon.
     func flock(_ icon: String, count: Int, from: CGPoint, to key: String) {
-        guard let t = targets[key], !Services.isTesting else { bump(key); return }
+        guard let t = targets[key], !Juice.muted else { bump(key); return }
         let n = max(1, min(10, count))
         let id = (flocks.last?.id ?? 0) + 1
         flocks.append(Flock(id: id, icon: icon, count: n, from: from, to: CGPoint(x: t.midX, y: t.midY)))
@@ -178,7 +186,7 @@ struct TickNumber: View {
                 let from = shown ?? v
                 gen += 1
                 let g = gen
-                guard v > from, !Services.isTesting else { shown = v; return }
+                guard v > from, !Juice.muted else { shown = v; return }
                 let steps = 12
                 for s in 1...steps {
                     DispatchQueue.main.asyncAfter(deadline: .now() + delay + Double(s) * 0.04) {
@@ -263,7 +271,7 @@ struct Shine: ViewModifier {
     }
 }
 
-/// Gentle pulse that can start and stop (Pulse only starts on appear).
+/// Gentle pulse from the bottom edge (the idle hint on a board item).
 struct Nudge: ViewModifier {
     var active: Bool
     var amount: CGFloat = 0.07
@@ -272,13 +280,7 @@ struct Nudge: ViewModifier {
     func body(content: Content) -> some View {
         content
             .scaleEffect(on ? 1 + amount : 1, anchor: .bottom)
-            .onAppear { start() }
-            .onChange(of: active) { _ in start() }
-    }
-
-    private func start() {
-        guard active else { withAnimation(.easeOut(duration: 0.25)) { on = false }; return }
-        withAnimation(.easeInOut(duration: 0.75).repeatForever(autoreverses: true)) { on = true }
+            .modifier(Loop(active: active, period: 0.75, on: $on))
     }
 }
 

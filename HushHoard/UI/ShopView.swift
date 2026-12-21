@@ -339,7 +339,7 @@ struct RewardPopup: View {
         }
         .onAppear {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.5)) { pop = true }
-            guard closedArt != nil, !Services.isTesting else { reveal(); return }
+            guard closedArt != nil, !Juice.muted else { reveal(); return }
             // Shake the shut chest (longer for the golden one), then burst it open.
             let wait = rare ? 1.05 : 0.7
             withAnimation(.easeInOut(duration: 0.09).repeatCount(Int(wait / 0.09), autoreverses: true).delay(0.25)) { shake = true }

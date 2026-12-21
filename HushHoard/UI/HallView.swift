@@ -24,6 +24,12 @@ enum HallLayout {
     static let order = ["window", "banners", "throne", "armor", "showcase", "chandelier", "carpet", "fountain"]
 }
 
+/// The dragon breathes only while the hall is in view (not under a popup's veil).
+private struct BreatheUncovered: ViewModifier {
+    @ObservedObject private var router = Router.shared
+    func body(content: Content) -> some View { content.modifier(Breathe(active: router.popup == nil)) }
+}
+
 struct HallView: View {
     @ObservedObject private var player = Player.shared
     @State private var popped: String?
@@ -74,7 +80,7 @@ struct HallView: View {
                 .position(pt(HallLayout.hoard.x, HallLayout.hoard.y))
             Sprite(player.save.live.skins.contains(Expedition.skin) ? "skin_explorer" : "keeper_sleep")
                 .frame(width: w * HallLayout.keeper.w)
-                .modifier(Breathe(active: true))
+                .modifier(BreatheUncovered())
                 .position(pt(HallLayout.keeper.x, HallLayout.keeper.y))
             ForEach(["carpet", "fountain"], id: \.self) { o in object(o, pt: pt, w: w) }
             Motes(rect: CGRect(x: 16, y: size.height * 0.3, width: size.width - 32, height: size.height * 0.4), count: 6)

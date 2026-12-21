@@ -37,17 +37,28 @@ final class PerfTests: XCTestCase {
         return s
     }
 
-    /// Hosts `view`, lets it settle, then measures `seconds` (median of 3 windows).
-    /// `step` runs every 0.8 s during the measurement (scripted play).
-    private func measure<V: View>(_ name: String, _ view: V, seconds: Double = 9, step: (() -> Void)? = nil) -> [String: Any] {
-        let size = CGSize(width: 393, height: 852)
+    private static let size = CGSize(width: 393, height: 852)
+
+    private func host<V: View>(_ view: V) -> (UIWindow, UIViewController) {
+        let size = Self.size
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow(frame: CGRect(origin: .zero, size: size))
         window.frame = CGRect(origin: .zero, size: size)
-        let host = UIHostingController(rootView: view.frame(width: size.width, height: size.height))
+        let host = UIHostingController(rootView: view
+            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 59) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 34) }
+            .frame(width: size.width, height: size.height))
+        if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
         host.view.frame = window.frame
         window.rootViewController = host
         window.makeKeyAndVisible()
+        return (window, host)
+    }
+
+    /// Hosts `view`, lets it settle, then measures `seconds` (median of 3 windows).
+    /// `step` runs every 0.8 s during the measurement (scripted play).
+    private func measure<V: View>(_ name: String, _ view: V, seconds: Double = 9, step: (() -> Void)? = nil) -> [String: Any] {
+        let (window, _) = host(view)
         RunLoop.main.run(until: Date().addingTimeInterval(2.5))
 
         var cpu: [Double] = [], hitches = 0, frames = 0, worst = 0.0
@@ -57,7 +68,7 @@ final class PerfTests: XCTestCase {
             let link = CADisplayLink(target: ticks, selector: #selector(Ticks.tick(_:)))
             link.add(to: .main, forMode: .common)
             let c0 = Self.cpuSeconds(), t0 = Date()
-            var next = Date().addingTimeInterval(0.8)
+            var next = step == nil ? Date.distantFuture : Date().addingTimeInterval(0.8)
             while Date().timeIntervalSince(t0) < part {
                 RunLoop.main.run(until: min(next, t0.addingTimeInterval(part)))
                 if let step, Date() >= next { step(); next = Date().addingTimeInterval(0.8) }
@@ -85,7 +96,7 @@ final class PerfTests: XCTestCase {
         }
         try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
         let saved = Player.shared.save
-        defer { Player.shared.replace(saved); Juice.perfOverride = nil; Juice.shared.refresh() }
+        defer { Player.shared.replace(saved); Juice.perfOverride = nil; Juice.still = false; Juice.shared.refresh() }
         var mid = PlayerSave()
         mid.level = 40; mid.coins = 2400; mid.stars = 9; mid.seenIntros = Intro.all
         mid.hall = ["carpet": 3, "chandelier": 3, "banners": 2, "window": 2, "armor": 2, "showcase": 1, "fountain": 1, "throne": 1]
@@ -93,17 +104,19 @@ final class PerfTests: XCTestCase {
         let only = Set((ProcessInfo.processInfo.environment["PERF_NAMES"] ?? "").split(separator: ",").map(String.init))
 
         var out: [[String: Any]] = []
-        func run<V: View>(_ name: String, _ v: @autoclosure () -> V, alive: Bool = true, step: (() -> Void)? = nil) {
+        func run<V: View>(_ name: String, _ v: @autoclosure () -> V, alive: Bool = true, still: Bool = false, step: (() -> Void)? = nil) {
             guard only.isEmpty || only.contains(name) else { return }
-            Juice.perfOverride = alive; Juice.shared.refresh()
+            Juice.perfOverride = alive; Juice.still = still; Juice.shared.refresh()
             out.append(measure(name, v(), step: step))
         }
 
         run("empty", Color.black)
         run("hall", HallView())
         run("hall_quiet", HallView(), alive: false)
+        run("hall_still", HallView(), alive: false, still: true)
         run("level_idle", LevelView(level: 33, session: session(33, moves: 4)))
         run("level_quiet", LevelView(level: 33, session: session(33, moves: 4)), alive: false)
+        run("level_still", LevelView(level: 33, session: session(33, moves: 4)), alive: false, still: true)
         let boss = session(40, moves: 2)
         while boss.state == .playing, boss.noiseFraction < 0.75 {
             guard let f = boss.shelves.indices.lazy.compactMap({ i in (0..<3).first { boss.canPick(Slot(shelf: i, pos: $0)) }.map { Slot(shelf: i, pos: $0) } }).first,
@@ -114,14 +127,68 @@ final class PerfTests: XCTestCase {
         }
         run("boss_tense", LevelView(level: 40, session: boss))
         let play = session(33)
-        var moves = (LevelGen.solution(play.def) ?? [])[...]
         run("level_play", LevelView(level: 33, session: play), step: {
-            guard play.state == .playing, let m = moves.popFirst() else { return }
-            play.move(Slot(shelf: m.0, pos: m.1), to: m.2)
+            NotificationCenter.default.post(name: LevelView.autoMove, object: nil)
         })
         run("reward", ZStack { HallView(); RewardPopup(art: "shop_coin_packs_2", coins: 12000, boosters: [:]) {} })
 
         let data = try JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys])
         try data.write(to: URL(fileURLWithPath: dir).appendingPathComponent("perf.json"))
+    }
+
+    /// Frames of the moving moments (triple, chest, win) for the animation reviewers: STORY_DIR/<name>_NN.jpg.
+    func testStoryboard() throws {
+        guard let dir = ProcessInfo.processInfo.environment["PERF_DIR"], !dir.isEmpty else {
+            throw XCTSkip("PERF_DIR not set")
+        }
+        try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        let saved = Player.shared.save
+        defer { Player.shared.replace(saved); Juice.perfOverride = nil; Juice.still = false; Juice.shared.refresh() }
+        var mid = PlayerSave()
+        mid.level = 40; mid.coins = 2400; mid.stars = 9; mid.seenIntros = Intro.all
+        mid.hall = ["carpet": 3, "chandelier": 3, "banners": 2, "window": 2, "armor": 2, "showcase": 1, "fountain": 1, "throne": 1]
+        Player.shared.replace(mid)
+        Juice.perfOverride = true; Juice.shared.refresh()
+
+        func shoot(_ name: String, _ host: UIViewController, frames: Int, every: Double) {
+            let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1
+            let rect = CGRect(origin: .zero, size: Self.size)
+            for i in 0..<frames {
+                let img = UIGraphicsImageRenderer(size: Self.size, format: fmt).image { _ in
+                    host.view.drawHierarchy(in: rect, afterScreenUpdates: false)
+                }
+                let url = URL(fileURLWithPath: dir).appendingPathComponent(String(format: "%@_%02d.jpg", name, i))
+                try? img.jpegData(compressionQuality: 0.7)?.write(to: url)
+                RunLoop.main.run(until: Date().addingTimeInterval(every))
+            }
+        }
+
+        // 1. A triple through the real UI path: play hint moves until the next one completes a triple.
+        let s = session(33)
+        let (w1, h1) = host(LevelView(level: 33, session: s))
+        RunLoop.main.run(until: Date().addingTimeInterval(3))
+        for _ in 0..<40 where s.state == .playing {
+            guard let m = s.hintMove(), let kind = s.shelves[m.0.shelf].front[m.0.pos]?.kind else { break }
+            let there = s.shelves[m.1].front.compactMap { $0?.kind }
+            if there.count == 2, there.allSatisfy({ $0 == kind }) { break }
+            NotificationCenter.default.post(name: LevelView.autoMove, object: nil)
+            RunLoop.main.run(until: Date().addingTimeInterval(1.3))
+        }
+        NotificationCenter.default.post(name: LevelView.autoMove, object: nil)
+        shoot("triple", h1, frames: 16, every: 0.045)
+        w1.rootViewController = nil; w1.isHidden = true
+
+        // 2. Chest: shake, burst, rewards.
+        let (w2, h2) = host(ZStack { HallView(); RewardPopup(art: "chest_gold_open", coins: 300, boosters: ["undo": 1, "shuffle": 1, "lullaby": 1]) {} })
+        RunLoop.main.run(until: Date().addingTimeInterval(0.15))
+        shoot("chest", h2, frames: 16, every: 0.1)
+        w2.rootViewController = nil; w2.isHidden = true
+
+        // 3. Win: the last move of a level, stars, coins flying.
+        let win = session(3, moves: 400)
+        let (w3, h3) = host(LevelView(level: 3, session: win))
+        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+        shoot("win", h3, frames: 16, every: 0.2)
+        w3.rootViewController = nil; w3.isHidden = true
     }
 }

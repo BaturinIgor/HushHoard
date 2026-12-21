@@ -91,6 +91,9 @@ jobs:
           key: spm-${{ hashFiles('HushHoard/project.yml') }}
           restore-keys: spm-
 
+      - name: Localization lint (keys and format placeholders in every language)
+        run: python3 tools/check_loc.py
+
       - name: Compile (simulator, unsigned)
         if: inputs.mode == 'compile' || inputs.mode == 'test' || inputs.mode == 'screens' || inputs.mode == 'perf'
         working-directory: HushHoard

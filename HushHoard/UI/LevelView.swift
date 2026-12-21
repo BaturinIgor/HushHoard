@@ -121,6 +121,7 @@ struct LevelView: View {
     @State private var leaving = false
     @State private var starterForContinue = false
     @Environment(\.scenePhase) private var phase
+    static let autoMove = Notification.Name("hush.autoMove")
     /// Levels whose ad rescue was used this session (a retry doesn't bring it back).
     static var adRescued = Set<Int>()
     private var adRescueUsed: Bool { Self.adRescued.contains(level) }
@@ -228,6 +229,11 @@ struct LevelView: View {
             Sound.shared.music(def.isBoss ? .boss : .level)
             intro = Intro.first(for: def, seen: Player.shared.save.seenIntros)
             armIdleHint()
+        }
+        // Perf and storyboard tests play the hint move through the real UI path (fly, sparks, sounds).
+        .onReceive(NotificationCenter.default.publisher(for: LevelView.autoMove)) { _ in
+            guard session.state == .playing, !paused, intro == nil, let m = session.hintMove() else { return }
+            doMove(m.0, to: m.1, pos: nil)
         }
         .onReceive(Store.shared.$granted) { g in
             // Bought the rescue bag (or the starter chest opened by the paid-continue button) from the lose screen: continue the level right away.
@@ -366,7 +372,7 @@ struct LevelView: View {
                 .transition(.opacity)
         }
         .animation(.easeInOut(duration: 0.35), value: name)
-        .modifier(Breathe(active: session.state == .playing))
+        .modifier(Breathe(active: session.state == .playing && !paused && !showEnd && intro == nil))
         .scaleEffect(cheer ? 1.12 : 1, anchor: .bottom)
         .position(x: geo.keeper.midX, y: geo.keeper.midY)
         .allowsHitTesting(false)
@@ -1076,13 +1082,7 @@ struct Breathe: ViewModifier {
     func body(content: Content) -> some View {
         content
             .scaleEffect(x: 1, y: on ? 1.025 : 1, anchor: .bottom)
-            .onAppear { start() }
-            .onChange(of: active) { _ in start() }
-    }
-    private func start() {
-        // Settle smoothly instead of snapping when breathing stops.
-        guard active else { withAnimation(.easeOut(duration: 0.3)) { on = false }; return }
-        withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { on = true }
+            .modifier(Loop(active: active, period: 1.6, on: $on))
     }
 }
 
