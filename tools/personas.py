@@ -153,6 +153,9 @@ def simulate(args):
     name, last, seed = args
     P = PERSONAS[name]; rng = random.Random(seed)
     L = json.load(open(PATH))
+    if os.environ.get('NOISE_OVERRIDE'):   # try another noise curve without touching levels.json
+        ov = json.load(open(os.environ['NOISE_OVERRIDE']))
+        for l in L: l['noise'] = ov.get(str(l['n']), l['noise'])
     for l in L: l['items'] = sum(sum(1 for k in r if k != -1) for s in l['s'] for r in [s['f']] + s['b'])
     W = dict(coins=0, b={'undo': 3, 'shuffle': 2, 'lullaby': 1}, spent=0, usd=0.0, starter=False)
     day = 1; today = 0; streak = 0; stars = 0; daily = 0; rows = []; hall_at = None; ad_used = set()

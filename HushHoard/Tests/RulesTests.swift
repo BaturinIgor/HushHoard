@@ -5,6 +5,21 @@ import XCTest
 final class RulesTests: XCTestCase {
     private func it(_ id: Int, _ k: String) -> Item { Item(id: id, kind: k) }
 
+    func testUndoTakesBackThePeak() {
+        let s = GameSession(def: LevelGen.level(5))
+        var tries = 0
+        while s.noise == 0, tries < 20, s.state == .playing {
+            tries += 1
+            guard let f = s.shelves.indices.lazy.compactMap({ i in (0..<3).first { s.canPick(Slot(shelf: i, pos: $0)) }.map { Slot(shelf: i, pos: $0) } }).first,
+                  let t = s.shelves.indices.first(where: { $0 != f.shelf && s.canDrop(on: $0) }) else { break }
+            _ = s.move(f, to: t)
+        }
+        XCTAssertGreaterThan(s.peakNoise, 0)
+        while s.canUndo { s.undo() }
+        XCTAssertEqual(s.noise, 0)
+        XCTAssertEqual(s.peakNoise, 0, "undo must give the stars back too")
+    }
+
     func testRainbowIsWild() {
         XCTAssertTrue(Rules.isTriple([it(1, "a"), it(2, Rules.rainbow), it(3, "a")]))
         XCTAssertFalse(Rules.isTriple([it(1, "a"), it(2, Rules.rainbow), it(3, "b")]))

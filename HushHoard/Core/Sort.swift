@@ -151,6 +151,7 @@ struct SessionSnapshot: Codable, Equatable {
     var shelves: [Shelf]
     var noise: Int
     var moves = 0
+    var peak = 0
 }
 
 final class GameSession: ObservableObject {
@@ -274,7 +275,7 @@ final class GameSession: ObservableObject {
     }
 
     private func pushHistory() {
-        history.append(SessionSnapshot(shelves: shelves, noise: noise, moves: moves))
+        history.append(SessionSnapshot(shelves: shelves, noise: noise, moves: moves, peak: peakNoise))
         if history.count > 30 { history.removeFirst() }
     }
 
@@ -287,6 +288,7 @@ final class GameSession: ObservableObject {
         shelves = h.shelves
         noise = h.noise
         moves = h.moves
+        peakNoise = h.peak   // taking a move back also takes back the fright it gave the dragon (stars)
         combo = 0
         state = .playing
     }
