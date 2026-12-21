@@ -120,7 +120,6 @@ struct Bob: ViewModifier {
             .modifier(Loop(active: true, period: period, on: $up))
     }
 }
-}
 
 extension View {
     func pulse(_ amount: CGFloat = 0.05, active: Bool = true) -> some View { modifier(Pulse(amount: amount, active: active)) }
