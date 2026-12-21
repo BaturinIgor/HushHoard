@@ -366,7 +366,7 @@ struct LevelView: View {
                         GameText(f.text, size: 18, color: f.text.hasPrefix("+") ? Color(red: 1, green: 0.55, blue: 0.45) : Color(red: 0.6, green: 1, blue: 0.6))
                             .offset(y: 22)
                             .id(f.id)
-                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .transition(.opacity)
                     }
                 }
             Spacer(minLength: 0)
