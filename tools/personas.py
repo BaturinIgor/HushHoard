@@ -94,10 +94,15 @@ def settle(s):
     elif not lb.moves(s): s.state = 'stuck'
     else: s.state = 'p'
 
-def attempt(l, P, W, rng, ad_used):
+PITY = tuple(int(x) for x in os.environ.get('PITY', '2,2,6').split(','))   # from, step, max (RC pity_from / pity_step / pity_max)
+def pity(attempt_no):
+    """Extra noise room on this attempt at one level: +2 on the third try, +4 on the fourth, +6 from the fifth."""
+    return min(PITY[2], PITY[1] * max(0, attempt_no - PITY[0]))
+
+def attempt(l, P, W, rng, ad_used, extra=0):
     """One attempt at a level. W = wallet (mutated). Returns dict(result, moves, peak, pay_moment, ...)."""
     n = l['n']; sk = SKILL[P['skill']]
-    s = lb.S(to_shelves(l), l['noise'], 3 if n % 20 == 0 else 2, lb.has_tail(n))
+    s = lb.S(to_shelves(l), l['noise'] + extra, 3 if n % 20 == 0 else 2, lb.has_tail(n))
     seen = set(); peak = 0; rescued = False; continues = 0; ev = dict(free=0, ad=0, paid=0, lull=0, shuf=0, short=0, usd=0.0)
     def buy(b):
         if W['b'].get(b, 0) > 0: W['b'][b] -= 1; return True
@@ -147,7 +152,7 @@ def attempt(l, P, W, rng, ad_used):
         if wants and W['coins'] >= price:
             W['coins'] -= price; W['spent'] += price; continues += 1; ev['paid'] += 1; rescue(); continue
         break
-    return dict(won=s.state == 'won', moves=s.mv, peak=max(peak, s.noise if s.state == 'woke' else 0), noise=s.max, left=s.items(), **ev)
+    return dict(won=s.state == 'won', moves=s.mv, peak=max(peak, s.noise if s.state == 'woke' else 0), noise=l['noise'], left=s.items(), **ev)   # stars use the level's own limit
 
 def simulate(args):
     name, last, seed = args
@@ -174,7 +179,7 @@ def simulate(args):
             today += 1; tries += 1
             best = None
             for _ in range(SKILL[P['skill']].get('tries', 1)):
-                w2 = json.loads(json.dumps(W)); r = attempt(l, P, w2, rng, set(ad_used))
+                w2 = json.loads(json.dumps(W)); r = attempt(l, P, w2, rng, set(ad_used), pity(tries))
                 if best is None or (r['won'], -r['peak']) > (best[0]['won'], -best[0]['peak']): best = (r, w2)
             r, w2 = best; W.update(w2)
             if r['ad']: ad_used.add(lvl)

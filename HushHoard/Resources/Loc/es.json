@@ -232,5 +232,12 @@
 "race_how": "Sé el primero en hacer %d tríos. Cuanto antes termines, mayor será el premio.",
 "race_you": "Tú",
 "race_got": "¡Meta!",
-"race_claimed": "Premio reclamado. ¡Próxima carrera el viernes!"
+"race_claimed": "Premio reclamado. ¡Próxima carrera el viernes!",
+"pity_note": "El dragón está cansado y duerme más profundo",
+"ad_used": "vídeo ya usado",
+"odds": "¿Qué hay dentro?",
+"odds_1": "Cada cofre tiene 3 cartas.",
+"odds_2": "La primera siempre es nueva mientras a tu álbum le falten cartas.",
+"odds_3": "Las otras dos: %d%% del capítulo más reciente, %d%% de cualquier capítulo abierto. Todas las cartas de un capítulo tienen la misma probabilidad.",
+"odds_4": "Una carta repetida se convierte en %d monedas."
 }

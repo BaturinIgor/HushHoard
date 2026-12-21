@@ -232,5 +232,12 @@
 "race_how": "Bli först att sortera %d treor. Ju tidigare du är klar, desto större pris.",
 "race_you": "Du",
 "race_got": "Mål!",
-"race_claimed": "Priset hämtat. Nästa lopp på fredag!"
+"race_claimed": "Priset hämtat. Nästa lopp på fredag!",
+"pity_note": "Draken är trött och sover djupare",
+"ad_used": "videon är redan använd",
+"odds": "Vad finns inuti?",
+"odds_1": "Varje kista innehåller 3 kort.",
+"odds_2": "Det första är alltid nytt så länge ditt album har luckor.",
+"odds_3": "De andra två: %d%% från det nyaste kapitlet, %d%% från vilket öppet kapitel som helst. Alla kort i ett kapitel är lika sannolika.",
+"odds_4": "En dubblett blir %d mynt."
 }

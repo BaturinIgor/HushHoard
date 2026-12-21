@@ -49,6 +49,11 @@ struct PlayerSave: Codable, Equatable {
     /// Golden egg piggy bank: coins saved from wins, opened by a purchase.
     var piggy = 0
     var live = LiveSave()
+    /// Failed attempts in a row at one level (pity rule): the level and the count.
+    var failLevel = 0
+    var failCount = 0
+    /// A level left in danger (dragon past three quarters): closing the app there counts as a loss at the next launch.
+    var pendingLevel = 0
 
     init() {}
 
@@ -70,6 +75,8 @@ struct PlayerSave: Codable, Equatable {
         cards = v(.cards, z.cards); setsDone = v(.setsDone, z.setsDone); notifyAsked = v(.notifyAsked, z.notifyAsked); notifyLater = v(.notifyLater, z.notifyLater)
         levelStars = v(.levelStars, z.levelStars); seenIntros = v(.seenIntros, z.seenIntros)
         piggy = v(.piggy, z.piggy); live = v(.live, z.live)
+        failLevel = v(.failLevel, z.failLevel); failCount = v(.failCount, z.failCount)
+        pendingLevel = v(.pendingLevel, z.pendingLevel)
     }
 }
 
@@ -171,6 +178,8 @@ final class Player: ObservableObject {
             s.streak = streak
             s.bestStreak = max(s.bestStreak, streak)
             if isNew, level > Piggy.minLevel { s.piggy = min(Piggy.cap, s.piggy + Piggy.perWin) }
+            if level == s.failLevel { s.failLevel = 0; s.failCount = 0 }
+            s.pendingLevel = 0
         }
         Cloud.shared.push()
         return (gained, reward)
@@ -191,8 +200,36 @@ final class Player: ObservableObject {
         return true
     }
 
-    /// A loss halves the streak (a step back, not to zero).
-    func lose() { update { $0.streak /= 2 } }
+    /// A loss halves the streak (a step back, not to zero) and counts towards the pity rule of that level.
+    func lose(level: Int = 0) {
+        update { s in
+            s.streak /= 2
+            s.pendingLevel = 0
+            guard level > 0 else { return }
+            if s.failLevel == level { s.failCount = min(99, s.failCount + 1) } else { s.failLevel = level; s.failCount = 1 }
+        }
+    }
+
+    /// The dragon is nearly awake in `level`: remembered, so swiping the app away is not a free escape.
+    func markDanger(level: Int) {
+        if save.pendingLevel != level { update { $0.pendingLevel = level } }
+    }
+    /// At launch: a level abandoned in danger by closing the app is a loss (streak halves, pity counts it).
+    func settlePending() {
+        let l = save.pendingLevel
+        guard l > 0 else { return }
+        lose(level: l)
+        Track.log("level_abandon", ["level": l])
+    }
+
+    /// Extra noise room for the next attempt at `level`: nothing for the first tries, then a little more each time.
+    func pity(level: Int) -> Int {
+        guard save.failLevel == level else { return 0 }
+        return Self.pity(fails: save.failCount, from: RC.int("pity_from"), step: RC.int("pity_step"), cap: RC.int("pity_max"))
+    }
+    static func pity(fails: Int, from: Int, step: Int, cap: Int) -> Int {
+        min(max(0, cap), max(0, step) * max(0, fails + 1 - from))
+    }
 
     static func continuePrice(_ n: Int) -> Int { RC.int("continue_\(min(2, n) + 1)") }
 
@@ -209,19 +246,21 @@ final class Player: ObservableObject {
     func owned(_ kind: String) -> Bool { (save.cards[kind] ?? 0) > 0 }
     func setCount(_ ch: Chapter) -> Int { ch.kinds.filter(owned).count }
 
-    /// Open a treasure chest for stars: 3 cards from unlocked chapters (60% the newest one).
-    /// Duplicates give coins. A finished set gives its reward once.
+    /// Open a treasure chest for stars or coins: 3 cards from unlocked chapters. The rules are exactly the ones
+    /// the album shows before opening (odds popup): the first card is new while any is missing (from the oldest
+    /// unfinished open chapter); each other card is from the newest chapter with `Album.newestShare` %, else from a
+    /// random open chapter, every card of a chapter equally likely. Duplicates give coins. A finished set pays once.
     func openChest(coins pay: Bool = false, seed: UInt64 = UInt64(Date().timeIntervalSince1970 * 1000)) -> Album.Opening? {
         guard pay ? save.coins >= Album.chestCoins : save.stars >= Album.chestCost else { return nil }
         var rng = SplitMix(seed)
         let chs = Array(Chapters.all.prefix(max(1, unlockedChapters)))
         var cards: [String] = []
-        for _ in 0..<3 {
-            let ch = Int.random(in: 0..<100, using: &rng) < 60 ? chs.last! : chs.randomElement(using: &rng)!
-            // Prefer missing cards a little: two tries for a new one.
-            var k = ch.kinds.randomElement(using: &rng)!
-            if owned(k) || cards.contains(k) { k = ch.kinds.randomElement(using: &rng)! }
+        if let ch = chs.first(where: { !$0.kinds.allSatisfy(owned) }), let k = ch.kinds.filter({ !owned($0) }).randomElement(using: &rng) {
             cards.append(k)
+        }
+        while cards.count < 3 {
+            let ch = Int.random(in: 0..<100, using: &rng) < Album.newestShare ? chs.last! : chs.randomElement(using: &rng)!
+            cards.append(ch.kinds.randomElement(using: &rng)!)
         }
         var dupeCoins = 0
         var newCards: [String] = []
@@ -246,7 +285,8 @@ final class Player: ObservableObject {
 
     // MARK: daily
 
-    var dailyReady: Bool { save.dailyLast != Daily.today() }
+    /// "yyyy-MM-dd" compares as text: only a LATER day gives the next gift, a clock set back gives nothing.
+    var dailyReady: Bool { Daily.today() > save.dailyLast }
 
     @discardableResult
     func claimDaily() -> Daily.Reward? {
@@ -295,6 +335,8 @@ enum Album {
     /// The same chest for coins: a sink for late-game coin piles (Remote Config album_chest_coins).
     static var chestCoins: Int { max(100, RC.int("album_chest_coins")) }
     static let dupeCoins = 15
+    /// Share (%) of the cards after the first that come from the newest open chapter. Shown to the player as is.
+    static let newestShare = 60
     static let setCoins = 400
     struct Opening: Equatable { let cards: [String]; let newCards: [String]; let dupeCoins: Int; let finishedSets: [String] }
 }

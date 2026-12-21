@@ -14,7 +14,8 @@ final class LiveOpsTests: XCTestCase {
     }
 
     func testExpeditionCostsAndRewards() {
-        XCTAssertEqual(Expedition.cost(0), 6)
+        XCTAssertEqual(Expedition.cost(0), 36)
+        XCTAssertEqual(Expedition.need(Expedition.steps), 1044, "about 104 levels: winnable in the 14 days at 8 levels a day")
         XCTAssertEqual(Expedition.need(Expedition.steps), (0..<Expedition.steps).reduce(0) { $0 + Expedition.cost($1) })
         XCTAssertNotNil(Expedition.reward(Expedition.steps - 1).skin)
         for s in 0..<Expedition.steps { XCTAssertNil(Expedition.goldReward(s).skin, "main prize is never sold") }
@@ -58,8 +59,8 @@ final class LiveOpsTests: XCTestCase {
         let p = player(level: 20)
         let tasks = Supplies.tasks(p.live().supId)
         XCTAssertEqual(tasks.count, 3)
-        p.onTriples(60)
-        for _ in 0..<8 { p.onWin(stars: 3, boosters: 0) }
+        p.onTriples(Supplies.goal(.triples))
+        for _ in 0..<Supplies.goal(.wins) { p.onWin(stars: 3, boosters: 0) }
         for i in 0..<3 { XCTAssertTrue(p.supDone(i), "\(tasks[i])"); XCTAssertNotNil(p.supClaim(i)) }
         XCTAssertNil(p.supClaim(0))
         XCTAssertNotNil(p.supChestClaim())
@@ -76,15 +77,15 @@ final class LiveOpsTests: XCTestCase {
         let h = Race.finishHours(Race.id(sat))
         XCTAssertEqual(h, Race.finishHours(Race.id(sat)), "bots are stable across launches")
         XCTAssertTrue((0.8...2.5).contains(h[0]), "one quick rival makes first place a sprint")
-        XCTAssertTrue(h.dropFirst().allSatisfy { (10...40).contains($0) })
+        XCTAssertTrue(h.dropFirst().allSatisfy { (12...48).contains($0) })
         let end = Race.rivalProgress(Race.id(sat), start: Race.start(sat)!, now: Race.end(sat)!)
         XCTAssertTrue(end.allSatisfy { $0 == Race.goal })
     }
 
     func testEarnedRewardsSurviveTheCycleEnd() {
         let p = player(level: 30)
-        p.onTriples(60)
-        for _ in 0..<8 { p.onWin(stars: 3, boosters: 0) }
+        p.onTriples(Supplies.goal(.triples))
+        for _ in 0..<Supplies.goal(.wins) { p.onWin(stars: 3, boosters: 0) }
         // Fifteen days later: the supplies cycle and the expedition ended with everything unclaimed.
         p.update { $0.live = p.live() }
         let later = Date().addingTimeInterval(15 * 86_400)
@@ -106,7 +107,7 @@ final class LiveOpsTests: XCTestCase {
         let p = player(level: 30)
         let now = Date()
         let past = Event.week(now.addingTimeInterval(-8 * 86_400))
-        p.update { $0.eventWeek = past; $0.eventPoints = 60; $0.eventClaimed = 1; $0.eventTheme = "ev_spring" }
+        p.update { $0.eventWeek = past; $0.eventPoints = Event.steps.last!.need; $0.eventClaimed = 1; $0.eventTheme = "ev_spring" }
         let r = p.settleEvent(now)
         XCTAssertNotNil(r)
         XCTAssertEqual(r?.coins, Event.steps.dropFirst().reduce(0) { $0 + $1.coins })
@@ -115,5 +116,25 @@ final class LiveOpsTests: XCTestCase {
         XCTAssertNil(p.settleEvent(now), "paid only once")
         XCTAssertGreaterThan(Event.index("2027-W01"), Event.index("2026-W52"))
         XCTAssertEqual(Event.index(""), -1)
+    }
+
+    func testConsoleValuesStayInRange() {
+        XCTAssertEqual(RC.clamp("race_goal", 0), 10)
+        XCTAssertEqual(RC.clamp("exp_cost_base", 100_000), 200)
+        XCTAssertEqual(RC.clamp("race_goal", 150), 150)
+        for (k, v) in RC.defaults { XCTAssertEqual(RC.clamp(k, v), v, "\(k): the shipped value is inside its range") }
+        XCTAssertEqual(Event.needs("10,25,45,70,100"), [10, 25, 45, 70, 100])
+        XCTAssertEqual(Event.needs("5,4,3"), Event.defaultNeeds, "a broken list falls back")
+        XCTAssertEqual(Event.needs(""), Event.defaultNeeds)
+    }
+
+    func testRaceClockSetBackIsNotFirstPlace() {
+        let p = player(level: 30)
+        let sat = LiveClock.cal.date(from: DateComponents(year: 2026, month: 12, day: 26, hour: 12))!
+        let id = Race.id(sat)
+        p.update { $0.live.raceId = id; $0.live.raceJoin = sat.timeIntervalSince1970
+                   $0.live.raceTriples = Race.goal; $0.live.raceDoneAt = sat.timeIntervalSince1970 - 7200 }
+        let quick = Race.finishHours(id).filter { $0 < 0.05 }.count
+        XCTAssertEqual(p.racePlace(sat.addingTimeInterval(3600)), 1 + quick)
     }
 }

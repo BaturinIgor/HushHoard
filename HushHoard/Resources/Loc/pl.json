@@ -232,5 +232,12 @@
 "race_how": "Ułóż %d trójek jako pierwszy. Im szybciej skończysz, tym większa nagroda.",
 "race_you": "Ty",
 "race_got": "Meta!",
-"race_claimed": "Nagroda odebrana. Kolejny wyścig w piątek!"
+"race_claimed": "Nagroda odebrana. Kolejny wyścig w piątek!",
+"pity_note": "Smok jest zmęczony i śpi mocniej",
+"ad_used": "filmik już wykorzystany",
+"odds": "Co jest w środku?",
+"odds_1": "W każdej skrzyni są 3 karty.",
+"odds_2": "Pierwsza jest zawsze nowa, dopóki w albumie czegoś brakuje.",
+"odds_3": "Dwie pozostałe: %d%% z najnowszego rozdziału, %d%% z dowolnego otwartego. Każda karta z rozdziału ma taką samą szansę.",
+"odds_4": "Powtórka zamienia się w monety: %d."
 }

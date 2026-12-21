@@ -11,10 +11,29 @@ struct AlbumPopup: View {
     @ObservedObject private var player = Player.shared
     @State private var page = min(Chapters.all.count - 1, max(0, Player.shared.unlockedChapters - 1))
     @State private var opening: Album.Opening?
+    @State private var odds: Bool
+
+    init(showOdds: Bool = false, close: @escaping () -> Void) {
+        self.close = close
+        _odds = State(initialValue: showOdds)
+    }
 
     var body: some View {
         if let o = opening {
             ChestReveal(opening: o) { withAnimation(.easeInOut(duration: 0.25)) { opening = nil } }
+        } else if odds {
+            // What a chest can hold, shown before any chest is opened.
+            PanelPopup(maxWidth: 340, close: { withAnimation(.easeInOut(duration: 0.2)) { odds = false } }) { w in
+                GameText(L("odds"), size: 26, title: true)
+                Sprite("chest_gold").frame(width: w * 0.4, height: w * 0.3)
+                ForEach([L("odds_1"), L("odds_2"), L("odds_3", Album.newestShare, 100 - Album.newestShare), L("odds_4", Album.dupeCoins)], id: \.self) { t in
+                    GameText(t, size: 14, color: Theme.ink, outline: Theme.cream, lines: 4).frame(width: w)
+                }
+                ArtButton(art: "btn_green", title: L("great"), width: min(220, w), height: 60) {
+                    withAnimation(.easeInOut(duration: 0.2)) { odds = false }
+                }
+            }
+            .transition(.opacity)
         } else {
             PanelPopup(close: close) { w in
                 let ch = Chapters.all[page]
@@ -44,7 +63,12 @@ struct AlbumPopup: View {
                 let can = player.save.stars >= Album.chestCost
                 let canCoins = player.save.coins >= Album.chestCoins
                 let bw = min(w, 300)
-                GameText(L("open_chest"), size: 14, color: Theme.ink, outline: Theme.cream)
+                // "Open a chest" is itself a button: it shows what a chest holds and the odds, before any is opened.
+                ArtButton(art: "btn_wood", title: L("open_chest"), subtitle: L("odds"), width: bw, height: 46) {
+                    Sound.shared.play(.click)
+                    Track.log("album_odds")
+                    withAnimation(.easeInOut(duration: 0.2)) { odds = true }
+                }
                 HStack(spacing: 8) {
                     // Price IS the title: the icon plus a number always fits half the row.
                     ArtButton(art: "btn_gold", title: "\(Album.chestCost)",

@@ -91,7 +91,7 @@
 "ev_halloween": "Pompoennacht",
 "ev_lunar": "Lantaarnfeest",
 "event_how": "Elke ster die je wint telt mee voor het event",
-"event_days": "Nog %d dagen",
+"event_days": "Dagen over: %d",
 "event_locked": "Het event opent op level %d",
 "event_prize": "Hoofdprijs: een levelachtergrond die je niet kunt kopen",
 "event_claim": "Ophalen",
@@ -232,5 +232,12 @@
 "race_how": "Sorteer als eerste %d drietallen. Hoe eerder je klaar bent, hoe groter de prijs.",
 "race_you": "Jij",
 "race_got": "Finish!",
-"race_claimed": "Prijs opgehaald. Volgende race op vrijdag!"
+"race_claimed": "Prijs opgehaald. Volgende race op vrijdag!",
+"pity_note": "De draak is moe en slaapt dieper",
+"ad_used": "video al gebruikt",
+"odds": "Wat zit erin?",
+"odds_1": "Elke kist bevat 3 kaarten.",
+"odds_2": "De eerste is altijd nieuw zolang je album nog gaten heeft.",
+"odds_3": "De andere twee: %d%% uit het nieuwste hoofdstuk, %d%% uit een willekeurig open hoofdstuk. Elke kaart van een hoofdstuk heeft evenveel kans.",
+"odds_4": "Een dubbele kaart wordt %d munten."
 }

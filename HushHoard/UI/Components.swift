@@ -19,7 +19,7 @@ struct CurrencyPill: View {
             Stretch("plate", cap: 0.3).frame(width: width, height: width * 0.4)
             Sprite(icon).frame(width: width * 0.42, height: width * 0.42).offset(x: -width * 0.1)
             Group {
-                if let a = amount { TickNumber(value: a, size: width * 0.19) } else { GameText(value, size: width * 0.19) }
+                if let a = amount { TickNumber(value: a, size: width * 0.19, key: key) } else { GameText(value, size: width * 0.19) }
             }
                 .frame(width: width * 0.6)
                 .offset(x: width * 0.32)
@@ -151,19 +151,27 @@ struct NoiseMeter: View {
 
     var body: some View {
         let h = width * Art.aspectInv("meter_frame")
+        // The frame's window is painted dark and opaque, so the fill has to sit ON the frame,
+        // inside the window (8.6 %…91.6 % across, 31.5 %…68.5 % down the picture).
+        let f = CGFloat(min(1, max(0, fraction)))
         ZStack(alignment: .leading) {
-            Sprite("meter_fill")
-                .frame(width: width * 0.84, height: h * 0.42)
-                .mask(alignment: .leading) {
-                    Rectangle().frame(width: width * 0.84 * CGFloat(min(1, max(0, fraction))))
-                }
-                .offset(x: width * 0.08)
-                .animation(.spring(response: 0.45, dampingFraction: 0.7), value: fraction)
             Sprite("meter_frame").frame(width: width, height: h)
+            Sprite("meter_fill")
+                .frame(width: width * 0.83, height: h * 0.37)
+                // Same picture, warmer as the stars go: gold up to 50 %, orange to 75 %, red above.
+                .hueRotation(.degrees(fraction <= 0.5 ? 14 : fraction <= 0.75 ? 0 : -24))
+                .saturation(fraction <= 0.75 ? 1 : 1.25)
+                .mask(alignment: .leading) {
+                    // The dragon badge hides the first sixth of the window: the bar starts at its edge,
+                    // so even 1 of 12 shows a sliver.
+                    Rectangle().frame(width: f > 0 ? width * (0.14 + 0.69 * f) : 0)
+                }
+                .offset(x: width * 0.086)
+                .animation(.spring(response: 0.45, dampingFraction: 0.7), value: fraction)
             if let v = value, let l = limit {
                 GameText("\(v)/\(l)", size: max(12, h * 0.42))
-                    .frame(width: width * 0.84)
-                    .offset(x: width * 0.08)
+                    .frame(width: width * 0.66)
+                    .offset(x: width * 0.25)
             }
             Sprite(fraction >= 0.999 ? "meter_icon_awake" : "meter_icon_sleep")
                 .frame(width: h * 1.5, height: h * 1.5)

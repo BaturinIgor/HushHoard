@@ -280,6 +280,7 @@ struct RewardPopup: View {
     @State private var opened = false
     @State private var shake = false
     @State private var artAt = CGPoint.zero
+    @State private var life = Lifetime()
 
     private var closedArt: String? { art.hasPrefix("chest_") && art.hasSuffix("_open") ? String(art.dropLast(5)) : nil }
     private var rare: Bool { art.hasPrefix("chest_gold") }
@@ -335,8 +336,10 @@ struct RewardPopup: View {
             }
             .opacity(opened ? 1 : 0)
             .scaleEffect(opened ? 1 : 0.6)
-            ArtButton(art: "btn_green", title: L("great"), width: min(220, w), height: 62, action: finish)
+            // Greyed until the chest has opened: the prize is seen before it can be dismissed.
+            ArtButton(art: "btn_green", title: L("great"), width: min(220, w), height: 62, enabled: opened, action: finish)
         }
+        .onDisappear { life.over = true }
         .onAppear {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.5)) { pop = true }
             guard closedArt != nil, !Juice.muted else { reveal(); return }
@@ -349,6 +352,7 @@ struct RewardPopup: View {
     }
 
     private func reveal() {
+        guard !life.over, !opened else { return }   // closed during the shake: no sound or buzz on the next screen
         withAnimation(.spring(response: rare ? 0.6 : 0.4, dampingFraction: 0.55)) { opened = true; shake = false }
         Sound.shared.play(.chest)
         if rare { Sound.shared.play(.reveal, volume: 0.7) }
@@ -357,6 +361,8 @@ struct RewardPopup: View {
 
     /// Coins fly to the coin counter as the popup closes.
     private func finish() {
+        guard !life.over else { return }   // a second tap while the popup fades
+        life.over = true
         let from = artAt
         close()
         if coins > 0 { Juice.shared.flock("ico_gold", count: 4 + min(6, coins / 250), from: from, to: "coins") }
@@ -382,7 +388,8 @@ struct DailyPopup: View {
 
     var body: some View {
         if let r = claimed {
-            RewardPopup(art: r.art, coins: r.coins, boosters: r.boosters, title: L("daily_got"), close: close)
+            // Day 7 is a chest: it arrives shut, shakes and opens like every other chest.
+            RewardPopup(art: r.art.hasPrefix("chest_") ? r.art + "_open" : r.art, coins: r.coins, boosters: r.boosters, title: L("daily_got"), close: close)
         } else {
             PanelPopup(close: close) { w in
                 GameText(L("daily"), size: 26, title: true)
@@ -529,7 +536,11 @@ struct ChaptersPopup: View {
             }
             GameText(L("door_\(ch.id)"), size: 12, color: Theme.ink, outline: Theme.cream)
                 .frame(width: size, height: 18)
-            GameText("\(first)–\(last)", size: 12, color: Theme.ink, outline: Theme.cream).frame(width: size)
+            // Digits are wider in the CJK fonts: the range keeps its natural width (it may reach into the gap
+            // between doors) instead of being cut to "101–1…".
+            GameText("\(first)–\(last)", size: 12, color: Theme.ink, outline: Theme.cream)
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(width: size)
         }
     }
 }

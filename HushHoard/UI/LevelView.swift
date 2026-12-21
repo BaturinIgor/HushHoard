@@ -12,7 +12,7 @@ struct LevelScreen: View {
 
     init(level: Int) {
         self.level = level
-        _session = StateObject(wrappedValue: GameSession(def: RC.tuned(LevelGen.level(level))))
+        _session = StateObject(wrappedValue: GameSession(def: RC.tuned(LevelGen.level(level)), pity: Player.shared.pity(level: level)))
     }
 
     var body: some View { LevelView(level: level, session: session) }
@@ -91,6 +91,7 @@ struct BoardGeo {
 private struct Fly: Identifiable { let id: Int; let kind: String; let from: CGPoint; let size: CGFloat; let delay: Double; var gather: CGPoint? = nil }
 private struct Burst: Identifiable { let id = UUID(); let rect: CGRect; let combo: Int }
 private struct Spark: Identifiable { let id = UUID(); let center: CGPoint; let size: CGFloat; let tint: Color; let count: Int }
+private struct Ring: Identifiable { let id = UUID(); let center: CGPoint; let size: CGFloat }
 
 struct LevelView: View {
     let level: Int
@@ -131,6 +132,11 @@ struct LevelView: View {
     @State private var tripleCredit = 0      // triples already counted (undo can't count one twice)
     @State private var triplesPending = 0     // credited to live layers when the level ends
     @State private var lastTriples = 0
+    /// Items the hoard pile already shows: it grows when the flying triple LANDS, not when the move is made.
+    @State private var hoardShown = 0
+    @State private var pileBump = false
+    @State private var gulp = false
+    @State private var rings: [Ring] = []
     @ObservedObject private var ads = Ads.shared
 
     private var def: LevelDef { session.def }
@@ -180,6 +186,15 @@ struct LevelView: View {
                         .zIndex(40)
                 }
                 if showEnd { endPopup(width: min(g.size.width - 32, 380)).zIndex(50) }
+                if showEnd, session.state == .won {
+                    // The coin counter again, above the win scroll (the scroll hides the top bar on small phones):
+                    // the won coins fly into it and it counts up.
+                    CurrencyPill(icon: "ico_gold", value: fmt(player.save.coins), width: 96, amount: player.save.coins, key: "coins")
+                        .position(x: g.size.width - 16 - 48, y: geo.hudY)
+                        .transition(.opacity)
+                        .allowsHitTesting(false)
+                        .zIndex(51)
+                }
                 if paused && !showEnd {
                     let pw = min(g.size.width - 32, 360)
                     Popup(width: pw) {
@@ -193,14 +208,18 @@ struct LevelView: View {
                             withAnimation(.easeInOut(duration: 0.2)) { paused = false }
                         }
                         ArtButton(art: "btn_wood", title: L("home"), width: pw * 0.73 - 24, height: 54) {
+                            guard !leaving else { return }   // a double tap must not count two losses
+                            leaving = true
                             Track.log("level_quit", ["level": level, "moves": session.moves, "noise": session.noise])
-                            if session.moves > 0 { Player.shared.lose() }
+                            if session.moves > 0 { Player.shared.lose(level: level) }
                             flushTriples()
                             Router.shared.go(.hall)
                         }
                         ArtButton(art: "btn_red", title: L("retry"), width: pw * 0.73 - 24, height: 54) {
+                            guard !leaving else { return }
+                            leaving = true
                             Track.log("level_restart", ["level": level, "moves": session.moves])
-                            if session.moves > 0 { Player.shared.lose() }
+                            if session.moves > 0 { Player.shared.lose(level: level) }
                             flushTriples()
                             Router.shared.replay(level)
                         }
@@ -223,9 +242,14 @@ struct LevelView: View {
         }
         .onAppear {
             started = Date()
+            hoardShown = session.totalItems - session.itemsLeft
             if session.state != .playing { dragonHappy = session.state == .won; showEnd = true }
             if level <= 2, let m = LevelGen.solution(def)?.first { hintSlot = Slot(shelf: m.0, pos: m.1) }
             Track.levelStart(level, items: session.totalItems, noise: def.noise)
+            if session.pity > 0, session.moves == 0 {
+                Track.log("pity", ["level": level, "extra": session.pity, "fails": Player.shared.save.failCount])
+                Router.shared.say(L("pity_note"))
+            }
             Sound.shared.music(def.isBoss ? .boss : .level)
             intro = Intro.first(for: def, seen: Player.shared.save.seenIntros)
             armIdleHint()
@@ -246,6 +270,13 @@ struct LevelView: View {
         }
         .onChange(of: phase) { p in
             if p == .background { flushTriples() }   // iOS may end the app in the background
+        }
+        .onChange(of: session.itemsLeft) { left in
+            let done = session.totalItems - left
+            if done < hoardShown { hoardShown = done; return }          // undo: the pile gives the triple back at once
+            if Juice.muted { hoardShown = done; return }
+            // Whatever cleared the items (a triple, a rescue), the pile takes them when the flight ends.
+            DispatchQueue.main.asyncAfter(deadline: .now() + FlyView.arrive) { hoardArrive() }
         }
         .onChange(of: session.state) { st in
             guard st != .playing else { return }
@@ -268,6 +299,8 @@ struct LevelView: View {
                 // Supplies count the win at the level it was played on; triples are credited after the
                 // win, so the level that unlocks the quest already earns pearls.
                 Player.shared.onWin(stars: stars, boosters: boostersUsed)
+                // The coin counter keeps the old amount until the won coins fly into it from the win scroll.
+                Juice.shared.hold("coins", showing: Player.shared.save.coins, seconds: 4.4)
                 let r = Player.shared.win(level: level, coins: coins, stars: stars)
                 flushTriples()
                 GC.report()
@@ -299,7 +332,7 @@ struct LevelView: View {
 
     private func hud(_ geo: BoardGeo, width: CGFloat) -> some View {
         let plateW: CGFloat = def.isBoss ? 128 : 108
-        let meterW = min(width - 32 - 128 - 100 - 24, 210)   // same on boss levels, so the meter never shifts
+        let meterW = min(width - 32 - 128 - 100 - 36, 210)   // same on boss levels, so the meter never shifts
         return HStack(spacing: 0) {
             Button(action: { withAnimation(.easeInOut(duration: 0.2)) { paused = true } }) {
                 // Pause / exit: the plate carries a pause icon so the way out is visible.
@@ -330,7 +363,7 @@ struct LevelView: View {
             NoiseMeter(fraction: session.noiseFraction, width: meterW, value: session.noise, limit: session.maxNoise)
                 .overlay(alignment: .bottom) {
                     if let f = noiseFloat {
-                        GameText(f.text, size: 18, color: f.text == "+1" ? Color(red: 1, green: 0.55, blue: 0.45) : Color(red: 0.6, green: 1, blue: 0.6))
+                        GameText(f.text, size: 18, color: f.text.hasPrefix("+") ? Color(red: 1, green: 0.55, blue: 0.45) : Color(red: 0.6, green: 1, blue: 0.6))
                             .offset(y: 22)
                             .id(f.id)
                             .transition(.move(edge: .top).combined(with: .opacity))
@@ -363,6 +396,7 @@ struct LevelView: View {
         // moods cross-fade, and life comes from a slow breathing scale.
         let name: String = dragonHappy ? "keeper_happy"
             : session.state == .woke ? "keeper_awake"
+            : session.state == .playing && session.maxNoise >= 5 && session.noise >= session.maxNoise - 1 ? "keeper_wake_1"   // one more sound and he is up
             : f >= 0.6 ? "keeper_stir"
             : "keeper_sleep"
         return ZStack {
@@ -371,18 +405,43 @@ struct LevelView: View {
                 .id(name)
                 .transition(.opacity)
         }
-        .animation(.easeInOut(duration: 0.35), value: name)
+        .animation(.easeInOut(duration: 0.28), value: name)
         .modifier(Breathe(active: session.state == .playing && !paused && !showEnd && intro == nil))
+        // A triple lands in the hoard: the same picture gives a small pleased gulp (no frame swap).
+        .scaleEffect(x: gulp ? 1.03 : 1, y: gulp ? 0.96 : 1, anchor: .bottom)
         .scaleEffect(cheer ? 1.12 : 1, anchor: .bottom)
         .position(x: geo.keeper.midX, y: geo.keeper.midY)
         .allowsHitTesting(false)
         .zIndex(3)
     }
 
+    /// Centre of the hoard pile: where sorted triples fly to.
+    static func pilePoint(_ geo: BoardGeo) -> CGPoint {
+        let w = geo.keeper.width * 0.24
+        return CGPoint(x: geo.keeper.minX + w * 0.45, y: geo.keeper.maxY - geo.keeper.height * 0.2 - w * 0.4)
+    }
+
+    /// The flying items reach the hoard: the pile takes them in (and may grow a stage), the dragon gulps, a ring pops.
+    private func hoardArrive() {
+        let done = session.totalItems - session.itemsLeft
+        guard done > hoardShown else { return }
+        guard !Juice.muted else { hoardShown = done; return }
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.55)) { hoardShown = done }
+        let ring = Ring(center: Self.pilePoint(lastGeo), size: lastGeo.keeper.width * 0.3)
+        rings.append(ring)
+        withAnimation(.spring(response: 0.14, dampingFraction: 0.5)) { pileBump = true; gulp = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+            withAnimation(.spring(response: 0.32, dampingFraction: 0.5)) { pileBump = false; gulp = false }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { rings.removeAll { $0.id == ring.id } }
+        Sound.shared.play(.coin, volume: 0.35)
+        Haptic.soft()
+    }
+
     /// Pile of treasure next to the dragon grows as the level is cleared.
     private func hoardPile(_ geo: BoardGeo) -> some View {
         let total = max(1, session.totalItems)
-        let p = 1 - Double(session.itemsLeft) / Double(total)
+        let p = Double(hoardShown) / Double(total)
         let stage = p >= 0.9 ? 4 : p >= 0.62 ? 3 : p >= 0.3 ? 2 : p > 0 ? 1 : 0
         let w = geo.keeper.width * 0.24
         return ZStack {
@@ -393,7 +452,8 @@ struct LevelView: View {
             }
         }
         .frame(width: w, height: w * 0.8, alignment: .bottom)
-        .position(x: geo.keeper.minX + w * 0.45, y: geo.keeper.maxY - geo.keeper.height * 0.2 - w * 0.4)
+        .scaleEffect(pileBump ? 1.12 : 1, anchor: .bottom)
+        .position(Self.pilePoint(geo))
         .animation(.spring(response: 0.45, dampingFraction: 0.55), value: stage)
         .allowsHitTesting(false)
         .zIndex(2.5)
@@ -500,7 +560,8 @@ struct LevelView: View {
     }
 
     private func items(_ geo: BoardGeo) -> some View {
-        ForEach(placed) { p in
+        let glint = shineKind   // once per board, not once per item
+        return ForEach(placed) { p in
             let (c, size) = geo.item(p.slot.shelf, pos: p.slot.pos, back: p.back)
             let isSel = selected == p.slot && !p.back
             let isDrag = dragging == p.slot && !p.back
@@ -512,7 +573,7 @@ struct LevelView: View {
                     .brightness(p.back && !covered ? -0.3 : 0)
                     .saturation(p.back ? 0.55 : 1)
                     .opacity(shelf.locked ? 0.55 : 1)
-                    .shine(!p.back && !covered && p.item.kind == shineKind && session.state == .playing, every: 5...11)
+                    .shine(!p.back && !covered && p.item.kind == glint && session.state == .playing, every: 5...11)
                 if chained {
                     Sprite("blocker_chains").scaleEffect(1.12).transition(.scale(scale: 1.5).combined(with: .opacity))
                 }
@@ -611,6 +672,7 @@ struct LevelView: View {
         selected = nil
         guard r.placed else { Haptic.thud(); return }
         Haptic.tap()
+        if session.noiseFraction >= 0.75 { Player.shared.markDanger(level: level) }
         if from.shelf != to {
             // The real change, bangs included (a bomb adds +3 on top of the move).
             let d = session.noise - noiseBefore
@@ -659,7 +721,7 @@ struct LevelView: View {
                        tint: Art.tint(r.matched.first?.kind ?? ""), count: 8 + min(6, r.combo * 2))
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { sparks.append(sp) }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { sparks.removeAll { $0.id == sp.id } }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptic.win()
         if r.combo >= 2 {
             comboBadge = min(4, r.combo - 1)
             withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { comboText = L("combo_\(min(5, r.combo))") }
@@ -700,8 +762,10 @@ struct LevelView: View {
                 SparkBurst(center: s.center, size: s.size, tint: s.tint, count: s.count)
             }
             ForEach(flies) { f in
-                FlyView(kind: f.kind, from: f.from, to: CGPoint(x: geo.keeper.midX, y: geo.keeper.midY + geo.keeper.height * 0.1),
-                        size: f.size, delay: f.delay, gather: f.gather)
+                FlyView(kind: f.kind, from: f.from, to: Self.pilePoint(geo), size: f.size, delay: f.delay, gather: f.gather)
+            }
+            ForEach(rings) { r in
+                RingPop(center: r.center, size: r.size)
             }
         }
         .allowsHitTesting(false)
@@ -718,7 +782,7 @@ struct LevelView: View {
             BoosterButton(icon: "act_shuffle", count: player.booster("shuffle"), enabled: session.state == .playing, price: 90) {
                 useBooster("shuffle", price: 90) { withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) { session.shuffle() } }
             }
-            BoosterButton(icon: "booster_lullaby", count: player.booster("lullaby"), enabled: session.noise > 0 && session.state == .playing, price: 120) {
+            BoosterButton(icon: "booster_lullaby", count: player.booster("lullaby"), enabled: session.canLullaby, price: 120) {
                 useBooster("lullaby", price: 120) { session.lullaby() }
             }
         }
@@ -740,7 +804,7 @@ struct LevelView: View {
     private func useBooster(_ id: String, price: Int, _ apply: () -> Void) {
         guard session.state == .playing else { return }
         if id == "undo" && !session.canUndo { return }
-        if id == "lullaby" && session.noise == 0 { return }   // nothing to calm: don't spend it
+        if id == "lullaby" && !session.canLullaby { return }   // nothing to calm: don't spend it
         if Player.shared.useBooster(id) || Player.shared.buyBooster(id, price: price) && Player.shared.useBooster(id) {
             apply()
             boostersUsed += 1
@@ -780,19 +844,21 @@ struct LevelView: View {
                               icon: woke ? "booster_lullaby" : "act_shuffle", width: width * 0.73 - 24, height: 72) { doRescue() }
                         .pulse(0.04)
                 } else {
-                    if !adRescueUsed {
-                        ArtButton(art: "btn_green", title: L(woke ? "rescue_lullaby" : "rescue_helper"),
-                                  subtitle: L(Ads.shared.rewardedReady ? "ad_watch" : "ad_loading"),
-                                  icon: "act_video", width: width * 0.73 - 24, height: 64, enabled: Ads.shared.rewardedReady) {
-                            Ads.shared.showRewarded(placement: woke ? "rescue_woke" : "rescue_stuck") { ok in
-                                guard ok else { return }
-                                if doRescue() { Self.adRescued.insert(level) }
-                            }
+                    // One ad rescue per level; after it the button stays, greyed (never hidden).
+                    let adOn = !adRescueUsed && Ads.shared.rewardedReady
+                    ArtButton(art: "btn_green", title: L(woke ? "rescue_lullaby" : "rescue_helper"),
+                              subtitle: L(adRescueUsed ? "ad_used" : Ads.shared.rewardedReady ? "ad_watch" : "ad_loading"),
+                              icon: "act_video", width: width * 0.73 - 24, height: 64, enabled: adOn) {
+                        Ads.shared.showRewarded(placement: woke ? "rescue_woke" : "rescue_stuck") { ok in
+                            guard ok else { return }
+                            if doRescue() { Self.adRescued.insert(level) }
                         }
-                        .opacity(Ads.shared.rewardedReady ? 1 : 0.55)
                     }
+                    .opacity(adOn ? 1 : 0.55)
                     ArtButton(art: "btn_gold", title: L(woke ? "rescue_lullaby" : "rescue_helper"), subtitle: L("for_coins", price),
                               icon: "ico_gold", width: width * 0.73 - 24, height: 72) {
+                        // Only a lost level can be continued (a second tap arrives when it is already playing again).
+                        guard session.state == .woke || session.state == .stuck else { return }
                         if Player.shared.spend(price) {
                             Track.spend("coins", price, on: "continue")
                             session.continues += 1
@@ -808,13 +874,13 @@ struct LevelView: View {
                     ArtButton(art: "btn_red", title: L("retry"), width: (width * 0.73 - 34) / 2, height: 58) {
                         guard !leaving else { return }
                         leaving = true
-                        Player.shared.lose()
+                        Player.shared.lose(level: level)
                         Router.shared.replay(level)
                     }
                     ArtButton(art: "btn_wood", title: L("home"), width: (width * 0.73 - 34) / 2, height: 58) {
                         guard !leaving else { return }
                         leaving = true
-                        Player.shared.lose()
+                        Player.shared.lose(level: level)
                         Router.shared.go(.hall)
                     }
                 }
@@ -885,6 +951,7 @@ struct WinPopup: View {
     @State private var shownStars = 0
     @State private var doubled = false
     @State private var coinsAt = CGPoint.zero
+    @State private var life = Lifetime()   // the popup is gone: late timers must not play on the next screen
     @ObservedObject private var ads = Ads.shared
 
     var body: some View {
@@ -892,7 +959,8 @@ struct WinPopup: View {
             ZStack {
                 Sprite("victory_rays")
                     .frame(width: width * 0.6, height: width * 0.6)
-                    .rotationEffect(.degrees(spin ? 360 : 0))
+                    .rotationEffect(.degrees(spin ? 16 : -16))
+                    .modifier(Loop(active: true, period: 3.4, on: $spin))   // sways, and rests with the rest of the idle life
                     .opacity(0.55)
                 Sprite("fx_coin_fountain")
                     .frame(width: width * 0.42, height: width * 0.48)
@@ -902,11 +970,12 @@ struct WinPopup: View {
                 Sprite("keeper_happy").frame(width: width * 0.62).bob(4, period: 1.2)
             }
             .frame(height: width * 0.44)
+            .onDisappear { life.over = true }
             .onAppear {
-                withAnimation(.linear(duration: 14).repeatForever(autoreverses: false)) { spin = true }
                 withAnimation(.spring(response: 0.6, dampingFraction: 0.55).delay(0.2)) { fountain = true }
                 for k in 0..<result.stars {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35 + Double(k) * 0.28) {
+                        guard !life.over else { return }
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.45)) { shownStars = k + 1 }
                         Sound.shared.play(.chime, volume: 0.7, pitch: 1 + Float(k) * 0.12)
                         Haptic.tap()
@@ -914,6 +983,7 @@ struct WinPopup: View {
                 }
                 // The won coins fly as a flock into the coin counter.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                    guard !life.over else { return }
                     Juice.shared.flock("ico_gold", count: 7, from: coinsAt, to: "coins")
                 }
             }
@@ -1008,27 +1078,80 @@ private struct FlyView: View {
     var gather: CGPoint? = nil
     @State private var phase = 0
     @State private var pop = false
+    @State private var t: CGFloat = 0
+    @State private var gone = false
 
-    /// Triple: the three items pull together and squash, pop up tall (sparks fly), then swoop to the dragon's hoard.
+    /// Squash and pop on the shelf, then the flight; the first item lands `arrive` seconds after the move.
+    static let squash = 0.26
+    static let flight = 0.42
+    static var arrive: Double { squash + flight }
+
+    /// Triple: the three items pull together and squash, pop up tall (sparks fly), then each swoops
+    /// along its own arc and lands on the hoard pile, still visible until it touches it.
     var body: some View {
-        let p: CGPoint = phase == 2 ? to : phase == 1 ? (gather.map { CGPoint(x: (from.x * 0.6 + $0.x * 0.4), y: $0.y - size * 0.25) } ?? from) : from
-        let sx: CGFloat = phase == 2 ? 0.4 : phase == 1 ? (pop ? 1.2 : 1.32) : 1
-        let sy: CGFloat = phase == 2 ? 0.4 : phase == 1 ? (pop ? 1.42 : 0.84) : 1
+        let start: CGPoint = phase >= 1 ? (gather.map { CGPoint(x: (from.x * 0.6 + $0.x * 0.4), y: $0.y - size * 0.25) } ?? from) : from
+        let sx: CGFloat = phase == 1 ? (pop ? 1.2 : 1.32) : 1
+        let sy: CGFloat = phase == 1 ? (pop ? 1.42 : 0.84) : 1
         Sprite(kind)
             .frame(width: size, height: size)
             .scaleEffect(x: sx, y: sy, anchor: .bottom)
-            .opacity(phase == 2 ? 0.2 : 1)
-            .position(p)
+            .position(start)
+            .modifier(ArcFlight(t: t, dx: to.x - start.x, dy: to.y - start.y, lift: size * 1.2, at: start))
+            .opacity(gone ? 0 : 1)
             .onAppear {
-                guard gather != nil else { withAnimation(.easeIn(duration: 0.55).delay(delay)) { phase = 2 }; return }
+                guard gather != nil else {
+                    withAnimation(.easeIn(duration: 0.55).delay(delay)) { t = 1 }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.55 + delay) { withAnimation(.easeOut(duration: 0.08)) { gone = true } }
+                    return
+                }
                 withAnimation(.spring(response: 0.16, dampingFraction: 0.55)) { phase = 1 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.14 + delay) {
                     withAnimation(.spring(response: 0.14, dampingFraction: 0.45)) { pop = true }
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.26 + delay) {
-                    withAnimation(.easeIn(duration: 0.45)) { phase = 2 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + Self.squash + delay) {
+                    withAnimation(.easeIn(duration: Self.flight)) { phase = 2; t = 1 }
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + Self.arrive + delay) {
+                    withAnimation(.easeOut(duration: 0.08)) { gone = true }
                 }
             }
+    }
+}
+
+/// Moves a picture along an arc (up first, then down onto the target) and shrinks it to half on the way.
+private struct ArcFlight: GeometryEffect {
+    var t: CGFloat
+    let dx: CGFloat
+    let dy: CGFloat
+    let lift: CGFloat
+    let at: CGPoint
+    var animatableData: CGFloat {
+        get { t }
+        set { t = newValue }
+    }
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        let k = 1 - 0.5 * t
+        // Scale around the picture's own centre (`at`), then carry it along the arc.
+        let m = CGAffineTransform(translationX: at.x + dx * t, y: at.y + dy * t - lift * sin(.pi * t))
+            .scaledBy(x: k, y: k)
+            .translatedBy(x: -at.x, y: -at.y)
+        return ProjectionTransform(m)
+    }
+}
+
+/// A ring of light where a triple lands on the hoard.
+private struct RingPop: View {
+    let center: CGPoint
+    let size: CGFloat
+    @State private var go = false
+
+    var body: some View {
+        Sprite("spk_ring")
+            .frame(width: size, height: size)
+            .scaleEffect(go ? 1.5 : 0.4)
+            .opacity(go ? 0 : 0.9)
+            .position(center)
+            .onAppear { withAnimation(.easeOut(duration: 0.38)) { go = true } }
     }
 }
 

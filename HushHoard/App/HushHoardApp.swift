@@ -26,8 +26,9 @@ struct HushHoardApp: App {
                 .preferredColorScheme(.dark)
                 .task {
                     Track.log("app_open", ["level": Player.shared.save.level])
+                    Player.shared.settlePending()
                     Track.userProps()
-                    Cloud.shared.push()
+                    Cloud.shared.push()   // held back until the consent answer is known (Cloud.allowed)
                     Store.shared.start()
                     Sound.shared.warmUp()
                     if !Services.isTesting {

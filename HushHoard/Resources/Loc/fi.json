@@ -232,5 +232,12 @@
 "race_how": "Kerää ensimmäisenä %d kolmikkoa. Mitä aiemmin olet valmis, sitä isompi palkinto.",
 "race_you": "Sinä",
 "race_got": "Maali!",
-"race_claimed": "Palkinto lunastettu. Seuraava kisa perjantaina!"
+"race_claimed": "Palkinto lunastettu. Seuraava kisa perjantaina!",
+"pity_note": "Lohikäärme on väsynyt ja nukkuu sikeämmin",
+"ad_used": "video on jo käytetty",
+"odds": "Mitä sisällä on?",
+"odds_1": "Jokaisessa arkussa on 3 korttia.",
+"odds_2": "Ensimmäinen on aina uusi, kun albumissasi on aukkoja.",
+"odds_3": "Kaksi muuta: %d%% uusimmasta luvusta, %d%% mistä tahansa avoimesta luvusta. Luvun jokainen kortti on yhtä todennäköinen.",
+"odds_4": "Kaksoiskappale muuttuu %d kolikoksi."
 }

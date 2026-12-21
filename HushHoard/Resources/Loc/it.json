@@ -232,5 +232,12 @@
 "race_how": "Fai per primo %d tris. Prima finisci, più grande è il premio.",
 "race_you": "Tu",
 "race_got": "Arrivo!",
-"race_claimed": "Premio riscattato. Prossima corsa venerdì!"
+"race_claimed": "Premio riscattato. Prossima corsa venerdì!",
+"pity_note": "Il drago è stanco e dorme più profondamente",
+"ad_used": "video già usato",
+"odds": "Cosa c'è dentro?",
+"odds_1": "Ogni forziere contiene 3 carte.",
+"odds_2": "La prima è sempre nuova finché al tuo album mancano carte.",
+"odds_3": "Le altre due: %d%% dal capitolo più recente, %d%% da un capitolo aperto qualsiasi. Tutte le carte di un capitolo hanno la stessa probabilità.",
+"odds_4": "Un doppione diventa %d monete."
 }

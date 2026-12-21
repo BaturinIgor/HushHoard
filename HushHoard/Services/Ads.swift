@@ -28,7 +28,11 @@ enum AdUnit {
 final class Ads: NSObject, ObservableObject {
     static let shared = Ads()
     @Published private(set) var rewardedReady = false
-    private var started = false
+    private(set) var started = false
+    /// Failed loads in a row: retries wait 30, 60, 120 s and then stop until the app is opened again.
+    private var failures = 0
+    private var loading = false
+    private var placement = ""
     private var onReward: ((Bool) -> Void)?
     private var earned = false
 
@@ -38,7 +42,8 @@ final class Ads: NSObject, ObservableObject {
 
     /// Consent form (EU etc.) → SDK start. Called once at launch.
     func bootstrap() {
-        guard !Services.isTesting, !started, !asking else { return }
+        guard !Services.isTesting, !asking else { return }
+        if started { retryIfIdle(); return }
         asking = true
         #if canImport(UserMessagingPlatform)
         let params = RequestParameters()
@@ -65,8 +70,20 @@ final class Ads: NSObject, ObservableObject {
         guard !started else { return }
         started = true
         Services.consent(ads: true)
+        Cloud.shared.flush()   // progress held back until the consent answer was known
         #if canImport(GoogleMobileAds)
+        // The store rating is 4+ / 9+: only ads rated for everyone.
+        MobileAds.shared.requestConfiguration.maxAdContentRating = .general
         MobileAds.shared.start { [weak self] _ in self?.load() }
+        #endif
+    }
+
+    /// Back in the app with no ad loaded and no retry running: try again from the first step.
+    private func retryIfIdle() {
+        #if canImport(GoogleMobileAds)
+        guard rewarded == nil, !loading else { return }
+        failures = 0
+        load()
         #endif
     }
 
@@ -74,7 +91,10 @@ final class Ads: NSObject, ObservableObject {
     func showPrivacyOptions() {
         #if canImport(UserMessagingPlatform)
         guard let vc = Self.topVC() else { return }
-        ConsentForm.presentPrivacyOptionsForm(from: vc) { _ in Services.consent(ads: ConsentInformation.shared.canRequestAds) }
+        ConsentForm.presentPrivacyOptionsForm(from: vc) { _ in
+            Services.consent(ads: ConsentInformation.shared.canRequestAds)
+            Cloud.shared.flush()
+        }
         #endif
     }
 
@@ -83,6 +103,8 @@ final class Ads: NSObject, ObservableObject {
 
     private func load() {
         #if canImport(GoogleMobileAds)
+        guard !loading else { return }
+        loading = true
         let request = Request()
         let extras = Extras()
         extras.additionalParameters = ["npa": "1"]   // non-personalised ads only
@@ -90,19 +112,24 @@ final class Ads: NSObject, ObservableObject {
         RewardedAd.load(with: AdUnit.rewarded, request: request) { [weak self] ad, error in
             DispatchQueue.main.async {
                 guard let self else { return }
+                self.loading = false
                 if let ad {
+                    self.failures = 0
                     ad.fullScreenContentDelegate = self
-                    // Ad revenue per impression for ARPDAU / LTV in Firebase.
-                    ad.paidEventHandler = { v in
-                        Track.log("ad_impression", ["ad_platform": "admob", "ad_format": "rewarded",
+                    // Ad revenue per impression for ARPDAU / LTV in Firebase, with the button that showed it.
+                    ad.paidEventHandler = { [weak self] v in
+                        Track.log("ad_impression", ["ad_platform": "admob", "ad_format": "rewarded", "placement": self?.placement ?? "",
                                                     "value": v.value.doubleValue, "currency": v.currencyCode])
                     }
                     self.rewarded = ad
                     self.rewardedReady = true
                 } else {
                     self.rewardedReady = false
-                    Track.log("ad_load_fail", ["error": String(describing: error?.localizedDescription ?? "").prefix(90).description])
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 30) { self.load() }
+                    self.failures += 1
+                    Track.log("ad_load_fail", ["error": String(describing: error?.localizedDescription ?? "").prefix(90).description, "n": self.failures])
+                    // 30, 60, 120 s, then rest: an endless retry drains the battery of a phone without network.
+                    guard self.failures <= 3 else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 30 * pow(2, Double(self.failures - 1))) { self.load() }
                 }
             }
         }
@@ -114,11 +141,12 @@ final class Ads: NSObject, ObservableObject {
         #if canImport(GoogleMobileAds)
         guard onReward == nil else { return }   // a second tap while the video opens
         guard let ad = rewarded, let vc = Self.topVC() else {
-            if !started { bootstrap() }
+            bootstrap()   // not started yet: ask consent; started with nothing loaded: try loading again
             Track.ad("not_ready", placement: placement)
             done(false); return
         }
         Track.ad("show", placement: placement)
+        self.placement = placement
         earned = false
         onReward = { ok in
             if ok { Track.ad("reward", placement: placement) }

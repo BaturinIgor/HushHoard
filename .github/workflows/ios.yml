@@ -103,8 +103,13 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -clonedSourcePackagesDirPath ~/spm \
             CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/build.log" | xcbeautify --renderer github-actions
 
+      - name: Balance gate (careful bot replays all 600 levels)
+        if: inputs.mode == 'test' || inputs.mode == 'testflight'
+        run: python3 tools/check_balance.py
+
+      # A build never goes to TestFlight with red tests.
       - name: Unit tests
-        if: inputs.mode == 'test'
+        if: inputs.mode == 'test' || inputs.mode == 'testflight'
         working-directory: HushHoard
         run: |
           set -o pipefail

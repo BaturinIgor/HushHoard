@@ -76,7 +76,7 @@ struct Loop: ViewModifier {
     var active: Bool
     var period: Double
     @Binding var on: Bool
-    @ObservedObject private var j = Juice.shared
+    @ObservedObject private var j = JuiceLife.shared
 
     func body(content: Content) -> some View {
         let run = active && j.alive && !Juice.still
@@ -128,9 +128,15 @@ extension View {
 
 enum Haptic {
     private static var on: Bool { Player.shared.save.vibration }
-    static func tap() { Juice.shared.touched(); if on { UIImpactFeedbackGenerator(style: .light).impactOccurred() } }
-    static func thud() { if on { UIImpactFeedbackGenerator(style: .medium).impactOccurred() } }
-    static func win() { if on { UINotificationFeedbackGenerator().notificationOccurred(.success) } }
+    // One generator of each kind, kept warm: a fresh generator per tap answers late.
+    private static let light = UIImpactFeedbackGenerator(style: .light)
+    private static let medium = UIImpactFeedbackGenerator(style: .medium)
+    private static let note = UINotificationFeedbackGenerator()
+    static func tap() { Juice.shared.touched(); if on { light.impactOccurred(); light.prepare() } }
+    /// A soft touch that is NOT the player's own (an item landing): does not count as activity.
+    static func soft() { if on { light.impactOccurred(intensity: 0.6); light.prepare() } }
+    static func thud() { if on { medium.impactOccurred(); medium.prepare() } }
+    static func win() { if on { note.notificationOccurred(.success); note.prepare() } }
 }
 
 /// Shrinks a fixed-size row to fit `width` (measured, not guessed) and pins it to one side,

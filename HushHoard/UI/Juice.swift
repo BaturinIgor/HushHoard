@@ -9,11 +9,21 @@
 import SwiftUI
 import UIKit
 
+/// "Is the game awake?" on its own object: the dozens of idle loops (pulses, glints, breathing) watch only this,
+/// so a coin flock or a counter hop does not make every one of them re-evaluate.
+final class JuiceLife: ObservableObject {
+    static let shared = JuiceLife()
+    @Published fileprivate(set) var alive = true
+}
+
 final class Juice: ObservableObject {
     static let shared = Juice()
 
     /// Idle effects (shines, motes, hops, flicker) run only while this is true.
-    @Published private(set) var alive = true
+    private(set) var alive: Bool {
+        get { JuiceLife.shared.alive }
+        set { JuiceLife.shared.alive = newValue }
+    }
     @Published fileprivate var flocks: [Flock] = []
     @Published private(set) var bumps: [String: Int] = [:]
     fileprivate var targets: [String: CGRect] = [:]
@@ -22,6 +32,7 @@ final class Juice: ObservableObject {
 
     private init() {
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.check() }
+        check()   // Low Power / Reduce Motion / a warm phone are respected from the first frame
         for n in [Notification.Name.NSProcessInfoPowerStateDidChange, ProcessInfo.thermalStateDidChangeNotification,
                   UIAccessibility.reduceMotionStatusDidChangeNotification] {
             NotificationCenter.default.addObserver(forName: n, object: nil, queue: .main) { [weak self] _ in self?.check() }
@@ -56,12 +67,13 @@ final class Juice: ObservableObject {
     /// Reward icons fly as a flock from `from` (screen point) into the counter registered as `to`;
     /// the counter hops once per arriving icon.
     func flock(_ icon: String, count: Int, from: CGPoint, to key: String) {
-        guard let t = targets[key], !Juice.muted else { bump(key); return }
+        guard let t = targets[key], !Juice.muted else { land(key); bump(key); return }
         let n = max(1, min(10, count))
         let id = (flocks.last?.id ?? 0) + 1
         flocks.append(Flock(id: id, icon: icon, count: n, from: from, to: CGPoint(x: t.midX, y: t.midY)))
         for k in 0..<n {
             DispatchQueue.main.asyncAfter(deadline: .now() + Flock.arrive(k)) { [weak self] in
+                if k == 0 { self?.land(key) }   // the counter starts counting when the first icon touches it
                 self?.bump(key)
                 Sound.shared.play(.coin, volume: 0.3, pitch: 1 + Float(k) * 0.05)
             }
@@ -73,8 +85,31 @@ final class Juice: ObservableObject {
 
     func bump(_ key: String) { bumps[key, default: 0] += 1 }
 
+    // A counter can be told to wait for its flock: it keeps showing the old amount until the first icon lands
+    // (the win adds the coins 2.5 s before the coins fly). Not published: nothing redraws when a hold is set.
+    private var holds: [String: (amount: Int, until: Date)] = [:]
+    static let landed = Notification.Name("hush.juice.landed")
+    func hold(_ key: String, showing amount: Int, seconds: Double) {
+        guard !Juice.muted else { return }
+        holds[key] = (amount, Date().addingTimeInterval(seconds))
+    }
+    func held(_ key: String?) -> (amount: Int, until: Date)? {
+        guard let k = key, let h = holds[k], h.until > Date() else { return nil }
+        return h
+    }
+    private func land(_ key: String) {
+        holds[key] = nil
+        NotificationCenter.default.post(name: Juice.landed, object: key)
+    }
+
     fileprivate func setTarget(_ key: String, _ r: CGRect) { targets[key] = r }
     fileprivate func dropTarget(_ key: String, _ r: CGRect) { if targets[key] == r { targets[key] = nil } }
+}
+
+/// Marks a view as gone, for delayed work that must not run after it left the screen
+/// (a class, so the mark is seen by closures scheduled before the view disappeared).
+final class Lifetime {
+    var over = false
 }
 
 // MARK: - reward flock
@@ -178,25 +213,45 @@ struct TickNumber: View {
     let value: Int
     let size: CGFloat
     var delay: Double = 0.6
+    /// Flock key of the counter: with a hold on it the number waits for the first icon to land.
+    var key: String? = nil
     @State private var shown: Int?
     @State private var gen = 0
 
     var body: some View {
         GameText(fmt(shown ?? value), size: size)
-            .onAppear { shown = value }
-            .onChange(of: value) { v in
-                let from = shown ?? v
-                gen += 1
-                let g = gen
-                guard v > from, !Juice.muted else { shown = v; return }
-                let steps = 12
-                for s in 1...steps {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + delay + Double(s) * 0.04) {
-                        guard g == gen else { return }
-                        shown = from + (v - from) * s / steps
-                    }
-                }
+            .onAppear {
+                if let h = Juice.shared.held(key), h.amount < value { shown = h.amount; wait(h.until) } else { shown = value }
             }
+            .onChange(of: value) { v in
+                if let h = Juice.shared.held(key), v > (shown ?? v) { wait(h.until); return }
+                tick(to: v, after: delay)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: Juice.landed)) { n in
+                guard let k = key, n.object as? String == k, let s = shown, s < value else { return }
+                tick(to: value, after: 0)
+            }
+    }
+
+    /// If the flock never comes (the popup was closed first), the number catches up when the hold runs out.
+    private func wait(_ until: Date) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + max(0, until.timeIntervalSinceNow) + 0.05) {
+            if let s = shown, s < value, Juice.shared.held(key) == nil { tick(to: value, after: 0) }
+        }
+    }
+
+    private func tick(to v: Int, after: Double) {
+        let from = shown ?? v
+        gen += 1
+        let g = gen
+        guard v > from, !Juice.muted else { shown = v; return }
+        let steps = 12
+        for s in 1...steps {
+            DispatchQueue.main.asyncAfter(deadline: .now() + after + Double(s) * 0.04) {
+                guard g == gen else { return }
+                shown = from + (v - from) * s / steps
+            }
+        }
     }
 }
 
@@ -239,22 +294,25 @@ struct SparkBurst: View {
 struct Shine: ViewModifier {
     var active = true
     var every: ClosedRange<Double> = 4...9
-    @ObservedObject private var j = Juice.shared
+    @ObservedObject private var j = JuiceLife.shared
     @State private var x: CGFloat = -1
 
     func body(content: Content) -> some View {
         let run = active && j.alive && !Juice.skip.contains("shine")
         content
-            .overlay(
-                GeometryReader { g in
-                    Sprite("spk_streak")
-                        .frame(width: g.size.width * 0.8, height: g.size.height * 0.8)
-                        .position(x: g.size.width * (0.5 + x * 0.75), y: g.size.height * (0.5 - x * 0.45))
-                        .opacity(abs(x) < 0.95 ? 0.85 : 0)
+            .overlay {
+                // Only a view that can glint right now carries the streak and its mask (one kind per board, not all 36 items).
+                if run {
+                    GeometryReader { g in
+                        Sprite("spk_streak")
+                            .frame(width: g.size.width * 0.8, height: g.size.height * 0.8)
+                            .position(x: g.size.width * (0.5 + x * 0.75), y: g.size.height * (0.5 - x * 0.45))
+                            .opacity(abs(x) < 0.95 ? 0.85 : 0)
+                    }
+                    .mask(content)
+                    .allowsHitTesting(false)
                 }
-                .mask(content)
-                .allowsHitTesting(false)
-            )
+            }
             // The loop lives and dies with the view and restarts when `active` or the rest state changes.
             .task(id: run) {
                 guard run else { return }
@@ -285,7 +343,7 @@ struct Nudge: ViewModifier {
 /// A small hop every few seconds while something new waits behind a button.
 struct Hop: ViewModifier {
     var active: Bool
-    @ObservedObject private var j = Juice.shared
+    @ObservedObject private var j = JuiceLife.shared
     @State private var up = false
 
     func body(content: Content) -> some View {
@@ -309,7 +367,7 @@ struct Hop: ViewModifier {
 struct Flicker: ViewModifier {
     var tension: Double          // 0 calm ... 1 about to wake
     var active: Bool
-    @ObservedObject private var j = Juice.shared
+    @ObservedObject private var j = JuiceLife.shared
     @State private var b: Double = 0
 
     func body(content: Content) -> some View {
@@ -336,7 +394,7 @@ struct Flicker: ViewModifier {
 struct Motes: View {
     let rect: CGRect
     var count = 5
-    @ObservedObject private var j = Juice.shared
+    @ObservedObject private var j = JuiceLife.shared
 
     var body: some View {
         ZStack {

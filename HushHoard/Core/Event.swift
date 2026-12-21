@@ -8,13 +8,20 @@ import Foundation
 
 enum Event {
     struct Step { let need: Int; let coins: Int; let boosters: [String: Int]; let bg: Bool }
-    static let steps: [Step] = [
-        Step(need: 5, coins: 80, boosters: [:], bg: false),
-        Step(need: 12, coins: 0, boosters: ["undo": 1, "shuffle": 1], bg: false),
-        Step(need: 22, coins: 200, boosters: [:], bg: false),
-        Step(need: 35, coins: 0, boosters: ["lullaby": 2], bg: false),
-        Step(need: 50, coins: 300, boosters: [:], bg: true),
+    private static let prizes: [(coins: Int, boosters: [String: Int], bg: Bool)] = [
+        (80, [:], false), (0, ["undo": 1, "shuffle": 1], false), (200, [:], false), (0, ["lullaby": 2], false), (300, [:], true),
     ]
+    static let defaultNeeds = [10, 22, 38, 58, 80]
+    /// Stars for each step: the console key "event_steps" ("10,22,38,58,80"), used only when it is five rising numbers.
+    static func needs(_ text: String) -> [Int] {
+        let v = text.split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+        guard v.count == prizes.count, v[0] >= 1, v.last! <= 999, zip(v, v.dropFirst()).allSatisfy({ $0 < $1 }) else { return defaultNeeds }
+        return v
+    }
+    static var steps: [Step] {
+        let n = needs(RC.string("event_steps"))
+        return prizes.indices.map { Step(need: n[$0], coins: prizes[$0].coins, boosters: prizes[$0].boosters, bg: prizes[$0].bg) }
+    }
     static let themes = ["ev_newyear", "ev_valentine", "ev_spring", "ev_summer", "ev_halloween", "ev_lunar"]
     static let minLevel = 8
 

@@ -102,7 +102,7 @@ enum Supplies {
     static let days = 3
     enum Kind: String, CaseIterable { case triples, wins, stars3, clean }
     static func goal(_ k: Kind) -> Int {
-        switch k { case .triples: return 60; case .wins: return 8; case .stars3: return 4; case .clean: return 3 }
+        max(1, RC.int("sup_goal_" + k.rawValue))
     }
     static var taskCoins: Int { RC.int("sup_task_coins") }
     static var chest: LiveReward { LiveReward(coins: RC.int("sup_chest_coins"), boosters: ["undo": 1, "shuffle": 1, "lullaby": 1]) }
@@ -142,7 +142,8 @@ enum Race {
         var rng = SplitMix(UInt64(stableHash(id)) + 1)
         let lo = max(4, RC.int("race_bot_min_h")), hi = max(lo + 1, RC.int("race_bot_max_h"))
         // One rival is quick (0.8–2.5 h from the start), so first place takes a real sprint, not just showing up.
-        let fast = Double(Int.random(in: 8...25, using: &rng)) / 10
+        let fLo = max(10, RC.int("race_fast_min_m")), fHi = max(fLo + 1, RC.int("race_fast_max_m"))
+        let fast = Double(Int.random(in: fLo...fHi, using: &rng)) / 60
         return rivals.indices.map { i in i == 0 ? fast : Double(Int.random(in: lo...hi, using: &rng)) }
     }
     static func rivalProgress(_ id: String, start: Date, now: Date = Date()) -> [Int] {
@@ -234,7 +235,7 @@ extension Player {
         if !old.raceId.isEmpty, old.raceId != Race.id(now), old.raceTriples >= Race.goal, !old.raceClaimed,
            let day = Int(old.raceId.dropFirst()) {
             let st = old.raceJoin > 0 ? old.raceJoin : LiveClock.start(ofDay: day).timeIntervalSince1970
-            let mine = (old.raceDoneAt - st) / 3600
+            let mine = max(0.05, (old.raceDoneAt - st) / 3600)
             let place = 1 + Race.finishHours(old.raceId).filter { $0 < mine }.count
             add(Race.rewards[min(place, 5) - 1])
             rDone = true
@@ -356,7 +357,8 @@ extension Player {
         let st = Date(timeIntervalSince1970: l.raceJoin > 0 ? l.raceJoin : now.timeIntervalSince1970)
         let hours = Race.finishHours(l.raceId)
         if l.raceTriples >= Race.goal {
-            let mine = (l.raceDoneAt - st.timeIntervalSince1970) / 3600
+            // A clock set back must not turn into "finished before the start": at least 3 minutes of racing.
+            let mine = max(0.05, (l.raceDoneAt - st.timeIntervalSince1970) / 3600)
             return 1 + hours.filter { $0 < mine }.count
         }
         return 1 + Race.rivalProgress(l.raceId, start: st, now: now).filter { $0 >= l.raceTriples && $0 > 0 }.count

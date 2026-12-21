@@ -68,6 +68,7 @@ final class ScreenshotTests: XCTestCase {
         list.append(("settings", over(SettingsPopup {})))
         list.append(("chapters", over(ChaptersPopup {})))
         list.append(("album", over(AlbumPopup {})))
+        list.append(("album_odds", over(AlbumPopup(showOdds: true) {})))
         list.append(("event", over(EventPopup {})))
         list.append(("expedition", over(ExpeditionPopup(autoStory: false) {})))
         list.append(("story", over(StoryCard(index: 0) {})))
@@ -112,7 +113,7 @@ final class ScreenshotTests: XCTestCase {
                 var st = mid
                 st.level = 87; st.coins = 3420; st.stars = 9; st.streak = 6
                 st.hall = ["carpet": 3, "chandelier": 3, "banners": 2, "window": 2, "armor": 2, "showcase": 1, "fountain": 1, "throne": 1]
-                st.eventPoints = 27; st.eventClaimed = 3
+                st.eventPoints = 44; st.eventClaimed = 3
                 Player.shared.replace(st)
             } else {
                 Player.shared.replace(mid)

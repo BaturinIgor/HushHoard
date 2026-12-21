@@ -232,5 +232,12 @@
 "race_how": "Hãy là người đầu tiên xếp %d bộ ba. Xong càng sớm, giải càng lớn.",
 "race_you": "Bạn",
 "race_got": "Về đích!",
-"race_claimed": "Đã nhận giải. Cuộc đua tiếp theo vào thứ Sáu!"
+"race_claimed": "Đã nhận giải. Cuộc đua tiếp theo vào thứ Sáu!",
+"pity_note": "Rồng đã mệt và ngủ say hơn",
+"ad_used": "đã dùng video",
+"odds": "Bên trong có gì?",
+"odds_1": "Mỗi rương có 3 thẻ.",
+"odds_2": "Thẻ đầu tiên luôn là thẻ mới khi album còn chỗ trống.",
+"odds_3": "Hai thẻ còn lại: %d%% từ chương mới nhất, %d%% từ một chương bất kỳ đã mở. Mọi thẻ trong một chương có cơ hội như nhau.",
+"odds_4": "Thẻ trùng đổi thành %d xu."
 }

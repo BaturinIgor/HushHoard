@@ -168,14 +168,20 @@ final class GameSession: ObservableObject {
     var rescued = false
     /// Paid continues bought in this level (each costs more).
     var continues = 0
+    /// Extra noise room after failed attempts at this level ("the dragon sleeps deeper"). Stars still use the level's own limit.
+    let pity: Int
+    /// Lullabies sung in this attempt (the console can cap them with "lullaby_per_attempt").
+    private(set) var lullabies = 0
 
-    init(def: LevelDef) {
+    init(def: LevelDef, pity: Int = 0) {
         self.def = def
         self.shelves = def.shelves
+        self.pity = max(0, pity)
     }
 
-    var maxNoise: Int { def.noise }
-    var noiseFraction: Double { Double(noise) / Double(max(1, def.noise)) }
+    var maxNoise: Int { def.noise + pity }
+    var noiseFraction: Double { Double(noise) / Double(max(1, maxNoise)) }
+    var canLullaby: Bool { state == .playing && noise > 0 && lullabies < max(1, RC.int("lullaby_per_attempt")) }
     var itemsLeft: Int { shelves.reduce(0) { $0 + $1.itemCount } }
     var totalItems: Int { def.shelves.reduce(0) { $0 + $1.itemCount } }
 
@@ -226,10 +232,10 @@ final class GameSession: ObservableObject {
             if stepForward(to) { r.stepped.append(to) }
         } else {
             combo = 0
-            noise = min(def.noise, noise + 1)
+            noise = min(maxNoise, noise + 1)
         }
         let bang = Rules.tick(&shelves, into: &r)
-        if bang > 0 { noise = min(def.noise, noise + bang) }
+        if bang > 0 { noise = min(maxNoise, noise + bang) }
         peakNoise = max(peakNoise, noise)
         if def.tail && moves % Rules.tailEvery == 0 { Rules.sweep(&shelves, cols: def.cols); r.tailSwept = true }
         evaluate()
@@ -262,7 +268,7 @@ final class GameSession: ObservableObject {
             for i in shelves.indices { shelves[i].front = [nil, nil, nil]; shelves[i].backs = [] }
         }
         if itemsLeft == 0 { state = .won; return }
-        if noise >= def.noise { state = .woke; return }
+        if noise >= maxNoise { state = .woke; return }
         if !shelves.contains(where: { !$0.blocked && $0.freeSlot != nil }) { state = .stuck; return }
         // Free room but nothing can be lifted (every front item chained or behind a lock): also stuck.
         // No legal move at all (nothing liftable, or every free slot is a cage that takes none of them): stuck.
@@ -291,6 +297,7 @@ final class GameSession: ObservableObject {
         peakNoise = h.peak   // taking a move back also takes back the fright it gave the dragon (stars)
         combo = 0
         state = .playing
+        evaluate()   // the board it returns to may itself be a dead end
     }
 
     /// Shuffle every item on unfrozen shelves (front and back), keeping slot shapes. Never leaves a ready triple.
@@ -326,6 +333,7 @@ final class GameSession: ObservableObject {
     /// Lullaby: the dragon falls asleep again.
     func lullaby() {
         history.removeAll()   // a booster can't be undone
+        lullabies += 1
         noise = noise / 2
         if state == .woke { state = .playing; evaluate() }
     }
@@ -344,7 +352,7 @@ final class GameSession: ObservableObject {
         var taken: [Item] = []
         switch state {
         case .woke:
-            noise = def.noise / 3; state = .playing
+            noise = maxNoise / 3; state = .playing
             // Woke on the move that filled the last slot: the board is full too, so help with it as well.
             evaluate()
             if state == .stuck { taken = takeTriple(); evaluate(); if state == .stuck { shuffle() } }
@@ -357,6 +365,7 @@ final class GameSession: ObservableObject {
         }
         // A rescue that could not help is not used up.
         rescued = state == .stuck ? was : true
+        history.removeAll()   // the helper's shuffle must not be undone back into the lost board
         return taken
     }
 

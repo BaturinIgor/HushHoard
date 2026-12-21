@@ -17,9 +17,19 @@ final class Cloud {
     private var lastWrite = Date.distantPast
     private var pending = false
 
+    /// Where GDPR applies nothing is written before the player has answered the consent form (TCF purpose 1 = storage);
+    /// elsewhere writes start once the consent check has finished. Held-back progress goes out with `flush()`.
+    static var allowed: Bool {
+        let d = UserDefaults.standard
+        guard d.object(forKey: "IABTCF_gdprApplies") != nil else { return Ads.shared.started }
+        if d.integer(forKey: "IABTCF_gdprApplies") != 1 { return true }
+        return (d.string(forKey: "IABTCF_PurposeConsents") ?? "").first == "1"
+    }
+
     func push(force: Bool = false) {
         #if canImport(FirebaseAuth) && canImport(FirebaseFirestore)
         guard Services.firebaseOn else { return }
+        guard Self.allowed else { pending = true; return }
         guard force || Date().timeIntervalSince(lastWrite) > 60 else { pending = true; return }
         lastWrite = Date()
         pending = false

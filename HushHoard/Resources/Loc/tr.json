@@ -194,9 +194,9 @@
 "live_race": "Yarış",
 "from_level": "Sv. %d+",
 "live_locked": "%d. seviyede açılır",
-"time_dh": "%dg %ds",
-"time_hm": "%ds %dd",
-"time_m": "%dd",
+"time_dh": "%dg %dsa",
+"time_hm": "%dsa %ddk",
+"time_m": "%ddk",
 "live_exp_title": "Ejderha seferi",
 "exp_how": "Her üçlü bir inci verir. İnciler ejderhayı hazineye götürür.",
 "exp_go": "İlerle",
@@ -232,5 +232,12 @@
 "race_how": "%d üçlüyü ilk sen diz. Erken bitir, büyük ödül kazan.",
 "race_you": "Sen",
 "race_got": "Bitti!",
-"race_claimed": "Ödül alındı. Sonraki yarış cuma!"
+"race_claimed": "Ödül alındı. Sonraki yarış cuma!",
+"pity_note": "Ejderha yoruldu ve daha derin uyuyor",
+"ad_used": "video zaten kullanıldı",
+"odds": "İçinde ne var?",
+"odds_1": "Her sandıkta 3 kart var.",
+"odds_2": "Albümünde eksik oldukça ilk kart her zaman yenidir.",
+"odds_3": "Diğer ikisi: %%%d en yeni bölümden, %%%d açık bölümlerin herhangi birinden. Bir bölümün her kartının şansı eşittir.",
+"odds_4": "Tekrar gelen kart %d altına dönüşür."
 }

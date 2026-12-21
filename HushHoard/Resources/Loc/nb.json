@@ -232,5 +232,12 @@
 "race_how": "Bli først til å samle %d tripler. Jo før du er ferdig, jo større premie.",
 "race_you": "Du",
 "race_got": "I mål!",
-"race_claimed": "Premie hentet. Neste løp på fredag!"
+"race_claimed": "Premie hentet. Neste løp på fredag!",
+"pity_note": "Dragen er sliten og sover dypere",
+"ad_used": "videoen er allerede brukt",
+"odds": "Hva er inni?",
+"odds_1": "Hver kiste har 3 kort.",
+"odds_2": "Det første er alltid nytt så lenge albumet ditt har hull.",
+"odds_3": "De to andre: %d%% fra det nyeste kapittelet, %d%% fra et hvilket som helst åpent kapittel. Alle kort i et kapittel har lik sjanse.",
+"odds_4": "En duplikat blir til %d mynter."
 }

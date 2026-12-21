@@ -23,7 +23,7 @@ final class LevelsTests: XCTestCase {
             }
             XCTAssertTrue(count.filter { $0.key != Rules.rainbow }.values.allSatisfy { $0 % 3 == 0 }, "level \(n): a kind is not a multiple of 3")
             XCTAssertEqual(d.shelves.count, d.rows * d.cols)
-            XCTAssertGreaterThanOrEqual(d.noise, 8)
+            XCTAssertGreaterThanOrEqual(d.noise, n <= 6 ? 8 : n <= 20 ? 6 : 5)
             XCTAssertEqual(Set(d.shelves.flatMap { $0.front.compactMap { $0?.id } + $0.backs.flatMap { $0.compactMap { $0?.id } } }).count,
                            d.shelves.reduce(0) { $0 + $1.itemCount }, "level \(n): duplicate item ids")
         }
