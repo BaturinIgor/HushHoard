@@ -32,7 +32,13 @@ final class Juice: ObservableObject {
         if !alive { check() }
     }
 
+    /// Perf test only: force idle effects on/off regardless of touches and test mode.
+    static var perfOverride: Bool?
+
+    func refresh() { check() }
+
     private func check() {
+        if let o = Self.perfOverride { if o != alive { alive = o }; return }
         let a = !Services.isTesting && !ProcessInfo.processInfo.isLowPowerModeEnabled && Date().timeIntervalSince(lastTouch) < 30
         if a != alive { alive = a }
     }

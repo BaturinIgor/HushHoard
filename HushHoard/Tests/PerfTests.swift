@@ -1,0 +1,127 @@
+//
+//  PerfTests.swift
+//  CI mode `perf`: hosts the real screens in a window and measures what the app costs while
+//  the player looks at them (process CPU %, frame hitches, memory). Igor: no lag, no heat.
+//  Writes perf.json to PERF_DIR. Skipped when PERF_DIR is not set.
+//
+
+import XCTest
+import SwiftUI
+import QuartzCore
+@testable import HushHoard
+
+@MainActor
+final class PerfTests: XCTestCase {
+
+    private final class Ticks: NSObject {
+        var stamps: [CFTimeInterval] = []
+        @objc func tick(_ l: CADisplayLink) { stamps.append(l.timestamp) }
+    }
+
+    private static func cpuSeconds() -> Double {
+        var u = rusage(); getrusage(RUSAGE_SELF, &u)
+        return Double(u.ru_utime.tv_sec + u.ru_stime.tv_sec) + Double(u.ru_utime.tv_usec + u.ru_stime.tv_usec) / 1e6
+    }
+
+    private static func memMB() -> Double {
+        var info = task_vm_info_data_t(); var n = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let r = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(n)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &n) } }
+        return r == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : 0
+    }
+
+    private func session(_ level: Int, moves: Int = 0) -> GameSession {
+        let s = GameSession(def: LevelGen.level(level))
+        for m in (LevelGen.solution(s.def) ?? []).prefix(moves) where s.state == .playing {
+            s.move(Slot(shelf: m.0, pos: m.1), to: m.2)
+        }
+        return s
+    }
+
+    /// Hosts `view`, lets it settle, then measures `seconds` (median of 3 windows).
+    /// `step` runs every 0.8 s during the measurement (scripted play).
+    private func measure<V: View>(_ name: String, _ view: V, seconds: Double = 9, step: (() -> Void)? = nil) -> [String: Any] {
+        let size = CGSize(width: 393, height: 852)
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow(frame: CGRect(origin: .zero, size: size))
+        window.frame = CGRect(origin: .zero, size: size)
+        let host = UIHostingController(rootView: view.frame(width: size.width, height: size.height))
+        host.view.frame = window.frame
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        RunLoop.main.run(until: Date().addingTimeInterval(2.5))
+
+        var cpu: [Double] = [], hitches = 0, frames = 0, worst = 0.0
+        let part = seconds / 3
+        for _ in 0..<3 {
+            let ticks = Ticks()
+            let link = CADisplayLink(target: ticks, selector: #selector(Ticks.tick(_:)))
+            link.add(to: .main, forMode: .common)
+            let c0 = Self.cpuSeconds(), t0 = Date()
+            var next = Date().addingTimeInterval(0.8)
+            while Date().timeIntervalSince(t0) < part {
+                RunLoop.main.run(until: min(next, t0.addingTimeInterval(part)))
+                if let step, Date() >= next { step(); next = Date().addingTimeInterval(0.8) }
+            }
+            let wall = Date().timeIntervalSince(t0)
+            cpu.append((Self.cpuSeconds() - c0) / wall * 100)
+            link.invalidate()
+            let gaps = zip(ticks.stamps.dropFirst(), ticks.stamps).map { $0 - $1 }
+            frames += ticks.stamps.count
+            hitches += gaps.filter { $0 > 0.05 }.count
+            worst = max(worst, (gaps.max() ?? 0) * 1000)
+        }
+        let mem = Self.memMB()
+        window.rootViewController = nil
+        window.isHidden = true
+        let med = cpu.sorted()[1]
+        print("PERF \(name): cpu \(String(format: "%.1f", med))% hitches \(hitches) worst \(Int(worst)) ms mem \(Int(mem)) MB")
+        return ["name": name, "cpu": (med * 10).rounded() / 10, "cpu_all": cpu.map { ($0 * 10).rounded() / 10 },
+                "hitches": hitches, "frames": frames, "worst_ms": Int(worst), "mem_mb": Int(mem)]
+    }
+
+    func testCPUUse() throws {
+        guard let dir = ProcessInfo.processInfo.environment["PERF_DIR"], !dir.isEmpty else {
+            throw XCTSkip("PERF_DIR not set")
+        }
+        try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        let saved = Player.shared.save
+        defer { Player.shared.replace(saved); Juice.perfOverride = nil; Juice.shared.refresh() }
+        var mid = PlayerSave()
+        mid.level = 40; mid.coins = 2400; mid.stars = 9; mid.seenIntros = Intro.all
+        mid.hall = ["carpet": 3, "chandelier": 3, "banners": 2, "window": 2, "armor": 2, "showcase": 1, "fountain": 1, "throne": 1]
+        Player.shared.replace(mid)
+        let only = Set((ProcessInfo.processInfo.environment["PERF_NAMES"] ?? "").split(separator: ",").map(String.init))
+
+        var out: [[String: Any]] = []
+        func run<V: View>(_ name: String, _ v: @autoclosure () -> V, alive: Bool = true, step: (() -> Void)? = nil) {
+            guard only.isEmpty || only.contains(name) else { return }
+            Juice.perfOverride = alive; Juice.shared.refresh()
+            out.append(measure(name, v(), step: step))
+        }
+
+        run("empty", Color.black)
+        run("hall", HallView())
+        run("hall_quiet", HallView(), alive: false)
+        run("level_idle", LevelView(level: 33, session: session(33, moves: 4)))
+        run("level_quiet", LevelView(level: 33, session: session(33, moves: 4)), alive: false)
+        let boss = session(40, moves: 2)
+        while boss.state == .playing, boss.noiseFraction < 0.75 {
+            guard let f = boss.shelves.indices.lazy.compactMap({ i in (0..<3).first { boss.canPick(Slot(shelf: i, pos: $0)) }.map { Slot(shelf: i, pos: $0) } }).first,
+                  let t = boss.shelves.indices.first(where: { $0 != f.shelf && boss.canDrop(on: $0) }) else { break }
+            let before = boss.noise
+            boss.move(f, to: t)
+            if boss.noise <= before { break }
+        }
+        run("boss_tense", LevelView(level: 40, session: boss))
+        let play = session(33)
+        var moves = (LevelGen.solution(play.def) ?? [])[...]
+        run("level_play", LevelView(level: 33, session: play), step: {
+            guard play.state == .playing, let m = moves.popFirst() else { return }
+            play.move(Slot(shelf: m.0, pos: m.1), to: m.2)
+        })
+        run("reward", ZStack { HallView(); RewardPopup(art: "shop_coin_packs_2", coins: 12000, boosters: [:]) {} })
+
+        let data = try JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys])
+        try data.write(to: URL(fileURLWithPath: dir).appendingPathComponent("perf.json"))
+    }
+}
