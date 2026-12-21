@@ -37,6 +37,8 @@ final class Juice: ObservableObject {
     static var perfOverride: Bool?
     /// Perf test only: no looping motion at all (breathing, pulses, bobbing), to measure what the loops cost.
     static var still = false
+    /// Perf test only: idle effects to leave out ("motes", "flicker", "shine", "hop"), to see what each one costs.
+    static var skip: Set<String> = []
     /// Effects are skipped in tests (still screenshots), except in the perf and storyboard runs.
     static var muted: Bool { Services.isTesting && perfOverride == nil }
 
@@ -239,9 +241,9 @@ struct Shine: ViewModifier {
     var every: ClosedRange<Double> = 4...9
     @ObservedObject private var j = Juice.shared
     @State private var x: CGFloat = -1
-    @State private var gen = 0
 
     func body(content: Content) -> some View {
+        let run = active && j.alive && !Juice.skip.contains("shine")
         content
             .overlay(
                 GeometryReader { g in
@@ -253,21 +255,17 @@ struct Shine: ViewModifier {
                 .mask(content)
                 .allowsHitTesting(false)
             )
-            .onAppear { schedule() }
-            .onDisappear { gen += 1 }
-    }
-
-    private func schedule() {
-        gen += 1
-        let g = gen
-        DispatchQueue.main.asyncAfter(deadline: .now() + Double.random(in: every)) {
-            guard g == gen else { return }
-            if active && j.alive {
-                x = -1
-                DispatchQueue.main.async { withAnimation(.easeInOut(duration: 0.7)) { x = 1 } }
+            // The loop lives and dies with the view and restarts when `active` or the rest state changes.
+            .task(id: run) {
+                guard run else { return }
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: UInt64(Double.random(in: every) * 1_000_000_000))
+                    if Task.isCancelled { return }
+                    x = -1
+                    try? await Task.sleep(nanoseconds: 30_000_000)
+                    withAnimation(.easeInOut(duration: 0.7)) { x = 1 }
+                }
             }
-            schedule()
-        }
     }
 }
 
@@ -289,28 +287,21 @@ struct Hop: ViewModifier {
     var active: Bool
     @ObservedObject private var j = Juice.shared
     @State private var up = false
-    @State private var gen = 0
 
     func body(content: Content) -> some View {
+        let run = active && j.alive && !Juice.skip.contains("hop")
         content
             .offset(y: up ? -6 : 0)
-            .onAppear { schedule() }
-            .onDisappear { gen += 1 }
-    }
-
-    private func schedule() {
-        gen += 1
-        let g = gen
-        DispatchQueue.main.asyncAfter(deadline: .now() + Double.random(in: 2.8...4.2)) {
-            guard g == gen else { return }
-            if active && j.alive {
-                withAnimation(.spring(response: 0.2, dampingFraction: 0.5)) { up = true }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
+            .task(id: run) {
+                guard run else { up = false; return }
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: UInt64(Double.random(in: 2.8...4.2) * 1_000_000_000))
+                    if Task.isCancelled { return }
+                    withAnimation(.spring(response: 0.2, dampingFraction: 0.5)) { up = true }
+                    try? await Task.sleep(nanoseconds: 160_000_000)
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.45)) { up = false }
                 }
             }
-            schedule()
-        }
     }
 }
 
@@ -320,27 +311,24 @@ struct Flicker: ViewModifier {
     var active: Bool
     @ObservedObject private var j = Juice.shared
     @State private var b: Double = 0
-    @State private var gen = 0
 
     func body(content: Content) -> some View {
+        let run = active && j.alive && !Juice.skip.contains("flicker")
+        // Five moods: the loop restarts with the new pace whenever the dragon's sleep changes.
+        let mood = Int((max(0, min(1, tension)) * 4).rounded())
         content
             .brightness(b)
-            .onAppear { schedule() }
-            .onDisappear { gen += 1 }
-    }
-
-    private func schedule() {
-        gen += 1
-        let g = gen
-        let tense = max(0, min(1, tension))
-        let wait = 1.6 - 1.2 * tense
-        DispatchQueue.main.asyncAfter(deadline: .now() + Double.random(in: wait * 0.6...wait)) {
-            guard g == gen else { return }
-            let on = active && j.alive
-            let amp = 0.012 + 0.04 * tense * tense
-            withAnimation(.easeInOut(duration: max(0.18, wait * 0.5))) { b = on ? Double.random(in: -amp...amp * 0.5) : 0 }
-            schedule()
-        }
+            .task(id: run ? mood : -1) {
+                guard run else { withAnimation(.easeOut(duration: 0.3)) { b = 0 }; return }
+                let tense = Double(mood) / 4
+                let wait = 1.6 - 1.2 * tense
+                let amp = 0.012 + 0.04 * tense * tense
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: UInt64(Double.random(in: wait * 0.6...wait) * 1_000_000_000))
+                    if Task.isCancelled { return }
+                    withAnimation(.easeInOut(duration: max(0.18, wait * 0.5))) { b = Double.random(in: -amp...amp * 0.5) }
+                }
+            }
     }
 }
 
@@ -352,7 +340,7 @@ struct Motes: View {
 
     var body: some View {
         ZStack {
-            if j.alive {
+            if j.alive && !Juice.skip.contains("motes") {
                 ForEach(0..<count, id: \.self) { k in
                     Mote(start: CGPoint(x: rect.minX + rect.width * CGFloat((k * 37) % 100) / 100,
                                         y: rect.maxY - rect.height * CGFloat((k * 23) % 40) / 100),

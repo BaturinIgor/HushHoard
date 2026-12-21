@@ -62,24 +62,37 @@ final class PerfTests: XCTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(2.5))
 
         var cpu: [Double] = [], hitches = 0, frames = 0, worst = 0.0
+        var stalls: [[String: Any]] = []     // every main-thread stop over 50 ms: which scripted step it followed
+        var stepNo = 0
         let part = seconds / 3
         for _ in 0..<3 {
             let ticks = Ticks()
             let link = CADisplayLink(target: ticks, selector: #selector(Ticks.tick(_:)))
             link.add(to: .main, forMode: .common)
             let c0 = Self.cpuSeconds(), t0 = Date()
+            var marks: [(Int, CFTimeInterval, Double)] = []   // step, media time, ms spent inside the step call
             var next = step == nil ? Date.distantFuture : Date().addingTimeInterval(0.8)
             while Date().timeIntervalSince(t0) < part {
                 RunLoop.main.run(until: min(next, t0.addingTimeInterval(part)))
-                if let step, Date() >= next { step(); next = Date().addingTimeInterval(0.8) }
+                if let step, Date() >= next {
+                    let m0 = CACurrentMediaTime()
+                    step(); stepNo += 1
+                    marks.append((stepNo, m0, (CACurrentMediaTime() - m0) * 1000))
+                    next = Date().addingTimeInterval(0.8)
+                }
             }
             let wall = Date().timeIntervalSince(t0)
             cpu.append((Self.cpuSeconds() - c0) / wall * 100)
             link.invalidate()
-            let gaps = zip(ticks.stamps.dropFirst(), ticks.stamps).map { $0 - $1 }
-            frames += ticks.stamps.count
-            hitches += gaps.filter { $0 > 0.05 }.count
-            worst = max(worst, (gaps.max() ?? 0) * 1000)
+            let st = ticks.stamps
+            frames += st.count
+            for i in st.indices.dropFirst() where st[i] - st[i - 1] > 0.05 {
+                hitches += 1
+                let m = marks.last { $0.1 <= st[i] }
+                stalls.append(["ms": Int((st[i] - st[i - 1]) * 1000), "step": m?.0 ?? 0,
+                               "after_ms": m.map { Int((st[i - 1] - $0.1) * 1000) } ?? -1, "in_call_ms": m.map { Int($0.2) } ?? 0])
+            }
+            worst = max(worst, (zip(st.dropFirst(), st).map { $0 - $1 }.max() ?? 0) * 1000)
         }
         let mem = Self.memMB()
         window.rootViewController = nil
@@ -87,7 +100,7 @@ final class PerfTests: XCTestCase {
         let med = cpu.sorted()[1]
         print("PERF \(name): cpu \(String(format: "%.1f", med))% hitches \(hitches) worst \(Int(worst)) ms mem \(Int(mem)) MB")
         return ["name": name, "cpu": (med * 10).rounded() / 10, "cpu_all": cpu.map { ($0 * 10).rounded() / 10 },
-                "hitches": hitches, "frames": frames, "worst_ms": Int(worst), "mem_mb": Int(mem)]
+                "hitches": hitches, "frames": frames, "worst_ms": Int(worst), "mem_mb": Int(mem), "stalls": stalls]
     }
 
     func testCPUUse() throws {
@@ -96,7 +109,7 @@ final class PerfTests: XCTestCase {
         }
         try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
         let saved = Player.shared.save
-        defer { Player.shared.replace(saved); Juice.perfOverride = nil; Juice.still = false; Juice.shared.refresh() }
+        defer { Player.shared.replace(saved); Juice.perfOverride = nil; Juice.still = false; Juice.skip = []; Juice.shared.refresh() }
         var mid = PlayerSave()
         mid.level = 40; mid.coins = 2400; mid.stars = 9; mid.seenIntros = Intro.all
         mid.hall = ["carpet": 3, "chandelier": 3, "banners": 2, "window": 2, "armor": 2, "showcase": 1, "fountain": 1, "throne": 1]
@@ -104,33 +117,45 @@ final class PerfTests: XCTestCase {
         let only = Set((ProcessInfo.processInfo.environment["PERF_NAMES"] ?? "").split(separator: ",").map(String.init))
 
         var out: [[String: Any]] = []
-        func run<V: View>(_ name: String, _ v: @autoclosure () -> V, alive: Bool = true, still: Bool = false, step: (() -> Void)? = nil) {
+        func run<V: View>(_ name: String, _ v: @autoclosure () -> V, alive: Bool = true, still: Bool = false, skip: Set<String> = [],
+                          step: (() -> Void)? = nil) {
             guard only.isEmpty || only.contains(name) else { return }
-            Juice.perfOverride = alive; Juice.still = still; Juice.shared.refresh()
+            Juice.perfOverride = alive; Juice.still = still; Juice.skip = skip; Juice.shared.refresh()
             out.append(measure(name, v(), step: step))
         }
 
         run("empty", Color.black)
         run("hall", HallView())
         run("hall_quiet", HallView(), alive: false)
-        run("hall_still", HallView(), alive: false, still: true)
-        run("level_idle", LevelView(level: 33, session: session(33, moves: 4)))
-        run("level_quiet", LevelView(level: 33, session: session(33, moves: 4)), alive: false)
-        run("level_still", LevelView(level: 33, session: session(33, moves: 4)), alive: false, still: true)
-        let boss = session(40, moves: 2)
-        while boss.state == .playing, boss.noiseFraction < 0.75 {
-            guard let f = boss.shelves.indices.lazy.compactMap({ i in (0..<3).first { boss.canPick(Slot(shelf: i, pos: $0)) }.map { Slot(shelf: i, pos: $0) } }).first,
-                  let t = boss.shelves.indices.first(where: { $0 != f.shelf && boss.canDrop(on: $0) }) else { break }
-            let before = boss.noise
-            boss.move(f, to: t)
-            if boss.noise <= before { break }
+        for off in ["motes", "shine", "hop"] { run("hall_no_\(off)", HallView(), skip: [off]) }
+        run("hall_no_loops", HallView(), still: true)
+        func level() -> LevelView { LevelView(level: 33, session: session(33, moves: 4)) }
+        run("level_idle", level())
+        run("level_quiet", level(), alive: false)
+        for off in ["motes", "flicker", "shine"] { run("level_no_\(off)", level(), skip: [off]) }
+        run("level_no_loops", level(), still: true)
+        func boss() -> GameSession {
+            let boss = session(40, moves: 2)
+            while boss.state == .playing, boss.noiseFraction < 0.75 {
+                guard let f = boss.shelves.indices.lazy.compactMap({ i in (0..<3).first { boss.canPick(Slot(shelf: i, pos: $0)) }.map { Slot(shelf: i, pos: $0) } }).first,
+                      let t = boss.shelves.indices.first(where: { $0 != f.shelf && boss.canDrop(on: $0) }) else { break }
+                let before = boss.noise
+                boss.move(f, to: t)
+                if boss.noise <= before { break }
+            }
+            return boss
         }
-        run("boss_tense", LevelView(level: 40, session: boss))
-        let play = session(33)
-        run("level_play", LevelView(level: 33, session: play), step: {
+        run("boss_tense", LevelView(level: 40, session: boss()))
+        run("boss_no_flicker", LevelView(level: 40, session: boss()), skip: ["flicker"])
+        // Play through the real UI path: a hint move every 0.8 s (fly, sparks, counters).
+        run("level_play", LevelView(level: 33, session: session(33)), step: {
+            NotificationCenter.default.post(name: LevelView.autoMove, object: nil)
+        })
+        run("level_play_quiet", LevelView(level: 33, session: session(33)), alive: false, step: {
             NotificationCenter.default.post(name: LevelView.autoMove, object: nil)
         })
         run("reward", ZStack { HallView(); RewardPopup(art: "shop_coin_packs_2", coins: 12000, boosters: [:]) {} })
+        Juice.skip = []
 
         let data = try JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys])
         try data.write(to: URL(fileURLWithPath: dir).appendingPathComponent("perf.json"))

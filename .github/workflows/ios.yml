@@ -95,7 +95,7 @@ jobs:
         run: python3 tools/check_loc.py
 
       - name: Compile (simulator, unsigned)
-        if: inputs.mode == 'compile' || inputs.mode == 'test' || inputs.mode == 'screens' || inputs.mode == 'perf'
+        if: inputs.mode == 'compile' || inputs.mode == 'test' || inputs.mode == 'screens'
         working-directory: HushHoard
         run: |
           set -o pipefail
@@ -123,6 +123,7 @@ jobs:
           export TEST_RUNNER_PERF_NAMES="${{ inputs.names }}"
           xcodebuild test -project HushHoard.xcodeproj -scheme HushHoard -destination "id=$SIM" \
             -clonedSourcePackagesDirPath ~/spm -only-testing:HushHoardTests/PerfTests \
+            SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule \
             CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/perf.log" | grep -E "PERF |error|Test Case" || true
           cat "$RUNNER_TEMP/perf/perf.json"
           cd "$RUNNER_TEMP/perf" && git init -q -b perf && git add -A
