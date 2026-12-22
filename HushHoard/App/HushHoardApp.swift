@@ -24,6 +24,12 @@ struct HushHoardApp: App {
         WindowGroup {
             RootView()
                 .preferredColorScheme(.dark)
+                // The App Store event card opens "hushhoard://event": show the event from the hall, never mid-level.
+                .onOpenURL { url in
+                    guard url.scheme == "hushhoard", url.host == "event", Player.shared.eventOn else { return }
+                    Track.log("deeplink_event", [:])
+                    if case .hall = Router.shared.screen, Router.shared.popup == nil { Router.shared.show(.event) }
+                }
                 .task {
                     Track.log("app_open", ["level": Player.shared.save.level])
                     Player.shared.settlePending()

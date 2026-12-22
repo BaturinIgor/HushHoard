@@ -97,6 +97,9 @@ targets:
         UILaunchScreen:
           UIColorName: LaunchBackground
         UIRequiresFullScreen: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.dawnwell.hushhoard
+            CFBundleURLSchemes: [hushhoard]
         UIAppFonts: ["Fonts/Nunito-Black.ttf", "Fonts/YesevaOne-Regular.ttf"]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false

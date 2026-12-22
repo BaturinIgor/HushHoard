@@ -1006,6 +1006,77 @@ def cmd_app_avail(confirm=None):
         call2("POST", "/v2/appAvailabilities", body)
         say(f"- app made available in {len(terr)} territories")
 
+def _event_find(aid, ref):
+    return next((e for e in paged(f"/v1/apps/{aid}/appEvents") if e["attributes"].get("referenceName") == ref), None)
+
+def cmd_event_show():
+    """Read-only: in-app events with state, dates, localizations and picture states."""
+    aid = app_id()
+    evs = paged(f"/v1/apps/{aid}/appEvents")
+    if not evs: say("- no in-app events")
+    for e in evs:
+        a = e["attributes"]
+        sch = (a.get("territorySchedules") or [{}])[0]
+        say(f"- event {a.get('referenceName')} ({e['id']}): {a.get('eventState')}, badge {a.get('badge')}, link {a.get('deepLink')}, "
+            f"{sch.get('eventStart')} .. {sch.get('eventEnd')}, publish {sch.get('publishStart')}, territories {len(sch.get('territories') or [])}")
+        for l in paged(f"/v1/appEvents/{e['id']}/localizations"):
+            shots = paged(f"/v1/appEventLocalizations/{l['id']}/appEventScreenshots")
+            st = [f"{x['attributes'].get('appEventAssetType')}:{(x['attributes'].get('assetDeliveryState') or {}).get('state')}" for x in shots]
+            say(f"  - {l['attributes']['locale']}: {l['attributes'].get('name')} | {', '.join(st) or 'no pictures'}")
+
+def cmd_event_push():
+    """Draft in-app event from l10n/app_event.json: creates or updates the event, its texts and both pictures
+    in every locale. Never submits it for review."""
+    import hashlib
+    ev = json.load(open("l10n/app_event.json"))
+    aid = app_id()
+    attrs = {"referenceName": ev["reference"], "badge": ev["badge"], "deepLink": ev["deep_link"],
+             "purchaseRequirement": ev["purchase"], "primaryLocale": "en-US", "priority": ev["priority"], "purpose": ev["purpose"],
+             "territorySchedules": [{"territories": territories(), "publishStart": ev["publish_start"],
+                                     "eventStart": ev["event_start"], "eventEnd": ev["event_end"]}]}
+    e = _event_find(aid, ev["reference"])
+    if e:
+        call("PATCH", f"/appEvents/{e['id']}", {"data": {"type": "appEvents", "id": e["id"], "attributes": attrs}})
+        say(f"- event updated ({e['id']}, state {e['attributes'].get('eventState')})")
+    else:
+        e = call("POST", "/appEvents", {"data": {"type": "appEvents", "attributes": attrs,
+                 "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]
+        say(f"- event created ({e['id']})")
+    have = {l["attributes"]["locale"]: l for l in paged(f"/v1/appEvents/{e['id']}/localizations")}
+    pics = {"EVENT_CARD": ev["card"], "EVENT_DETAILS_PAGE": ev["details"]}
+    ok = 0
+    for loc, t in ev["locales"].items():
+        try:
+            la = {"name": t["name"], "shortDescription": t["short"], "longDescription": t["long"]}
+            if loc in have:
+                lid = have[loc]["id"]
+                call("PATCH", f"/appEventLocalizations/{lid}", {"data": {"type": "appEventLocalizations", "id": lid, "attributes": la}})
+            else:
+                lid = call("POST", "/appEventLocalizations", {"data": {"type": "appEventLocalizations", "attributes": dict(la, locale=loc),
+                           "relationships": {"appEvent": {"data": {"type": "appEvents", "id": e["id"]}}}}})["data"]["id"]
+            old = {x["attributes"].get("appEventAssetType"): x for x in paged(f"/v1/appEventLocalizations/{lid}/appEventScreenshots")}
+            for kind, path in pics.items():
+                data = open(path, "rb").read()
+                md5 = hashlib.md5(data).hexdigest()
+                o = old.get(kind)
+                if o and o["attributes"].get("fileSize") == len(data) and (o["attributes"].get("assetDeliveryState") or {}).get("state") in ("COMPLETE", "UPLOAD_COMPLETE"):
+                    continue
+                if o: call("DELETE", f"/appEventScreenshots/{o['id']}")
+                sh = call("POST", "/appEventScreenshots", {"data": {"type": "appEventScreenshots",
+                    "attributes": {"fileName": os.path.basename(path), "fileSize": len(data), "appEventAssetType": kind},
+                    "relationships": {"appEventLocalization": {"data": {"type": "appEventLocalizations", "id": lid}}}}})["data"]
+                for op in sh["attributes"].get("uploadOperations") or []:
+                    hdr = {h["name"]: h["value"] for h in op.get("requestHeaders") or []}
+                    r = requests.request(op["method"], op["url"], data=data[op["offset"]: op["offset"] + op["length"]], headers=hdr, timeout=120)
+                    if r.status_code >= 400: raise RuntimeError(f"upload {kind} -> {r.status_code}")
+                call("PATCH", f"/appEventScreenshots/{sh['id']}", {"data": {"type": "appEventScreenshots", "id": sh["id"],
+                    "attributes": {"uploaded": True}}})
+            ok += 1
+        except Exception as x:
+            say(f"- {loc}: ERROR {str(x)[:400]}")
+    say(f"- event texts and pictures: {ok}/{len(ev['locales'])} locales")
+    cmd_event_show()
+
 if __name__ == "__main__":
     argv = (" ".join(sys.argv[1:]) or "status").split()
     c, args = argv[0], argv[1:]
@@ -1015,7 +1086,7 @@ if __name__ == "__main__":
         elif c in ("attach_build", "sub_send", "submit", "iap_submit", "app_avail"):
             {"attach_build": cmd_attach_build, "sub_send": cmd_sub_send, "submit": cmd_submit, "iap_submit": cmd_iap_submit, "app_avail": cmd_app_avail}[c](args[0] if args else None)
         else:
-            {"sub_show": cmd_sub_show, "review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
+            {"event_push": cmd_event_push, "event_show": cmd_event_show, "sub_show": cmd_sub_show, "review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
              "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,
              "meta_show": cmd_meta_show, "set_version": cmd_set_version, "store_basics": cmd_store_basics, "gc_version": cmd_gc_version, "cancel_review": cmd_cancel_review, "versions": cmd_versions, "sub_items": cmd_sub_items, "resubmit": cmd_resubmit}[c]()
         code = 0
