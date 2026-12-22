@@ -209,6 +209,7 @@ final class HoardPileTests: XCTestCase {
             }
         }
     }
+}
 
 final class MergeCoinsTests: XCTestCase {
     /// Two devices: one bought hoard ranks, the other earned coins. Neither the ranks nor the coins may be lost,
