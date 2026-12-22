@@ -247,7 +247,7 @@ struct LevelView: View {
             started = Date()
             hoardShown = session.totalItems - session.itemsLeft
             Art.warm(["spk_dust", "spk_orb", "spk_ring", "spk_star4", "spk_star6", "spk_streak", "spk_twinkle",
-                      "keeper_happy", "keeper_stir", "keeper_wake_1", "keeper_awake", "keeper_wary", "keeper_content", "fx_alert", "fx_ice_1", "fx_ice_2",
+                      "keeper_happy", "keeper_stir", "keeper_wake_1", "keeper_awake", "keeper_wary", "keeper_content", "keeper_startled", "fx_alert", "fx_ice_1", "fx_ice_2",
                       "glow_cell", "glow_coins", "fx_hoard_pile_1", "fx_hoard_pile_2", "fx_hoard_pile_3",
                       "fx_combo_1", "fx_combo_2", "fx_combo_3"],
                      tints: Self.kinds(on: session.shelves))
@@ -416,7 +416,7 @@ struct LevelView: View {
                 .id(name)
                 .transition(.opacity)
             // A noisy move: a startled mark pops over his head for a moment (Igor's effect sheet).
-            if mood?.name == "keeper_wary" {
+            if mood?.name == "keeper_startled" {
                 Sprite("fx_alert")
                     .frame(width: geo.keeper.width * 0.15, height: geo.keeper.width * 0.15)
                     .offset(x: -geo.keeper.width * 0.3, y: -geo.keeper.height * 0.52)
@@ -715,7 +715,7 @@ struct LevelView: View {
             let d = session.noise - noiseBefore
             let n = (noiseFloat?.id ?? 0) + 1
             withAnimation(.easeOut(duration: 0.2)) { noiseFloat = (d > 0 ? "+\(d)" : (d < 0 ? "−\(-d)" : "0"), n) }
-            if d > 0, r.matchShelf == nil { showMood("keeper_wary", for: 0.9) }
+            if d > 0, r.matchShelf == nil { showMood("keeper_startled", for: 0.9) }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                 if noiseFloat?.id == n { withAnimation(.easeIn(duration: 0.25)) { noiseFloat = nil } }
             }
