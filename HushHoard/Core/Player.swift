@@ -139,9 +139,20 @@ final class Player: ObservableObject {
         f(&s)
         guard s != save else { return }
         save = s
-        if let d = try? JSONEncoder().encode(s) { defaults.set(d, forKey: key) }
+        // Encoding the whole save took a frame or more in the middle of a move, so it runs on its own
+        // queue (in order). `flush()` waits for it when the app leaves the foreground.
+        if Services.isTesting {
+            if let d = try? JSONEncoder().encode(s) { defaults.set(d, forKey: key) }
+        } else {
+            let defaults = defaults, key = key
+            Self.disk.async { if let d = try? JSONEncoder().encode(s) { defaults.set(d, forKey: key) } }
+        }
         if defaults == .standard, !Services.isTesting { CloudSave.write(s) }
     }
+
+    private static let disk = DispatchQueue(label: "hush.save", qos: .userInitiated)
+    /// Waits until every pending save is on disk (app going to the background).
+    func flush() { Self.disk.sync {} }
 
     func replace(_ s: PlayerSave) { update { $0 = s } }
 

@@ -40,6 +40,7 @@ struct HushHoardApp: App {
                 }
         }
         .onChange(of: phase) { p in
+            if p != .active { Player.shared.flush() }
             if p == .background { Cloud.shared.flush(); Notify.schedule() }
             if p == .active, !Services.isTesting { Ads.shared.bootstrap() }
         }
