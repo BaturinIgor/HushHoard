@@ -812,6 +812,20 @@ def cmd_submit(confirm=None):
         say(f"- item added {it['id']} (appStoreVersion {va.get('versionString')})")
     else:
         say("- version already an item of this submission")
+    # `submit yes event`: the draft in-app event from l10n/app_event.json rides with the version (its deep link needs it).
+    if "event" in " ".join(sys.argv[1:]).split():
+        e = _event_find(aid, json.load(open("l10n/app_event.json"))["reference"])
+        if not e: say("- event: no draft found (run event_push)")
+        elif e["attributes"].get("eventState") not in ("DRAFT", "READY_FOR_REVIEW", "REJECTED"):
+            say(f"- event: state {e['attributes'].get('eventState')}, not added")
+        else:
+            try:
+                call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+                    "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs["id"]}},
+                    "appEvent": {"data": {"type": "appEvents", "id": e["id"]}}}}})
+                say(f"- item added (appEvent {e['attributes'].get('referenceName')})")
+            except RuntimeError as x:
+                say(f"- event item ERROR {str(x)[:300]}")
     # First IAPs must ride with a version: add them only after the version is an item of the open submission.
     rows, subs = _iap_rows()
     for r in rows + subs:
