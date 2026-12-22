@@ -34,6 +34,12 @@ for path in SWIFT:
             if path not in allowed and re.search(pat, code):
                 problems.append(f"{path}:{n}: {why}")
 
+# No local Swift compiler: an unclosed brace costs a whole CI queue (Dec 22, Round11Tests).
+for path in sorted(glob.glob("HushHoard/**/*.swift", recursive=True)):
+    text = open(path, encoding="utf-8").read()
+    if text.count("{") != text.count("}") or text.count("(") != text.count(")"):
+        problems.append(f"{path}: braces or parentheses do not balance")
+
 for path in sorted(glob.glob("HushHoard/Resources/Loc/*.json")):
     lang = path.split("/")[-1][:-5]
     for key, text in json.load(open(path, encoding="utf-8")).items():
