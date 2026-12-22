@@ -280,7 +280,10 @@ struct LevelView: View {
         }
         .onChange(of: phase) { p in
             if p == .background { flushTriples() }   // iOS may end the app in the background
+            // A drag the system cancelled (call banner, app switcher) never reports its end: let the item go home.
+            if p != .active { dropDrag() }
         }
+        .onChange(of: paused) { on in if on { dropDrag() } }
         .onChange(of: session.itemsLeft) { left in
             let done = session.totalItems - left
             if done < hoardShown { hoardShown = done; return }          // undo: the pile gives the triple back at once
@@ -336,6 +339,12 @@ struct LevelView: View {
                 withAnimation(.easeOut(duration: 0.25)) { showEnd = true }
             }
         }
+    }
+
+    /// Forgets a drag that will never end (cancelled by the system or by the pause popup).
+    private func dropDrag() {
+        guard dragging != nil else { return }
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.8)) { dragging = nil; landing.removeAll() }
     }
 
     // MARK: top bar
