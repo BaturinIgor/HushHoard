@@ -239,5 +239,6 @@
 "odds_1": "Cada baú tem 3 cartas.",
 "odds_2": "A primeira é sempre nova enquanto faltarem cartas no seu álbum.",
 "odds_3": "As outras duas: %d%% do capítulo mais recente, %d%% de qualquer capítulo aberto. Todas as cartas de um capítulo têm a mesma chance.",
-"odds_4": "Uma carta repetida vira %d moedas."
+"odds_4": "Uma carta repetida vira %d moedas.",
+"light_sleep": "Psiu! Aqui o dragão tem sono leve"
 }

@@ -47,6 +47,9 @@ struct LevelDef: Equatable {
     var isBoss: Bool { number % Chapters.levelsPerChapter == 0 }
     /// Bosses from level 40 flick their tail every few moves (top row slides).
     var tail: Bool { isBoss && number >= 40 }
+    /// "Light sleep" levels: busier boards with a tight limit (same list as LIGHT in tools/levelbot.py).
+    static let lightSleepLevels: Set<Int> = [8, 13, 18, 23, 28, 33, 38]
+    var lightSleep: Bool { Self.lightSleepLevels.contains(number) }
     var background: String { "bg_" + Chapters.all[chapter].id }
     /// Wooden chapters without back layers use the shallow cell, so items fill it instead of a third of it.
     var shelfArt: String {

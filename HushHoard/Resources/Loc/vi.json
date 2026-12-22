@@ -239,5 +239,6 @@
 "odds_1": "Mỗi rương có 3 thẻ.",
 "odds_2": "Thẻ đầu tiên luôn là thẻ mới khi album còn chỗ trống.",
 "odds_3": "Hai thẻ còn lại: %d%% từ chương mới nhất, %d%% từ một chương bất kỳ đã mở. Mọi thẻ trong một chương có cơ hội như nhau.",
-"odds_4": "Thẻ trùng đổi thành %d xu."
+"odds_4": "Thẻ trùng đổi thành %d xu.",
+"light_sleep": "Suỵt! Ở đây rồng ngủ rất tỉnh"
 }

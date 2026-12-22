@@ -239,5 +239,6 @@
 "odds_1": "Jede Truhe enthält 3 Karten.",
 "odds_2": "Die erste ist immer neu, solange dein Album Lücken hat.",
 "odds_3": "Die anderen zwei: %d%% aus dem neuesten Kapitel, %d%% aus einem beliebigen offenen. Jede Karte eines Kapitels ist gleich wahrscheinlich.",
-"odds_4": "Eine doppelte Karte wird zu %d Münzen."
+"odds_4": "Eine doppelte Karte wird zu %d Münzen.",
+"light_sleep": "Pst! Hier schläft der Drache leicht"
 }

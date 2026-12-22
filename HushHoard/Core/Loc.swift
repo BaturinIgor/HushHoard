@@ -181,6 +181,7 @@ enum Loc {
         "album": ("Альбом", "Album"),
         "chest": ("Сундук", "Chest"),
         "pity_note": ("Дракон устал и спит крепче", "The dragon is tired and sleeps deeper"),
+        "light_sleep": ("Тсс! Здесь дракон спит чутко", "Hush! The dragon sleeps lightly here"),
         "ad_used": ("ролик уже использован", "video already used"),
         "odds": ("Что внутри?", "What's inside?"),
         "odds_1": ("В каждом сундуке 3 карточки.", "Every chest holds 3 cards."),

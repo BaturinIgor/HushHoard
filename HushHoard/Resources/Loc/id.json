@@ -239,5 +239,6 @@
 "odds_1": "Setiap peti berisi 3 kartu.",
 "odds_2": "Kartu pertama selalu baru selama albummu masih ada yang kosong.",
 "odds_3": "Dua lainnya: %d%% dari bab terbaru, %d%% dari bab mana pun yang terbuka. Setiap kartu dalam satu bab berpeluang sama.",
-"odds_4": "Kartu ganda berubah jadi %d koin."
+"odds_4": "Kartu ganda berubah jadi %d koin.",
+"light_sleep": "Sst! Di sini naga tidurnya ringan"
 }

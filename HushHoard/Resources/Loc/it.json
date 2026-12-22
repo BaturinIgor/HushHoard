@@ -239,5 +239,6 @@
 "odds_1": "Ogni forziere contiene 3 carte.",
 "odds_2": "La prima è sempre nuova finché al tuo album mancano carte.",
 "odds_3": "Le altre due: %d%% dal capitolo più recente, %d%% da un capitolo aperto qualsiasi. Tutte le carte di un capitolo hanno la stessa probabilità.",
-"odds_4": "Un doppione diventa %d monete."
+"odds_4": "Un doppione diventa %d monete.",
+"light_sleep": "Shh! Qui il drago ha il sonno leggero"
 }

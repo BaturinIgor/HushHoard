@@ -254,6 +254,8 @@ struct LevelView: View {
             if session.pity > 0, session.moves == 0 {
                 Track.log("pity", ["level": level, "extra": session.pity, "fails": Player.shared.save.failCount])
                 Router.shared.say(L("pity_note"))
+            } else if def.lightSleep, session.moves == 0 {
+                Router.shared.say(L("light_sleep"))
             }
             Sound.shared.music(def.isBoss ? .boss : .level)
             intro = Intro.first(for: def, seen: Player.shared.save.seenIntros)

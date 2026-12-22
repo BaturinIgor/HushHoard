@@ -239,5 +239,6 @@
 "odds_1": "Hver kiste har 3 kort.",
 "odds_2": "Det første er alltid nytt så lenge albumet ditt har hull.",
 "odds_3": "De to andre: %d%% fra det nyeste kapittelet, %d%% fra et hvilket som helst åpent kapittel. Alle kort i et kapittel har lik sjanse.",
-"odds_4": "En duplikat blir til %d mynter."
+"odds_4": "En duplikat blir til %d mynter.",
+"light_sleep": "Hysj! Her sover dragen lett"
 }

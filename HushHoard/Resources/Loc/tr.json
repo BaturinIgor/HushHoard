@@ -239,5 +239,6 @@
 "odds_1": "Her sandıkta 3 kart var.",
 "odds_2": "Albümünde eksik oldukça ilk kart her zaman yenidir.",
 "odds_3": "Diğer ikisi: %%%d en yeni bölümden, %%%d açık bölümlerin herhangi birinden. Bir bölümün her kartının şansı eşittir.",
-"odds_4": "Tekrar gelen kart %d altına dönüşür."
+"odds_4": "Tekrar gelen kart %d altına dönüşür.",
+"light_sleep": "Şşt! Ejderha burada hafif uyuyor"
 }

@@ -95,7 +95,13 @@ class S:
             for t in range(len(s.sh)):
                 if t!=a and s.can_drop(t): return (a,k,t)
         return None
-def shape(n): return tame(_shape(n),n)
+# "Light sleep" levels: a busier board (more kinds, one hole fewer) with a tight limit, so the dragon
+# visibly stirs in the first ten minutes. Same list as LevelDef.lightSleep in Core/Levels.swift.
+LIGHT={8,13,18,23,28,33,38}
+def shape(n):
+    sh=tame(_shape(n),n)
+    if n in LIGHT: sh=(sh[0],sh[1],sh[2]+3,sh[3]-1)+sh[4:]
+    return sh
 def _shape(n):
     """(rows, cols, kinds, empty front slots, ice shelves, noise margin, hidden, chains, locks)."""
     inch=(n-1)%20+1; boss=inch==20; rest=inch<=3 and n>20

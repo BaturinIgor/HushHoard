@@ -239,5 +239,6 @@
 "odds_1": "Elke kist bevat 3 kaarten.",
 "odds_2": "De eerste is altijd nieuw zolang je album nog gaten heeft.",
 "odds_3": "De andere twee: %d%% uit het nieuwste hoofdstuk, %d%% uit een willekeurig open hoofdstuk. Elke kaart van een hoofdstuk heeft evenveel kans.",
-"odds_4": "Een dubbele kaart wordt %d munten."
+"odds_4": "Een dubbele kaart wordt %d munten.",
+"light_sleep": "Sst! Hier slaapt de draak licht"
 }

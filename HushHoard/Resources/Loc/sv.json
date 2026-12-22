@@ -239,5 +239,6 @@
 "odds_1": "Varje kista innehåller 3 kort.",
 "odds_2": "Det första är alltid nytt så länge ditt album har luckor.",
 "odds_3": "De andra två: %d%% från det nyaste kapitlet, %d%% från vilket öppet kapitel som helst. Alla kort i ett kapitel är lika sannolika.",
-"odds_4": "En dubblett blir %d mynt."
+"odds_4": "En dubblett blir %d mynt.",
+"light_sleep": "Sch! Här sover draken lätt"
 }
