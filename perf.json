@@ -1,0 +1,455 @@
+[
+  {
+    "cpu" : 8.5,
+    "cpu_all" : [
+      8.1999999999999993,
+      8.5,
+      11.1
+    ],
+    "frames" : 537,
+    "hitches" : 0,
+    "mem_mb" : 66,
+    "name" : "empty",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 16
+  },
+  {
+    "cpu" : 20.5,
+    "cpu_all" : [
+      23.100000000000001,
+      14.800000000000001,
+      20.5
+    ],
+    "frames" : 537,
+    "hitches" : 0,
+    "mem_mb" : 86,
+    "name" : "hall",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 16
+  },
+  {
+    "cpu" : 9.3000000000000007,
+    "cpu_all" : [
+      10,
+      9.3000000000000007,
+      1.3999999999999999
+    ],
+    "frames" : 541,
+    "hitches" : 0,
+    "mem_mb" : 91,
+    "name" : "hall_quiet",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 16
+  },
+  {
+    "cpu" : 16.399999999999999,
+    "cpu_all" : [
+      16.399999999999999,
+      17.399999999999999,
+      12.4
+    ],
+    "frames" : 537,
+    "hitches" : 0,
+    "mem_mb" : 100,
+    "name" : "hall_no_motes",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 16
+  },
+  {
+    "cpu" : 13.800000000000001,
+    "cpu_all" : [
+      14.4,
+      13.800000000000001,
+      13.4
+    ],
+    "frames" : 537,
+    "hitches" : 0,
+    "mem_mb" : 104,
+    "name" : "hall_no_shine",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 16
+  },
+  {
+    "cpu" : 13.199999999999999,
+    "cpu_all" : [
+      12.800000000000001,
+      13.199999999999999,
+      13.199999999999999
+    ],
+    "frames" : 537,
+    "hitches" : 0,
+    "mem_mb" : 109,
+    "name" : "hall_no_hop",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 16
+  },
+  {
+    "cpu" : 10.9,
+    "cpu_all" : [
+      10.9,
+      10.300000000000001,
+      10.9
+    ],
+    "frames" : 537,
+    "hitches" : 0,
+    "mem_mb" : 114,
+    "name" : "hall_no_loops",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 16
+  },
+  {
+    "cpu" : 14.1,
+    "cpu_all" : [
+      13.6,
+      14.1,
+      14.699999999999999
+    ],
+    "frames" : 536,
+    "hitches" : 0,
+    "mem_mb" : 122,
+    "name" : "level_idle",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 33
+  },
+  {
+    "cpu" : 2.1000000000000001,
+    "cpu_all" : [
+      1.5,
+      2.8999999999999999,
+      2.1000000000000001
+    ],
+    "frames" : 539,
+    "hitches" : 0,
+    "mem_mb" : 127,
+    "name" : "level_quiet",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 33
+  },
+  {
+    "cpu" : 14.5,
+    "cpu_all" : [
+      12.4,
+      14.9,
+      14.5
+    ],
+    "frames" : 537,
+    "hitches" : 0,
+    "mem_mb" : 132,
+    "name" : "level_no_motes",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 16
+  },
+  {
+    "cpu" : 12.6,
+    "cpu_all" : [
+      13.1,
+      12.6,
+      11.699999999999999
+    ],
+    "frames" : 536,
+    "hitches" : 0,
+    "mem_mb" : 137,
+    "name" : "level_no_flicker",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 41
+  },
+  {
+    "cpu" : 12.699999999999999,
+    "cpu_all" : [
+      11.1,
+      12.699999999999999,
+      13.5
+    ],
+    "frames" : 537,
+    "hitches" : 0,
+    "mem_mb" : 141,
+    "name" : "level_no_shine",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 16
+  },
+  {
+    "cpu" : 12.6,
+    "cpu_all" : [
+      12.6,
+      11.6,
+      12.9
+    ],
+    "frames" : 537,
+    "hitches" : 0,
+    "mem_mb" : 151,
+    "name" : "level_no_loops",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 16
+  },
+  {
+    "cpu" : 14.699999999999999,
+    "cpu_all" : [
+      14.699999999999999,
+      12.5,
+      15
+    ],
+    "frames" : 535,
+    "hitches" : 0,
+    "mem_mb" : 159,
+    "name" : "boss_tense",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 41
+  },
+  {
+    "cpu" : 12.5,
+    "cpu_all" : [
+      12.5,
+      13.6,
+      11.6
+    ],
+    "frames" : 537,
+    "hitches" : 0,
+    "mem_mb" : 165,
+    "name" : "boss_no_flicker",
+    "stalls" : [
+
+    ],
+    "worst_ms" : 16
+  },
+  {
+    "cpu" : 42.100000000000001,
+    "cpu_all" : [
+      46.399999999999999,
+      34.700000000000003,
+      42.100000000000001
+    ],
+    "frames" : 451,
+    "hitches" : 17,
+    "mem_mb" : 181,
+    "name" : "level_play",
+    "stalls" : [
+      {
+        "after_ms" : -7,
+        "in_call_ms" : 103,
+        "ms" : 165,
+        "step" : 1
+      },
+      {
+        "after_ms" : 158,
+        "in_call_ms" : 103,
+        "ms" : 174,
+        "step" : 1
+      },
+      {
+        "after_ms" : -35,
+        "in_call_ms" : 9,
+        "ms" : 121,
+        "step" : 2
+      },
+      {
+        "after_ms" : 86,
+        "in_call_ms" : 9,
+        "ms" : 79,
+        "step" : 2
+      },
+      {
+        "after_ms" : 165,
+        "in_call_ms" : 9,
+        "ms" : 61,
+        "step" : 2
+      },
+      {
+        "after_ms" : 227,
+        "in_call_ms" : 9,
+        "ms" : 71,
+        "step" : 2
+      },
+      {
+        "after_ms" : 742,
+        "in_call_ms" : 9,
+        "ms" : 61,
+        "step" : 2
+      },
+      {
+        "after_ms" : -8,
+        "in_call_ms" : 13,
+        "ms" : 76,
+        "step" : 3
+      },
+      {
+        "after_ms" : 67,
+        "in_call_ms" : 13,
+        "ms" : 65,
+        "step" : 3
+      },
+      {
+        "after_ms" : 133,
+        "in_call_ms" : 13,
+        "ms" : 63,
+        "step" : 3
+      },
+      {
+        "after_ms" : 9,
+        "in_call_ms" : 6,
+        "ms" : 66,
+        "step" : 4
+      },
+      {
+        "after_ms" : -14,
+        "in_call_ms" : 13,
+        "ms" : 61,
+        "step" : 5
+      },
+      {
+        "after_ms" : 28,
+        "in_call_ms" : 8,
+        "ms" : 64,
+        "step" : 6
+      },
+      {
+        "after_ms" : 34,
+        "in_call_ms" : 11,
+        "ms" : 53,
+        "step" : 7
+      },
+      {
+        "after_ms" : -22,
+        "in_call_ms" : 11,
+        "ms" : 52,
+        "step" : 8
+      },
+      {
+        "after_ms" : 210,
+        "in_call_ms" : 11,
+        "ms" : 57,
+        "step" : 8
+      },
+      {
+        "after_ms" : 154,
+        "in_call_ms" : 4,
+        "ms" : 59,
+        "step" : 9
+      }
+    ],
+    "worst_ms" : 174
+  },
+  {
+    "cpu" : 32.299999999999997,
+    "cpu_all" : [
+      41,
+      19.600000000000001,
+      32.299999999999997
+    ],
+    "frames" : 495,
+    "hitches" : 10,
+    "mem_mb" : 181,
+    "name" : "level_play_quiet",
+    "stalls" : [
+      {
+        "after_ms" : 14,
+        "in_call_ms" : 5,
+        "ms" : 88,
+        "step" : 1
+      },
+      {
+        "after_ms" : -25,
+        "in_call_ms" : 15,
+        "ms" : 71,
+        "step" : 2
+      },
+      {
+        "after_ms" : 45,
+        "in_call_ms" : 15,
+        "ms" : 73,
+        "step" : 2
+      },
+      {
+        "after_ms" : -17,
+        "in_call_ms" : 7,
+        "ms" : 64,
+        "step" : 3
+      },
+      {
+        "after_ms" : 20,
+        "in_call_ms" : 7,
+        "ms" : 52,
+        "step" : 5
+      },
+      {
+        "after_ms" : -3,
+        "in_call_ms" : 17,
+        "ms" : 55,
+        "step" : 7
+      },
+      {
+        "after_ms" : 51,
+        "in_call_ms" : 17,
+        "ms" : 60,
+        "step" : 7
+      },
+      {
+        "after_ms" : -21,
+        "in_call_ms" : 4,
+        "ms" : 55,
+        "step" : 8
+      },
+      {
+        "after_ms" : -29,
+        "in_call_ms" : 6,
+        "ms" : 61,
+        "step" : 9
+      },
+      {
+        "after_ms" : 32,
+        "in_call_ms" : 6,
+        "ms" : 52,
+        "step" : 9
+      }
+    ],
+    "worst_ms" : 88
+  },
+  {
+    "cpu" : 17,
+    "cpu_all" : [
+      20.699999999999999,
+      17,
+      16
+    ],
+    "frames" : 533,
+    "hitches" : 1,
+    "mem_mb" : 188,
+    "name" : "reward",
+    "stalls" : [
+      {
+        "after_ms" : -1,
+        "in_call_ms" : 0,
+        "ms" : 82,
+        "step" : 0
+      }
+    ],
+    "worst_ms" : 82
+  }
+]
