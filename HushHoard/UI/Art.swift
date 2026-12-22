@@ -24,6 +24,21 @@ enum Art {
         return img
     }
 
+    /// Decodes pictures ahead of time on a background queue. A PNG read from disk is only decoded
+    /// when it is first drawn, and for the sparks of the first triple that was a 60 ms stall on the main thread.
+    static func warm(_ names: [String], tints: [String] = []) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let bundle = Bundle(for: BundleToken.self)
+            for name in Set(names + tints) {
+                let cached = cache.object(forKey: name as NSString)
+                guard let raw = cached ?? (bundle.path(forResource: name, ofType: "png", inDirectory: "Art")
+                    ?? bundle.path(forResource: name, ofType: "jpg", inDirectory: "Art")).flatMap({ UIImage(contentsOfFile: $0) }) else { continue }
+                cache.setObject(raw.preparingForDisplay() ?? raw, forKey: name as NSString)
+            }
+            DispatchQueue.main.async { for name in tints { _ = tint(name) } }
+        }
+    }
+
     private static var tints: [String: Color] = [:]
     /// Light version of a picture's main colour (colourful pixels weigh more than outlines): sparks take it.
     static func tint(_ name: String) -> Color {

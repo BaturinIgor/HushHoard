@@ -243,6 +243,9 @@ struct LevelView: View {
         .onAppear {
             started = Date()
             hoardShown = session.totalItems - session.itemsLeft
+            Art.warm(["spk_dust", "spk_orb", "spk_ring", "spk_star4", "spk_star6", "spk_streak", "spk_twinkle",
+                      "keeper_happy", "keeper_stir", "keeper_wake_1", "keeper_awake", "fx_ice_1", "fx_ice_2"],
+                     tints: Self.kinds(on: session.shelves))
             if session.state != .playing { dragonHappy = session.state == .won; showEnd = true }
             if level <= 2, let m = LevelGen.solution(def)?.first { hintSlot = Slot(shelf: m.0, pos: m.1) }
             Track.levelStart(level, items: session.totalItems, noise: def.noise)
@@ -416,6 +419,16 @@ struct LevelView: View {
     }
 
     /// Centre of the hoard pile: where sorted triples fly to.
+    /// Every item kind on the board, front and back rows.
+    static func kinds(on shelves: [Shelf]) -> [String] {
+        var out = Set<String>()
+        for shelf in shelves {
+            for item in shelf.front { if let item { out.insert(item.kind) } }
+            for row in shelf.backs { for item in row { if let item { out.insert(item.kind) } } }
+        }
+        return Array(out)
+    }
+
     static func pilePoint(_ geo: BoardGeo) -> CGPoint {
         let w = geo.keeper.width * 0.24
         return CGPoint(x: geo.keeper.minX + w * 0.45, y: geo.keeper.maxY - geo.keeper.height * 0.2 - w * 0.4)
