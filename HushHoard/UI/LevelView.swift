@@ -522,10 +522,14 @@ struct LevelView: View {
             ZStack {
                 Sprite(def.shelfArt)
                 if s.ice > 0 {
-                    Sprite("blocker_ice")
-                        .padding(.horizontal, r.width * 0.08)
-                        .opacity(s.ice == 1 ? 0.65 : 0.95)
-                        .zIndex(5)
+                    // One frost block over each front slot: whole at two layers, cracked at one.
+                    HStack(spacing: 0) {
+                        ForEach(0..<3, id: \.self) { _ in
+                            Sprite(s.ice == 1 ? "frost_2" : "frost_1").frame(width: r.width * 0.29, height: r.height * 0.9)
+                        }
+                    }
+                    .opacity(s.ice == 1 ? 0.8 : 0.92)
+                    .zIndex(5)
                 }
                 if s.locked {
                     Sprite("lock_overlay")
@@ -1290,7 +1294,7 @@ enum Intro {
         case "story": return ["story_intro"]
         case "noise": return ["meter_icon_sleep", "meter_icon_awake"]
         case "boss": return ["keeper_stir"]
-        case "ice": return ["blocker_ice"]
+        case "ice": return ["frost_1"]
         case "hidden": return ["cloth_cover"]
         case "chains": return ["blocker_chains"]
         case "web": return ["blocker_cobweb"]

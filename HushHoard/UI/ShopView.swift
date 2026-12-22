@@ -530,7 +530,8 @@ struct ChaptersPopup: View {
                     .frame(width: size, height: size * 1.2)
                     .saturation(open ? 1 : 0).opacity(open ? 1 : 0.55)
                 if done {
-                    Sprite("seal_check").frame(width: size * 0.5, height: size * 0.5).offset(y: size * 0.36)
+                    // The chapter's boss trophy stands in front of a finished door.
+                    Sprite("trophy_\(ch.id)").frame(width: size * 0.62, height: size * 0.62).offset(y: size * 0.3)
                 } else if !open {
                     Sprite("seal_2").frame(width: size * 0.42, height: size * 0.42)
                 }

@@ -35,6 +35,7 @@ final class ScreenshotTests: XCTestCase {
         var list: [(String, AnyView)] = [("hall", AnyView(HallView()))]
         list.append(("level1", AnyView(LevelView(level: 1, session: session(level: 1, moves: 0)))))
         list.append(("level", AnyView(LevelView(level: 33, session: session(level: 33, moves: Self.device == "store" ? 0 : 6)))))
+        list.append(("ice", AnyView(LevelView(level: 15, session: session(level: 15, moves: 0)))))   // frost blocks
         list.append(("mech", AnyView(LevelView(level: 73, session: session(level: 73, moves: 0)))))   // chains + padlock, as the store caption says
         if Self.device != "store" {
             for n in [85, 105, 125, 145] {
