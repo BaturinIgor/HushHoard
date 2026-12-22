@@ -17,6 +17,7 @@ from calibrate_noise import shelves as to_shelves, PATH
 PRICE = {'undo': 60, 'shuffle': 90, 'lullaby': 120}
 CONTINUE = [250, 500, 900]
 HOARD_FROM, HOARD_MAX = 20, 24
+LULL_PER_ATTEMPT = 2     # RC lullaby_per_attempt
 def hoard_cost(rank): return 400 + 150 * rank     # Hall.hoardCost: 550 … 4000, 54 600 in all
 FREE_UNTIL = 40
 DAILY = [(50, {}), (0, {'undo': 1}), (100, {}), (0, {'shuffle': 1}), (150, {}), (0, {'lullaby': 1}), (300, {'undo': 1, 'shuffle': 1, 'lullaby': 1})]
@@ -105,6 +106,7 @@ def attempt(l, P, W, rng, ad_used, extra=0):
     """One attempt at a level. W = wallet (mutated). Returns dict(result, moves, peak, pay_moment, ...)."""
     n = l['n']; sk = SKILL[P['skill']]
     s = lb.S(to_shelves(l), l['noise'] + extra, 3 if n % 20 == 0 else 2, lb.has_tail(n))
+    lulls = 0
     seen = set(); peak = 0; rescued = False; continues = 0; ev = dict(free=0, ad=0, paid=0, lull=0, shuf=0, short=0, usd=0.0)
     def buy(b):
         if W['b'].get(b, 0) > 0: W['b'][b] -= 1; return True
@@ -119,8 +121,8 @@ def attempt(l, P, W, rng, ad_used, extra=0):
             best = scored[0]
             triple_now = lb.score(s, best, random.Random(0)) >= 100
             # one move from waking and no triple at hand: lullaby (halves the noise)
-            if s.noise >= s.max - 1 and not triple_now and buy('lullaby'):
-                s.noise //= 2; ev['lull'] += 1
+            if s.noise >= s.max - 1 and not triple_now and lulls < LULL_PER_ATTEMPT and buy('lullaby'):
+                s.noise //= 2; ev['lull'] += 1; lulls += 1
             if rng.random() < sk['blunder']: best = rng.choice(ms)
             elif sk['memory']:
                 for m in scored[:6]:

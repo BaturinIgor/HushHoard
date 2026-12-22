@@ -34,7 +34,7 @@ enum RC {
         // min(pity_max, pity_step × (attempt − pity_from)): +2 on the third try, +4 on the fourth, +6 from the fifth.
         "pity_from": 2, "pity_step": 2, "pity_max": 6,
 "hoard_min_level": 20, "hoard_base": 400, "hoard_step": 150,   // dragon's hoard: rank r costs base + step × r coins
-                "lullaby_per_attempt": 99, // lullabies allowed in one attempt (99 = no cap; cap only together with a coin sink)
+                "lullaby_per_attempt": 2,  // lullabies allowed in one attempt (the hoard is the coin sink, so a level cannot be bought with coins alone)
     ]
 
     /// Allowed range for every key: a typo in the console can't make a goal of 0 or a price of a million.
