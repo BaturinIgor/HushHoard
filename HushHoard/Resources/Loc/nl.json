@@ -243,5 +243,14 @@
 "light_sleep": "Sst! Hier slaapt de draak licht",
 "hoard_grow": "Drakenschat",
 "hoard_rank": "Rang %d",
-"hoard_gift": "De draak bedankt je: één van elke booster!"
+"hoard_gift": "De draak bedankt je: één van elke booster!",
+"intro_story_title": "Dit is Momo",
+"intro_story": "Draak Momo is in slaap gevallen op zijn schat. Ruim stil op, dan droomt hij van verre oorden.",
+"intro_dream_pirate": "Momo droomt van een piratenbaai. De buit van de kapitein ligt door elkaar en het tij komt op.",
+"intro_dream_tomb": "Nu een stoffige tombe. Momo vraagt zich af wie zoveel goud onder het zand verstopte.",
+"intro_dream_ice": "Een grot van ijs. Momo rilt in zijn slaap, dus sorteer voorzichtig.",
+"intro_dream_sky": "Een kasteel boven de wolken. Hier draagt zelfs een fluistering ver.",
+"intro_dream_ship": "Een oud schip op de zeebodem. Het ruim ligt vol vergeten schatten.",
+"intro_dream_haunted": "Een burcht vol spoken. Ze zijn vriendelijk, maar Momo slaapt hier licht.",
+"intro_dream_forge": "De smidse waar legendes zijn gemaakt. Deze schatten zijn de zeldzaamste van allemaal."
 }

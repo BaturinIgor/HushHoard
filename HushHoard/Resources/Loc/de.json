@@ -243,5 +243,14 @@
 "light_sleep": "Pst! Hier schläft der Drache leicht",
 "hoard_grow": "Drachenhort",
 "hoard_rank": "Rang %d",
-"hoard_gift": "Der Drache dankt dir: je ein Booster!"
+"hoard_gift": "Der Drache dankt dir: je ein Booster!",
+"intro_story_title": "Das ist Momo",
+"intro_story": "Der Drache Momo schläft auf seinem Hort. Räum die Schätze leise auf, dann träumt er von fernen Orten.",
+"intro_dream_pirate": "Momo träumt von einer Piratenbucht. Die Beute des Kapitäns liegt durcheinander, und die Flut kommt.",
+"intro_dream_tomb": "Nun eine staubige Gruft. Momo fragt sich, wer so viel Gold im Sand versteckt hat.",
+"intro_dream_ice": "Eine Grotte aus Eis. Momo zittert im Schlaf, sortiere also behutsam.",
+"intro_dream_sky": "Ein Schloss über den Wolken. Hier oben trägt sogar ein Flüstern weit.",
+"intro_dream_ship": "Ein altes Schiff am Meeresgrund. Der Laderaum ist voller vergessener Schätze.",
+"intro_dream_haunted": "Eine Burg voller Geister. Sie sind freundlich, aber Momo schläft hier leicht.",
+"intro_dream_forge": "Die Schmiede der Legenden. Diese Schätze sind die seltensten von allen."
 }

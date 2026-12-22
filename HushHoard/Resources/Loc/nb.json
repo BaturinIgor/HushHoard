@@ -243,5 +243,14 @@
 "light_sleep": "Hysj! Her sover dragen lett",
 "hoard_grow": "Dragens skatt",
 "hoard_rank": "Rang %d",
-"hoard_gift": "Dragen takker deg: én av hver booster!"
+"hoard_gift": "Dragen takker deg: én av hver booster!",
+"intro_story_title": "Møt Momo",
+"intro_story": "Dragen Momo har sovnet på skatten sin. Rydd stille, så drømmer han om fjerne steder.",
+"intro_dream_pirate": "Momo drømmer om en piratbukt. Kapteinens bytte ligger hulter til bulter, og tidevannet kommer.",
+"intro_dream_tomb": "Nå en støvete grav. Momo lurer på hvem som gjemte så mye gull under sanden.",
+"intro_dream_ice": "En grotte av is. Momo skjelver i søvne, så sorter forsiktig.",
+"intro_dream_sky": "Et slott over skyene. Her oppe bærer selv en hvisking langt.",
+"intro_dream_ship": "Et gammelt skip på havbunnen. Lasterommet er fullt av glemte skatter.",
+"intro_dream_haunted": "En borg full av spøkelser. De er vennlige, men Momo sover lett her.",
+"intro_dream_forge": "Smia der legender ble til. Disse skattene er de sjeldneste av alle."
 }

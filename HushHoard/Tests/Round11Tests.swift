@@ -173,3 +173,20 @@ final class HoardTests: XCTestCase {
         XCTAssertEqual(s.hoardRank, 0)
     }
 }
+
+final class StoryTests: XCTestCase {
+    /// Every story card has its texts, shows where it should and never blocks a rule card for good.
+    func testStoryCards() {
+        XCTAssertEqual(Intro.story.count, Chapters.all.count)
+        for m in Intro.story {
+            XCTAssertFalse(Intro.title(m).hasPrefix("intro_") || Intro.title(m).hasPrefix("chapter_"), m)
+            XCTAssertNotEqual(L("intro_\(m)"), "intro_\(m)", m)
+            XCTAssertFalse(Intro.art(m).isEmpty)
+        }
+        XCTAssertEqual(Intro.first(for: LevelGen.level(1), seen: []), "story")
+        XCTAssertNil(Intro.first(for: LevelGen.level(1), seen: ["story"]))
+        XCTAssertEqual(Intro.first(for: LevelGen.level(21), seen: ["story", "noise"]), "dream_pirate")
+        XCTAssertEqual(Intro.first(for: LevelGen.level(181), seen: []), "dream_pirate")
+        XCTAssertNotEqual(Intro.first(for: LevelGen.level(161), seen: ["noise"])?.hasPrefix("dream_"), true)
+    }
+}

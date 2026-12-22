@@ -43,6 +43,12 @@ final class ScreenshotTests: XCTestCase {
         }
         list.append(("intro", AnyView(ZStack { LevelView(level: 63, session: session(level: 63, moves: 0))
             IntroCard(mechanic: "lock", width: min(Self.size.width - 32, 360)) {} })))
+        if Self.device != "store" {
+            list.append(("story", AnyView(ZStack { LevelView(level: 1, session: session(level: 1, moves: 0))
+                IntroCard(mechanic: "story", width: min(Self.size.width - 32, 360)) {} })))
+            list.append(("dream", AnyView(ZStack { LevelView(level: 121, session: session(level: 121, moves: 0))
+                IntroCard(mechanic: "dream_haunted", width: min(Self.size.width - 32, 360)) {} })))
+        }
         let boss = session(level: 40, moves: 3)
         // store hook: the dragon is close to waking (moves without a match raise the noise)
         while boss.state == .playing, boss.noiseFraction < 0.72 {

@@ -243,5 +243,14 @@
 "light_sleep": "Sch! Här sover draken lätt",
 "hoard_grow": "Drakens skatt",
 "hoard_rank": "Rang %d",
-"hoard_gift": "Draken tackar dig: en av varje booster!"
+"hoard_gift": "Draken tackar dig: en av varje booster!",
+"intro_story_title": "Möt Momo",
+"intro_story": "Draken Momo har somnat på sin skatt. Städa tyst, så drömmer han om fjärran platser.",
+"intro_dream_pirate": "Momo drömmer om en piratvik. Kaptenens byte ligger huller om buller och tidvattnet stiger.",
+"intro_dream_tomb": "Nu en dammig grav. Momo undrar vem som gömde så mycket guld under sanden.",
+"intro_dream_ice": "En grotta av is. Momo huttrar i sömnen, så sortera varsamt.",
+"intro_dream_sky": "Ett slott ovan molnen. Här uppe hörs till och med en viskning långt.",
+"intro_dream_ship": "Ett gammalt skepp på havets botten. Lastrummet är fullt av glömda skatter.",
+"intro_dream_haunted": "En borg full av spöken. De är snälla, men Momo sover lätt här.",
+"intro_dream_forge": "Smedjan där legender skapades. De här skatterna är de sällsyntaste av alla."
 }

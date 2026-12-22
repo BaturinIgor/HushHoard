@@ -243,5 +243,14 @@
 "light_sleep": "Shh! Qui il drago ha il sonno leggero",
 "hoard_grow": "Tesoro del drago",
 "hoard_rank": "Grado %d",
-"hoard_gift": "Il drago ti ringrazia: un potenziamento per tipo!"
+"hoard_gift": "Il drago ti ringrazia: un potenziamento per tipo!",
+"intro_story_title": "Ecco Momo",
+"intro_story": "Il drago Momo si è addormentato sul suo tesoro. Riordinalo in silenzio e sognerà luoghi lontani.",
+"intro_dream_pirate": "Momo sogna una baia di pirati. Il bottino del capitano è tutto mescolato e la marea sale.",
+"intro_dream_tomb": "Ora una tomba polverosa. Momo si chiede chi abbia nascosto tanto oro sotto la sabbia.",
+"intro_dream_ice": "Una grotta di ghiaccio. Momo trema nel sonno, quindi riordina con delicatezza.",
+"intro_dream_sky": "Un castello sopra le nuvole. Quassù anche un sussurro arriva lontano.",
+"intro_dream_ship": "Una vecchia nave in fondo al mare. La stiva è piena di tesori dimenticati.",
+"intro_dream_haunted": "Una rocca piena di fantasmi. Sono gentili, ma qui Momo ha il sonno leggero.",
+"intro_dream_forge": "La fucina dove nacquero le leggende. Questi tesori sono i più rari di tutti."
 }

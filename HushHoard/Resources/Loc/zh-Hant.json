@@ -243,5 +243,14 @@
 "light_sleep": "噓！這裡的巨龍睡得很淺",
 "hoard_grow": "巨龍的寶藏",
 "hoard_rank": "等級%d",
-"hoard_gift": "巨龍的謝禮：每種道具各一個！"
+"hoard_gift": "巨龍的謝禮：每種道具各一個！",
+"intro_story_title": "認識一下莫莫",
+"intro_story": "小龍莫莫在寶藏上睡著了。輕輕整理寶物，牠就會夢到遙遠的地方。",
+"intro_dream_pirate": "莫莫夢見了海盜灣。船長的寶物亂成一團，潮水也要來了。",
+"intro_dream_tomb": "這次是滿是灰塵的古墓。莫莫在想，是誰把這麼多金子藏在沙子下面。",
+"intro_dream_ice": "一座冰洞。莫莫在夢裡發抖，整理時要輕一點。",
+"intro_dream_sky": "雲上的城堡。在這裡，連悄悄話都傳得很遠。",
+"intro_dream_ship": "海底的一艘舊船。船艙裡裝滿了被遺忘的寶物。",
+"intro_dream_haunted": "滿是幽靈的城堡。它們很友善，但莫莫在這裡睡得很淺。",
+"intro_dream_forge": "鍛造傳奇的熔爐。這裡的寶物最稀有。"
 }

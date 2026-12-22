@@ -1233,10 +1233,18 @@ extension Array {
 
 /// First-meet cards for the board mechanics (one card, one rule, shown once).
 enum Intro {
-    static let all = ["noise", "boss", "ice", "hidden", "chains", "lock", "web", "bomb", "cage", "rainbow", "tail"]
+    /// Story cards come first: who the dragon is (level 1) and one "dream" per chapter after the cave.
+    static let story = ["story"] + Chapters.all.dropFirst().map { "dream_" + $0.id }
+    static let all = story + ["noise", "boss", "ice", "hidden", "chains", "lock", "web", "bomb", "cage", "rainbow", "tail"]
+
+    static func title(_ m: String) -> String {
+        m.hasPrefix("dream_") ? L("chapter_" + String(m.dropFirst(6))) : L("intro_\(m)_title")
+    }
 
     static func present(_ m: String, in def: LevelDef) -> Bool {
+        if m.hasPrefix("dream_") { return def.number > Chapters.levelsPerChapter && Chapters.of(level: def.number).id == String(m.dropFirst(6)) }
         switch m {
+        case "story": return def.number == 1
         case "noise": return def.number >= 2
         case "boss": return def.isBoss
         case "ice": return def.shelves.contains { $0.ice > 0 }
@@ -1257,7 +1265,9 @@ enum Intro {
     }
 
     static func art(_ m: String) -> [String] {
+        if m.hasPrefix("dream_"), let c = Chapters.all.first(where: { $0.id == String(m.dropFirst(6)) }) { return ["keeper_sleep", c.kinds[0]] }
         switch m {
+        case "story": return ["keeper_sleep"]
         case "noise": return ["meter_icon_sleep", "meter_icon_awake"]
         case "boss": return ["keeper_stir"]
         case "ice": return ["blocker_ice"]
@@ -1280,7 +1290,7 @@ struct IntroCard: View {
 
     var body: some View {
         Popup(width: width) {
-            GameText(L("intro_\(mechanic)_title"), size: 26, title: true)
+            GameText(Intro.title(mechanic), size: 26, title: true)
             HStack(spacing: 14) {
                 ForEach(Intro.art(mechanic), id: \.self) { a in
                     Sprite(a).frame(width: width * 0.3, height: width * 0.3).bob(4, period: 1.8)

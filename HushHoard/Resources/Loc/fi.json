@@ -243,5 +243,14 @@
 "light_sleep": "Hys! Täällä lohikäärme nukkuu kevyesti",
 "hoard_grow": "Lohikäärmeen aarre",
 "hoard_rank": "Taso %d",
-"hoard_gift": "Lohikäärme kiittää: yksi jokaista tehostetta!"
+"hoard_gift": "Lohikäärme kiittää: yksi jokaista tehostetta!",
+"intro_story_title": "Tässä on Momo",
+"intro_story": "Lohikäärme Momo nukahti aarteensa päälle. Järjestä aarteet hiljaa, niin hän näkee unia kaukaisista paikoista.",
+"intro_dream_pirate": "Momo näkee unta merirosvojen poukamasta. Kapteenin saalis on sekaisin, ja vuorovesi nousee.",
+"intro_dream_tomb": "Nyt pölyinen hauta. Momo ihmettelee, kuka piilotti näin paljon kultaa hiekan alle.",
+"intro_dream_ice": "Jääluola. Momo värisee unissaan, joten lajittele varovasti.",
+"intro_dream_sky": "Linna pilvien yllä. Täällä kuiskauskin kantaa kauas.",
+"intro_dream_ship": "Vanha laiva meren pohjassa. Ruuma on täynnä unohdettuja aarteita.",
+"intro_dream_haunted": "Linna täynnä kummituksia. He ovat ystävällisiä, mutta Momo nukkuu täällä kevyesti.",
+"intro_dream_forge": "Paja, jossa legendat taottiin. Nämä aarteet ovat kaikkein harvinaisimpia."
 }

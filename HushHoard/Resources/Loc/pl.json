@@ -243,5 +243,14 @@
 "light_sleep": "Ciii! Tu smok śpi czujnie",
 "hoard_grow": "Skarb smoka",
 "hoard_rank": "Ranga %d",
-"hoard_gift": "Smok dziękuje: po jednym wzmocnieniu!"
+"hoard_gift": "Smok dziękuje: po jednym wzmocnieniu!",
+"intro_story_title": "Poznaj Momo",
+"intro_story": "Smok Momo zasnął na swoim skarbie. Układaj go po cichu, a przyśnią mu się dalekie krainy.",
+"intro_dream_pirate": "Momo śni o zatoce piratów. Łup kapitana jest pomieszany, a przypływ już blisko.",
+"intro_dream_tomb": "Teraz zakurzony grobowiec. Momo zastanawia się, kto ukrył tyle złota pod piaskiem.",
+"intro_dream_ice": "Lodowa grota. Momo drży przez sen, więc układaj delikatnie.",
+"intro_dream_sky": "Zamek ponad chmurami. Tutaj nawet szept niesie się daleko.",
+"intro_dream_ship": "Stary statek na dnie morza. Ładownia jest pełna zapomnianych skarbów.",
+"intro_dream_haunted": "Twierdza pełna duchów. Są przyjazne, ale Momo śpi tu czujnie.",
+"intro_dream_forge": "Kuźnia, w której powstały legendy. Te skarby są najrzadsze ze wszystkich."
 }

@@ -243,5 +243,14 @@
 "light_sleep": "Şşt! Ejderha burada hafif uyuyor",
 "hoard_grow": "Ejderha hazinesi",
 "hoard_rank": "Kademe %d",
-"hoard_gift": "Ejderha teşekkür ediyor: her güçlendirmeden bir tane!"
+"hoard_gift": "Ejderha teşekkür ediyor: her güçlendirmeden bir tane!",
+"intro_story_title": "Momo ile tanış",
+"intro_story": "Ejderha Momo hazinesinin üstünde uyuyakaldı. Hazineyi sessizce düzenle, o da uzak diyarları düşlesin.",
+"intro_dream_pirate": "Momo bir korsan koyu düşlüyor. Kaptanın ganimeti karışmış, sular da yükseliyor.",
+"intro_dream_tomb": "Şimdi tozlu bir mezar. Momo, kumun altına bu kadar altını kimin sakladığını merak ediyor.",
+"intro_dream_ice": "Buzdan bir mağara. Momo uykusunda titriyor, nazikçe düzenle.",
+"intro_dream_sky": "Bulutların üstünde bir kale. Burada fısıltı bile uzağa gider.",
+"intro_dream_ship": "Deniz dibinde eski bir gemi. Ambarı unutulmuş hazinelerle dolu.",
+"intro_dream_haunted": "Hayaletlerle dolu bir kale. Dost canlısılar ama Momo burada hafif uyur.",
+"intro_dream_forge": "Efsanelerin dövüldüğü demirhane. Bu hazineler en nadir olanlar."
 }
