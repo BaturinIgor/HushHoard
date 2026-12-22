@@ -36,7 +36,7 @@ Hush Hoard — уютная пиксельная головоломка-сорт
 
 Игра бесплатная, есть необязательные покупки."""
 m={"app":"Hush Hoard","version":"1.0","updated":"2026-12-16",
- "limits":{"name":30,"subtitle":30,"promotional_text":170,"description":4000,"keywords_utf8_bytes":100},
+ "limits":{"name":30,"subtitle":30,"promotional_text":170,"description":4000,"keywords_chars":100},
  "support_url":"https://baturinigor.github.io/HushHoard/","privacy_url":"https://baturinigor.github.io/HushHoard/privacy.html",
  "locales":{
  "en-US":{"language":"English (U.S.)","name":"Hush Hoard: Treasure Sort","subtitle":"Goods Sort & Triple Match",
@@ -49,5 +49,5 @@ m={"app":"Hush Hoard","version":"1.0","updated":"2026-12-16",
   "description":ru_desc}}}
 for k,L in m['locales'].items():
   assert len(L['name'])<=30 and len(L['subtitle'])<=30 and len(L['promotional_text'])<=170, k
-  assert len(L['keywords'].encode())<=100,(k,len(L['keywords'].encode()))
+  assert len(L['keywords'])<=100,(k,len(L['keywords']))
 json.dump(m,open('l10n/appstore_metadata.json','w'),ensure_ascii=False,indent=1); print('ok')

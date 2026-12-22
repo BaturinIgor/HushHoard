@@ -625,7 +625,7 @@ REVIEW_NOTES = """No login or demo account is needed: the game starts immediatel
 
 The game is free to play with optional in-app purchases only (no subscriptions): a one-time starter chest, a rescue bag, six coin packs, the Golden Egg piggy bank and the Golden Path expedition pass.
 - Shop: the Shop button on the home screen. Restore Purchases is in Settings (gear icon on the home screen).
-- Album chest (Album button on the home screen): opened with stars earned by winning levels, or with in-game coins. Coins are earned by playing and are also sold in the Shop, so the chest is declared as a loot box in the age rating. Its contents and odds are shown before opening: tap "Odds" next to the chest buttons. The first card of every chest is always a new one while the album is incomplete; a duplicate card is turned into coins.
+- Album chest (Album button on the home screen): opened with stars earned by winning levels, or with in-game coins. Coins are earned by playing and are also sold in the Shop, so the chest is declared as a loot box in the age rating. Its contents and odds are shown before opening: tap "What's inside?" above the chest buttons. The first card of every chest is always a new one while the album is incomplete; a duplicate card is turned into coins.
 
 Ads: rewarded video ads only, shown when the player taps a "watch ad" button for a bonus. No forced or interstitial ads. Ads are non-personalised; consent is asked through Google UMP where required.
 No App Tracking Transparency prompt: the app does not track users (NSPrivacyTracking = false).
