@@ -16,6 +16,8 @@ from calibrate_noise import shelves as to_shelves, PATH
 # economy (mirror of Core/Player.swift, Services/RC.swift, store_catalog.json)
 PRICE = {'undo': 60, 'shuffle': 90, 'lullaby': 120}
 CONTINUE = [250, 500, 900]
+HOARD_FROM, HOARD_MAX = 20, 24
+def hoard_cost(rank): return 400 + 150 * rank     # Hall.hoardCost: 550 … 4000, 54 600 in all
 FREE_UNTIL = 40
 DAILY = [(50, {}), (0, {'undo': 1}), (100, {}), (0, {'shuffle': 1}), (150, {}), (0, {'lullaby': 1}), (300, {'undo': 1, 'shuffle': 1, 'lullaby': 1})]
 HALL_STARS = 8 * (3 + 5 + 7)
@@ -162,7 +164,7 @@ def simulate(args):
         ov = json.load(open(os.environ['NOISE_OVERRIDE']))
         for l in L: l['noise'] = ov.get(str(l['n']), l['noise'])
     for l in L: l['items'] = sum(sum(1 for k in r if k != -1) for s in l['s'] for r in [s['f']] + s['b'])
-    W = dict(coins=0, b={'undo': 3, 'shuffle': 2, 'lullaby': 1}, spent=0, usd=0.0, starter=False)
+    W = dict(coins=0, b={'undo': 3, 'shuffle': 2, 'lullaby': 1}, spent=0, usd=0.0, starter=False, hoard=0, hoard_spent=0, hoard_at=None)
     day = 1; today = 0; streak = 0; stars = 0; daily = 0; rows = []; hall_at = None; ad_used = set()
     def new_day():
         nonlocal day, today, daily
@@ -193,11 +195,18 @@ def simulate(args):
         streak += 1; sc, sb = streak_reward(streak)
         W['coins'] += coins + sc
         for k, v in sb.items(): W['b'][k] = W['b'].get(k, 0) + v
+        # Dragon's hoard (Hall.hoardCost): the coin sink from level 20. A player buys a rank only with a
+        # reserve left for one paid continue; every 6th rank gives one of each booster.
+        while lvl >= HOARD_FROM and W['hoard'] < HOARD_MAX and W['coins'] >= hoard_cost(W['hoard'] + 1) + CONTINUE[0] + 300:
+            W['hoard'] += 1; W['coins'] -= hoard_cost(W['hoard']); W['hoard_spent'] += hoard_cost(W['hoard'])
+            if W['hoard'] % 6 == 0:
+                for k in PRICE: W['b'][k] = W['b'].get(k, 0) + 1
+            if W['hoard'] == HOARD_MAX: W['hoard_at'] = (lvl, day)
         stars += s3
         if hall_at is None and stars >= HALL_STARS: hall_at = (lvl, day)
         rows.append(dict(n=lvl, tries=tries, first=tries == 1 and not (ev['free'] or ev['ad'] or ev['paid']), clean=tries == 1, moves=mv, stars=s3, day=day, tense=f > 0.75 or tries > 1 or ev['free'] + ev['ad'] + ev['paid'] + ev['lull'] > 0,
                          coins=W['coins'], earned=W['coins'] - c0, **ev, wall=tries >= 60))
-    return name, dict(rows=rows, hall_at=hall_at, usd=round(W['usd'], 2), days=day, spent=W['spent'], boosters=W['b'])
+    return name, dict(rows=rows, hall_at=hall_at, usd=round(W['usd'], 2), days=day, spent=W['spent'], boosters=W['b'], hoard=W['hoard'], hoard_spent=W['hoard_spent'], hoard_at=W['hoard_at'])
 
 BANDS = [(1, 20), (21, 40), (41, 60), (61, 80), (81, 120), (121, 160), (161, 300), (301, 450), (451, 600)]
 def report(res, last):
@@ -205,7 +214,7 @@ def report(res, last):
     for name, d in res.items():
         P = PERSONAS[name]; rows = d['rows']
         out.append(f"\n### {name}  (skill {P['skill']}, {P['per_day']} attempts/day, ads {'yes' if P['ads'] else 'no'}, spends coins {'yes' if P['spend'] else 'no'}, budget ${P['usd']})")
-        out.append(f"reached level {rows[-1]['n']} on day {d['days']}; hall finished at level/day {d['hall_at']}; real money ${d['usd']}; coins spent {d['spent']}; left {rows[-1]['coins']}")
+        out.append(f"reached level {rows[-1]['n']} on day {d['days']}; hall finished at level/day {d['hall_at']}; real money ${d['usd']}; coins spent {d['spent']}; left {rows[-1]['coins']}; hoard rank {d['hoard']}/24 ({d['hoard_spent']} coins), full at level/day {d['hoard_at']}")
         out.append("| levels | clean 1st try % | avg tries | worst tries | min/level | free resc | ad resc | paid cont | lullabies | coins short | coins at end | day | 3★ % | tense % |")
         out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
         for a, b in BANDS:
