@@ -29,6 +29,7 @@ struct PanelPopup<Content: View>: View {
                     Button(action: { Sound.shared.play(.click); close() }) {
                         Sprite("btn_close").frame(width: 46, height: 46)
                     }
+                    .accessibilityLabel(Text(L("close")))
                     .buttonStyle(PressStyle())
                     .offset(x: 8, y: -8)
                 }

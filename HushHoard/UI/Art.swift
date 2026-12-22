@@ -82,7 +82,8 @@ struct Sprite: View {
 
     var body: some View {
         if let i = Art.image(name) {
-            Image(uiImage: i).resizable().interpolation(.high).scaledToFit()
+            // Pictures are decoration for VoiceOver: buttons and meters carry their own labels.
+            Image(uiImage: i).resizable().interpolation(.high).scaledToFit().accessibilityHidden(true)
         } else {
             Color.clear
         }

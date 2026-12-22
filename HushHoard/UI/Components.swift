@@ -107,6 +107,8 @@ struct BoosterButton: View {
             .frame(width: size + 16, height: size + 16)
         }
         .buttonStyle(PressStyle())
+        .accessibilityLabel(Text(L(icon == "act_undo" ? "undo" : icon == "act_shuffle" ? "shuffle" : "lullaby")))
+        .accessibilityValue(Text("\(count)"))
     }
 }
 
@@ -180,6 +182,9 @@ struct NoiseMeter: View {
         }
         .frame(width: width, height: h * 1.5)
         .padding(.leading, h * 0.6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(L("intro_noise_title")))
+        .accessibilityValue(Text(value != nil && limit != nil ? "\(value ?? 0) / \(limit ?? 0)" : "\(Int(fraction * 100)) %"))
     }
 }
 

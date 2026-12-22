@@ -363,6 +363,7 @@ struct LevelView: View {
             }
             .buttonStyle(PressStyle())
             .disabled(session.state != .playing)   // not during the win finale
+            .accessibilityLabel(Text(L("pause")))
             .frame(width: 128, alignment: .leading)   // same slot on boss and normal levels: the meter never moves
             Spacer(minLength: 0)
             NoiseMeter(fraction: session.noiseFraction, width: meterW, value: session.noise, limit: session.maxNoise)
