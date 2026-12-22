@@ -240,10 +240,10 @@
 "odds_2": "La primera siempre es nueva mientras a tu álbum le falten cartas.",
 "odds_3": "Las otras dos: %d%% del capítulo más reciente, %d%% de cualquier capítulo abierto. Todas las cartas de un capítulo tienen la misma probabilidad.",
 "odds_4": "Una carta repetida se convierte en %d monedas.",
-"light_sleep": "¡Chis! Aquí el dragón tiene el sueño ligero",
+"light_sleep": "¡Chist! Aquí el dragón tiene el sueño ligero",
 "hoard_grow": "Tesoro del dragón",
 "hoard_rank": "Rango %d",
-"hoard_gift": "El dragón te lo agradece: ¡un potenciador de cada!",
+"hoard_gift": "El dragón te da las gracias: ¡un potenciador de cada tipo!",
 "intro_story_title": "Te presento a Momo",
 "intro_story": "El dragón Momo se durmió sobre su tesoro. Ordénalo en silencio y soñará con lugares lejanos.",
 "intro_dream_pirate": "Momo sueña con una cala pirata. El botín del capitán está revuelto y la marea sube.",
@@ -251,6 +251,6 @@
 "intro_dream_ice": "Una gruta de hielo. Momo tiembla dormido, así que ordena con suavidad.",
 "intro_dream_sky": "Un castillo sobre las nubes. Aquí arriba hasta un susurro llega lejos.",
 "intro_dream_ship": "Un viejo barco en el fondo del mar. Su bodega está llena de tesoros olvidados.",
-"intro_dream_haunted": "Un torreón lleno de fantasmas. Son amables, pero aquí Momo duerme ligero.",
+"intro_dream_haunted": "Una torre llena de fantasmas. Son amables, pero aquí Momo tiene el sueño ligero.",
 "intro_dream_forge": "La forja donde nacieron las leyendas. Estos tesoros son los más raros de todos."
 }

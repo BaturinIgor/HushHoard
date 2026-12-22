@@ -190,3 +190,19 @@ final class StoryTests: XCTestCase {
         XCTAssertNotEqual(Intro.first(for: LevelGen.level(161), seen: ["noise"])?.hasPrefix("dream_"), true)
     }
 }
+
+final class HoardPileTests: XCTestCase {
+    /// The pile never gets smaller: not for a player who updates with a full hall, not with any rank.
+    func testPileNeverShrinks() {
+        XCTAssertEqual(Hall.hoardImage(totalStages: 24, rank: 0), "hoard_4")
+        for stages in 0...24 {
+            var last = 0
+            for rank in 0...Hall.hoardMax {
+                let n = Int(Hall.hoardImage(totalStages: stages, rank: rank).dropFirst(6)) ?? 0
+                XCTAssertGreaterThanOrEqual(n, max(last, min(4, 1 + stages / 6)))
+                XCTAssertGreaterThan(Hall.hoardScale(rank: rank + 1), Hall.hoardScale(rank: rank) - 0.0001)
+                last = n
+            }
+        }
+    }
+}

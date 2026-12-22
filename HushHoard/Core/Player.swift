@@ -115,7 +115,10 @@ enum Hall {
     static let stages = 3
     static func cost(_ obj: String, stage: Int) -> Int { [3, 5, 7][min(2, stage)] }
     /// Hoard pile under the dragon grows with the whole hall and with the hoard ranks bought for coins.
-    static func hoardImage(totalStages: Int, rank: Int = 0) -> String { "hoard_\(min(4, 1 + (totalStages + rank) / 9))" }
+    /// The picture follows the hall as it always did (it must never shrink for a player who updates);
+    /// hoard ranks only add to it, and each rank also makes the pile a little wider (`hoardScale`).
+    static func hoardImage(totalStages: Int, rank: Int = 0) -> String { "hoard_\(min(4, 1 + totalStages / 6 + rank / 8))" }
+    static func hoardScale(rank: Int) -> CGFloat { 1 + 0.008 * CGFloat(min(hoardMax, max(0, rank))) }
     /// Dragon's hoard: something to save coins for once the hall is on its way. Sizes live in Remote Config.
     static let hoardMax = 24
     static var hoardFromLevel: Int { RC.int("hoard_min_level") }

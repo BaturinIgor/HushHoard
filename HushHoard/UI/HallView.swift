@@ -76,7 +76,8 @@ struct HallView: View {
             }
             Sprite(Hall.hoardImage(totalStages: player.hallStagesTotal, rank: player.save.hoardRank))
                 .shine(true, every: 4...8)
-                .frame(width: w * HallLayout.hoard.w)
+                .frame(width: w * HallLayout.hoard.w * Hall.hoardScale(rank: player.save.hoardRank))
+                .animation(.spring(response: 0.45, dampingFraction: 0.55), value: player.save.hoardRank)
                 .position(pt(HallLayout.hoard.x, HallLayout.hoard.y))
             Sprite(player.save.live.skins.contains(Expedition.skin) ? "skin_explorer" : "keeper_sleep")
                 .frame(width: w * HallLayout.keeper.w)
@@ -175,7 +176,7 @@ struct HallView: View {
         let can = open && (n.map { player.save.coins >= $0.cost } ?? false)
         // One short line, so the plank hides as little of the pile as possible on a small phone.
         let title = !open ? "\(L("hoard_grow")) · \(L("level_short", Hall.hoardFromLevel))"
-            : n.map { "\(L("hoard_grow")) \($0.rank) · \(fmt($0.cost))" } ?? "\(L("hoard_grow")) \(Hall.hoardMax)"
+            : n.map { "\(L("hoard_grow")) \($0.rank)/\(Hall.hoardMax) · \(fmt($0.cost))" } ?? "\(L("hoard_grow")) \(Hall.hoardMax)/\(Hall.hoardMax)"
         return ArtButton(art: "btn_wood", title: title, icon: "ico_gold",
                          width: min(width - 32, 280), height: 40, enabled: can) {
             guard let r = player.growHoard(), let c = n?.cost else { return }

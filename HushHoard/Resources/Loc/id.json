@@ -240,10 +240,10 @@
 "odds_2": "Kartu pertama selalu baru selama albummu masih ada yang kosong.",
 "odds_3": "Dua lainnya: %d%% dari bab terbaru, %d%% dari bab mana pun yang terbuka. Setiap kartu dalam satu bab berpeluang sama.",
 "odds_4": "Kartu ganda berubah jadi %d koin.",
-"light_sleep": "Sst! Di sini naga tidurnya ringan",
+"light_sleep": "Sst! Di sini naga tidur tak nyenyak",
 "hoard_grow": "Harta naga",
 "hoard_rank": "Peringkat %d",
-"hoard_gift": "Naga berterima kasih: satu untuk tiap booster!",
+"hoard_gift": "Naga berterima kasih: tiap booster dapat satu!",
 "intro_story_title": "Kenalkan, Momo",
 "intro_story": "Naga Momo tertidur di atas hartanya. Rapikan harta dengan tenang, dan ia akan bermimpi tentang tempat jauh.",
 "intro_dream_pirate": "Momo bermimpi tentang teluk bajak laut. Jarahan sang kapten berantakan, dan air pasang mulai naik.",
@@ -251,6 +251,6 @@
 "intro_dream_ice": "Gua es. Momo menggigil dalam tidurnya, jadi sortir pelan-pelan.",
 "intro_dream_sky": "Kastel di atas awan. Di sini bisikan pun terdengar jauh.",
 "intro_dream_ship": "Kapal tua di dasar laut. Palkanya penuh harta yang terlupakan.",
-"intro_dream_haunted": "Benteng penuh hantu. Mereka ramah, tapi Momo tidur ringan di sini.",
+"intro_dream_haunted": "Benteng penuh hantu. Mereka ramah, tapi di sini Momo tidur tak nyenyak.",
 "intro_dream_forge": "Bengkel tempa tempat legenda dibuat. Harta di sini paling langka."
 }
