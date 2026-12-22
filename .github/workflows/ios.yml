@@ -17,7 +17,7 @@ on:
       marketing_version:
         description: "Version shown in the store (e.g. 1.0.0)"
         required: false
-        default: "1.0.1"
+        default: "1.0.2"
       langs:
         description: "screens: only these languages, comma-separated (empty = all 20)"
         required: false
@@ -45,7 +45,7 @@ jobs:
     env:
       DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
       BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.dawnwell.hushhoard' }}
-      MARKETING_VERSION: ${{ inputs.marketing_version || '1.0.1' }}
+      MARKETING_VERSION: ${{ inputs.marketing_version || '1.0.2' }}
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
