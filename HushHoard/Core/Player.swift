@@ -139,20 +139,36 @@ final class Player: ObservableObject {
         f(&s)
         guard s != save else { return }
         save = s
-        // Encoding the whole save took a frame or more in the middle of a move, so it runs on its own
-        // queue (in order). `flush()` waits for it when the app leaves the foreground.
         if Services.isTesting {
             if let d = try? JSONEncoder().encode(s) { defaults.set(d, forKey: key) }
-        } else {
-            let defaults = defaults, key = key
-            Self.disk.async { if let d = try? JSONEncoder().encode(s) { defaults.set(d, forKey: key) } }
+            return
         }
-        if defaults == .standard, !Services.isTesting { CloudSave.write(s) }
+        // Encoding the whole save took a frame or more in the middle of a move, so it is encoded once
+        // on its own queue and written (disk and iCloud) back on the main thread. Only the newest wins.
+        generation += 1
+        let g = generation, snapshot = s
+        Self.disk.async { [weak self] in
+            guard let d = try? JSONEncoder().encode(snapshot) else { return }
+            DispatchQueue.main.async { self?.store(d, level: snapshot.level, generation: g) }
+        }
     }
 
     private static let disk = DispatchQueue(label: "hush.save", qos: .userInitiated)
-    /// Waits until every pending save is on disk (app going to the background).
-    func flush() { Self.disk.sync {} }
+    private var generation = 0
+    private var written = 0
+
+    private func store(_ d: Data, level: Int, generation g: Int) {
+        guard g > written else { return }
+        written = g
+        defaults.set(d, forKey: key)
+        if defaults == .standard { CloudSave.write(d, level: level) }
+    }
+
+    /// Writes the newest save right now (app leaving the foreground). Never waits for the queue.
+    func flush() {
+        guard !Services.isTesting, written < generation, let d = try? JSONEncoder().encode(save) else { return }
+        store(d, level: save.level, generation: generation)
+    }
 
     func replace(_ s: PlayerSave) { update { $0 = s } }
 
@@ -226,6 +242,10 @@ final class Player: ObservableObject {
         if save.pendingLevel != level { update { $0.pendingLevel = level } }
     }
     /// At launch: a level abandoned in danger by closing the app is a loss (streak halves, pity counts it).
+    /// The noise went back down (lullaby, undo): leaving now is not an escape any more.
+    func clearDanger() {
+        if save.pendingLevel != 0 { update { $0.pendingLevel = 0 } }
+    }
     func settlePending() {
         let l = save.pendingLevel
         guard l > 0 else { return }

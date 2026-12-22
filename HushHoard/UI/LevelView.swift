@@ -211,7 +211,7 @@ struct LevelView: View {
                             guard !leaving else { return }   // a double tap must not count two losses
                             leaving = true
                             Track.log("level_quit", ["level": level, "moves": session.moves, "noise": session.noise])
-                            if session.moves > 0 { Player.shared.lose(level: level) }
+                            if session.moves > 0 { Player.shared.lose() }
                             flushTriples()
                             Router.shared.go(.hall)
                         }
@@ -219,7 +219,7 @@ struct LevelView: View {
                             guard !leaving else { return }
                             leaving = true
                             Track.log("level_restart", ["level": level, "moves": session.moves])
-                            if session.moves > 0 { Player.shared.lose(level: level) }
+                            if session.moves > 0 { Player.shared.lose() }
                             flushTriples()
                             Router.shared.replay(level)
                         }
@@ -244,7 +244,9 @@ struct LevelView: View {
             started = Date()
             hoardShown = session.totalItems - session.itemsLeft
             Art.warm(["spk_dust", "spk_orb", "spk_ring", "spk_star4", "spk_star6", "spk_streak", "spk_twinkle",
-                      "keeper_happy", "keeper_stir", "keeper_wake_1", "keeper_awake", "fx_ice_1", "fx_ice_2"],
+                      "keeper_happy", "keeper_stir", "keeper_wake_1", "keeper_awake", "fx_ice_1", "fx_ice_2",
+                      "glow_cell", "glow_coins", "fx_hoard_pile_1", "fx_hoard_pile_2", "fx_hoard_pile_3",
+                      "fx_combo_1", "fx_combo_2", "fx_combo_3"],
                      tints: Self.kinds(on: session.shelves))
             if session.state != .playing { dragonHappy = session.state == .won; showEnd = true }
             if level <= 2, let m = LevelGen.solution(def)?.first { hintSlot = Slot(shelf: m.0, pos: m.1) }
@@ -685,7 +687,7 @@ struct LevelView: View {
         selected = nil
         guard r.placed else { Haptic.thud(); return }
         Haptic.tap()
-        if session.noiseFraction >= 0.75 { Player.shared.markDanger(level: level) }
+        if session.noiseFraction >= 0.75 { Player.shared.markDanger(level: level) } else { Player.shared.clearDanger() }
         if from.shelf != to {
             // The real change, bangs included (a bomb adds +3 on top of the move).
             let d = session.noise - noiseBefore

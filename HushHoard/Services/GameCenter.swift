@@ -84,9 +84,15 @@ enum CloudSave {
     static var aheadLevel = 0
 
     static func write(_ s: PlayerSave) {
-        guard let d = try? JSONEncoder().encode(s), d.count < 900_000 else { return }
+        guard let d = try? JSONEncoder().encode(s) else { return }
+        write(d, level: s.level)
+    }
+
+    /// Already encoded save (Player encodes once, off the main thread, for disk and iCloud).
+    static func write(_ d: Data, level: Int) {
+        guard d.count < 900_000 else { return }
         // Never overwrite a save that is further ahead (a reinstall whose first sync came mid-level).
-        if aheadLevel > s.level { pending = true; return }
+        if aheadLevel > level { pending = true; return }
         kv.set(d, forKey: key)
     }
 
