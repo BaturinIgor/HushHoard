@@ -240,5 +240,8 @@
 "odds_2": "La première est toujours nouvelle tant qu'il manque des cartes à ton album.",
 "odds_3": "Les deux autres : %d%% du chapitre le plus récent, %d%% d'un chapitre ouvert au hasard. Toutes les cartes d'un chapitre ont la même chance.",
 "odds_4": "Un doublon devient %d pièces.",
-"light_sleep": "Chut ! Ici le dragon a le sommeil léger"
+"light_sleep": "Chut ! Ici le dragon a le sommeil léger",
+"hoard_grow": "Trésor du dragon",
+"hoard_rank": "Rang %d",
+"hoard_gift": "Le dragon te remercie : un bonus de chaque !"
 }

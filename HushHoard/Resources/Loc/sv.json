@@ -240,5 +240,8 @@
 "odds_2": "Det första är alltid nytt så länge ditt album har luckor.",
 "odds_3": "De andra två: %d%% från det nyaste kapitlet, %d%% från vilket öppet kapitel som helst. Alla kort i ett kapitel är lika sannolika.",
 "odds_4": "En dubblett blir %d mynt.",
-"light_sleep": "Sch! Här sover draken lätt"
+"light_sleep": "Sch! Här sover draken lätt",
+"hoard_grow": "Drakens skatt",
+"hoard_rank": "Rang %d",
+"hoard_gift": "Draken tackar dig: en av varje booster!"
 }

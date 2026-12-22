@@ -240,5 +240,8 @@
 "odds_2": "La primera siempre es nueva mientras a tu álbum le falten cartas.",
 "odds_3": "Las otras dos: %d%% del capítulo más reciente, %d%% de cualquier capítulo abierto. Todas las cartas de un capítulo tienen la misma probabilidad.",
 "odds_4": "Una carta repetida se convierte en %d monedas.",
-"light_sleep": "¡Chis! Aquí el dragón tiene el sueño ligero"
+"light_sleep": "¡Chis! Aquí el dragón tiene el sueño ligero",
+"hoard_grow": "Tesoro del dragón",
+"hoard_rank": "Rango %d",
+"hoard_gift": "El dragón te lo agradece: ¡un potenciador de cada!"
 }

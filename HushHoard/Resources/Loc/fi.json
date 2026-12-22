@@ -240,5 +240,8 @@
 "odds_2": "Ensimmäinen on aina uusi, kun albumissasi on aukkoja.",
 "odds_3": "Kaksi muuta: %d%% uusimmasta luvusta, %d%% mistä tahansa avoimesta luvusta. Luvun jokainen kortti on yhtä todennäköinen.",
 "odds_4": "Kaksoiskappale muuttuu %d kolikoksi.",
-"light_sleep": "Hys! Täällä lohikäärme nukkuu kevyesti"
+"light_sleep": "Hys! Täällä lohikäärme nukkuu kevyesti",
+"hoard_grow": "Lohikäärmeen aarre",
+"hoard_rank": "Taso %d",
+"hoard_gift": "Lohikäärme kiittää: yksi jokaista tehostetta!"
 }

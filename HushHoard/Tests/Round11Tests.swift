@@ -133,3 +133,43 @@ final class Round11Tests: XCTestCase {
         }
     }
 }
+
+final class HoardTests: XCTestCase {
+    private func player() -> Player {
+        let d = UserDefaults(suiteName: "hoard.\(UUID().uuidString)")!
+        return Player(defaults: d, key: "t")
+    }
+
+    func testHoardCostsAndLimits() {
+        XCTAssertEqual(Hall.hoardCost(rank: 1), 550)
+        XCTAssertEqual(Hall.hoardCost(rank: 24), 4000)
+        XCTAssertEqual((1...Hall.hoardMax).reduce(0) { $0 + Hall.hoardCost(rank: $1) }, 54_600)
+        let p = player()
+        p.update { $0.level = 5; $0.coins = 10_000 }
+        XCTAssertNil(p.growHoard(), "closed before its level")
+        p.update { $0.level = 20; $0.coins = 500 }
+        XCTAssertNil(p.growHoard(), "not enough coins")
+        p.update { $0.coins = 600 }
+        XCTAssertEqual(p.growHoard(), 1)
+        XCTAssertEqual(p.save.coins, 50)
+    }
+
+    func testEverySixthRankGivesBoostersAndHoardEnds() {
+        let p = player()
+        p.update { $0.level = 50; $0.coins = 100_000; $0.hoardRank = 5 }
+        let before = p.booster("undo")
+        XCTAssertEqual(p.growHoard(), 6)
+        XCTAssertEqual(p.booster("undo"), before + 1)
+        p.update { $0.hoardRank = Hall.hoardMax }
+        XCTAssertNil(p.nextHoard)
+        XCTAssertNil(p.growHoard())
+    }
+
+    func testOldSaveLoadsWithoutHoard() throws {
+        let old = try JSONEncoder().encode(PlayerSave())
+        var obj = try JSONSerialization.jsonObject(with: old) as! [String: Any]
+        obj.removeValue(forKey: "hoardRank")
+        let s = try JSONDecoder().decode(PlayerSave.self, from: JSONSerialization.data(withJSONObject: obj))
+        XCTAssertEqual(s.hoardRank, 0)
+    }
+}

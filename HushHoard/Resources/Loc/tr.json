@@ -240,5 +240,8 @@
 "odds_2": "Albümünde eksik oldukça ilk kart her zaman yenidir.",
 "odds_3": "Diğer ikisi: %%%d en yeni bölümden, %%%d açık bölümlerin herhangi birinden. Bir bölümün her kartının şansı eşittir.",
 "odds_4": "Tekrar gelen kart %d altına dönüşür.",
-"light_sleep": "Şşt! Ejderha burada hafif uyuyor"
+"light_sleep": "Şşt! Ejderha burada hafif uyuyor",
+"hoard_grow": "Ejderha hazinesi",
+"hoard_rank": "Kademe %d",
+"hoard_gift": "Ejderha teşekkür ediyor: her güçlendirmeden bir tane!"
 }

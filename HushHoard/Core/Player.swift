@@ -54,6 +54,8 @@ struct PlayerSave: Codable, Equatable {
     var failCount = 0
     /// A level left in danger (dragon past three quarters): closing the app there counts as a loss at the next launch.
     var pendingLevel = 0
+    /// Dragon's hoard: ranks bought with coins (0…Hall.hoardMax). The pile in the hall grows with it.
+    var hoardRank = 0
 
     init() {}
 
@@ -77,6 +79,7 @@ struct PlayerSave: Codable, Equatable {
         piggy = v(.piggy, z.piggy); live = v(.live, z.live)
         failLevel = v(.failLevel, z.failLevel); failCount = v(.failCount, z.failCount)
         pendingLevel = v(.pendingLevel, z.pendingLevel)
+        hoardRank = v(.hoardRank, z.hoardRank)
     }
 }
 
@@ -111,8 +114,15 @@ enum Hall {
     static let objects = ["carpet", "chandelier", "banners", "window", "armor", "showcase", "fountain", "throne"]
     static let stages = 3
     static func cost(_ obj: String, stage: Int) -> Int { [3, 5, 7][min(2, stage)] }
-    /// Hoard pile under the dragon grows with the whole hall.
-    static func hoardImage(totalStages: Int) -> String { "hoard_\(min(4, 1 + totalStages / 6))" }
+    /// Hoard pile under the dragon grows with the whole hall and with the hoard ranks bought for coins.
+    static func hoardImage(totalStages: Int, rank: Int = 0) -> String { "hoard_\(min(4, 1 + (totalStages + rank) / 9))" }
+    /// Dragon's hoard: something to save coins for once the hall is on its way. Sizes live in Remote Config.
+    static let hoardMax = 24
+    static var hoardFromLevel: Int { RC.int("hoard_min_level") }
+    /// Price of rank `r` (1…hoardMax): 550, 700 … 4 000 by default, 54 600 for all.
+    static func hoardCost(rank r: Int) -> Int { RC.int("hoard_base") + RC.int("hoard_step") * r }
+    /// Every sixth rank the dragon thanks the keeper with one of each booster.
+    static func hoardGift(rank r: Int) -> [String: Int] { r % 6 == 0 ? ["undo": 1, "shuffle": 1, "lullaby": 1] : [:] }
 }
 
 final class Player: ObservableObject {
@@ -263,6 +273,21 @@ final class Player: ObservableObject {
     }
 
     static func continuePrice(_ n: Int) -> Int { RC.int("continue_\(min(2, n) + 1)") }
+
+    /// Next hoard rank and its price; nil when the hoard is complete.
+    var nextHoard: (rank: Int, cost: Int)? {
+        save.hoardRank < Hall.hoardMax ? (save.hoardRank + 1, Hall.hoardCost(rank: save.hoardRank + 1)) : nil
+    }
+    /// Buys the next hoard rank for coins. Returns the new rank, or nil when it can't be bought.
+    func growHoard() -> Int? {
+        guard save.level >= Hall.hoardFromLevel, let n = nextHoard, save.coins >= n.cost else { return nil }
+        update { s in
+            s.coins -= n.cost
+            s.hoardRank = n.rank
+            for (k, v) in Hall.hoardGift(rank: n.rank) { s.boosters[k, default: 0] += v }
+        }
+        return n.rank
+    }
 
     func spend(_ coins: Int) -> Bool {
         guard save.coins >= coins else { return false }

@@ -74,7 +74,7 @@ struct HallView: View {
             ForEach(HallLayout.order.filter { ["window", "banners", "throne", "armor", "showcase", "chandelier"].contains($0) }, id: \.self) { o in
                 object(o, pt: pt, w: w)
             }
-            Sprite(Hall.hoardImage(totalStages: player.hallStagesTotal))
+            Sprite(Hall.hoardImage(totalStages: player.hallStagesTotal, rank: player.save.hoardRank))
                 .shine(true, every: 4...8)
                 .frame(width: w * HallLayout.hoard.w)
                 .position(pt(HallLayout.hoard.x, HallLayout.hoard.y))
@@ -140,6 +140,7 @@ struct HallView: View {
             .frame(width: min(width - 32, 260), height: 46)
             LiveTiles(width: width)
             Spacer(minLength: 0)
+            hoardButton(width: width)
             if let n = next {
                 let can = player.save.stars >= n.cost
                 ArtButton(art: "btn_gold", title: L("restore"),
@@ -165,6 +166,24 @@ struct HallView: View {
         }
         .frame(width: width)
         .padding(.top, 8)
+    }
+
+    /// Dragon's hoard: coins buy ranks, the pile under the dragon grows. Greyed before its level and when complete.
+    private func hoardButton(width: CGFloat) -> some View {
+        let open = player.save.level >= Hall.hoardFromLevel
+        let n = player.nextHoard
+        let can = open && (n.map { player.save.coins >= $0.cost } ?? false)
+        let sub = !open ? L("level_short", Hall.hoardFromLevel)
+            : n.map { "\(L("hoard_rank", $0.rank))  \(fmt($0.cost))" } ?? L("hoard_rank", Hall.hoardMax)
+        return ArtButton(art: "btn_wood", title: L("hoard_grow"), subtitle: sub, icon: "ico_gold",
+                         width: min(width - 32, 300), height: 46, enabled: can) {
+            guard let r = player.growHoard(), let c = n?.cost else { return }
+            Track.spend("coins", c, on: "hoard_\(r)")
+            Haptic.win()
+            Sound.shared.play(.coin)
+            Sound.shared.play(.stamp, volume: 0.6)
+            if !Hall.hoardGift(rank: r).isEmpty { Router.shared.say(L("hoard_gift")) }
+        }
     }
 
     /// Six icons always fit inside the 16 pt margins.

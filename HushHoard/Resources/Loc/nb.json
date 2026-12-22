@@ -240,5 +240,8 @@
 "odds_2": "Det første er alltid nytt så lenge albumet ditt har hull.",
 "odds_3": "De to andre: %d%% fra det nyeste kapittelet, %d%% fra et hvilket som helst åpent kapittel. Alle kort i et kapittel har lik sjanse.",
 "odds_4": "En duplikat blir til %d mynter.",
-"light_sleep": "Hysj! Her sover dragen lett"
+"light_sleep": "Hysj! Her sover dragen lett",
+"hoard_grow": "Dragens skatt",
+"hoard_rank": "Rang %d",
+"hoard_gift": "Dragen takker deg: én av hver booster!"
 }

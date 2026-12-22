@@ -33,7 +33,8 @@ enum RC {
         // Pity: after failed attempts at one level the dragon sleeps deeper. Extra noise room =
         // min(pity_max, pity_step × (attempt − pity_from)): +2 on the third try, +4 on the fourth, +6 from the fifth.
         "pity_from": 2, "pity_step": 2, "pity_max": 6,
-        "lullaby_per_attempt": 99, // lullabies allowed in one attempt (99 = no cap; cap only together with a coin sink)
+"hoard_min_level": 20, "hoard_base": 400, "hoard_step": 150,   // dragon's hoard: rank r costs base + step × r coins
+                "lullaby_per_attempt": 99, // lullabies allowed in one attempt (99 = no cap; cap only together with a coin sink)
     ]
 
     /// Allowed range for every key: a typo in the console can't make a goal of 0 or a price of a million.
@@ -47,6 +48,7 @@ enum RC {
         "race_bot_min_h": 4...71, "race_bot_max_h": 5...72, "race_fast_min_m": 10...600, "race_fast_max_m": 11...900,
         "sup_goal_triples": 10...1000, "sup_goal_wins": 1...100, "sup_goal_stars3": 1...100, "sup_goal_clean": 1...100,
         "pity_from": 1...50, "pity_step": 0...5, "pity_max": 0...12, "lullaby_per_attempt": 1...99,
+        "hoard_min_level": 1...600, "hoard_base": 100...10000, "hoard_step": 0...2000,
         "sup_task_coins": 0...1000, "sup_chest_coins": 0...5000, "album_chest_coins": 100...10000,
     ]
     static func clamp(_ key: String, _ v: Int) -> Int {

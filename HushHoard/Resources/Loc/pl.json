@@ -240,5 +240,8 @@
 "odds_2": "Pierwsza jest zawsze nowa, dopóki w albumie czegoś brakuje.",
 "odds_3": "Dwie pozostałe: %d%% z najnowszego rozdziału, %d%% z dowolnego otwartego. Każda karta z rozdziału ma taką samą szansę.",
 "odds_4": "Powtórka zamienia się w monety: %d.",
-"light_sleep": "Ciii! Tu smok śpi czujnie"
+"light_sleep": "Ciii! Tu smok śpi czujnie",
+"hoard_grow": "Skarb smoka",
+"hoard_rank": "Ranga %d",
+"hoard_gift": "Smok dziękuje: po jednym wzmocnieniu!"
 }

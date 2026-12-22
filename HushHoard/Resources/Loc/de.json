@@ -240,5 +240,8 @@
 "odds_2": "Die erste ist immer neu, solange dein Album Lücken hat.",
 "odds_3": "Die anderen zwei: %d%% aus dem neuesten Kapitel, %d%% aus einem beliebigen offenen. Jede Karte eines Kapitels ist gleich wahrscheinlich.",
 "odds_4": "Eine doppelte Karte wird zu %d Münzen.",
-"light_sleep": "Pst! Hier schläft der Drache leicht"
+"light_sleep": "Pst! Hier schläft der Drache leicht",
+"hoard_grow": "Drachenhort",
+"hoard_rank": "Rang %d",
+"hoard_gift": "Der Drache dankt dir: je ein Booster!"
 }

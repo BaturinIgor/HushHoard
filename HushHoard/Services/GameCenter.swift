@@ -131,6 +131,7 @@ enum CloudSave {
         m.setsDone = Array(Set(cloud.setsDone + local.setsDone)).sorted()
         if local.dailyLast > cloud.dailyLast { m.dailyLast = local.dailyLast; m.dailyDay = local.dailyDay }
         m.seenIntros = Array(Set(cloud.seenIntros + local.seenIntros)).sorted()
+        m.hoardRank = max(cloud.hoardRank, local.hoardRank)
         // Live events: keep the side further along in the current expedition; golden path and skins are never lost.
         let lc = cloud.live, ll = local.live
         if ll.expId > lc.expId || (ll.expId == lc.expId && (ll.expStep, ll.expPearls) > (lc.expStep, lc.expPearls)) { m.live = ll }
