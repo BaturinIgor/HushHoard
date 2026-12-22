@@ -173,10 +173,11 @@ struct HallView: View {
         let open = player.save.level >= Hall.hoardFromLevel
         let n = player.nextHoard
         let can = open && (n.map { player.save.coins >= $0.cost } ?? false)
-        let sub = !open ? L("level_short", Hall.hoardFromLevel)
-            : n.map { "\(L("hoard_rank", $0.rank))  \(fmt($0.cost))" } ?? L("hoard_rank", Hall.hoardMax)
-        return ArtButton(art: "btn_wood", title: L("hoard_grow"), subtitle: sub, icon: "ico_gold",
-                         width: min(width - 32, 300), height: 46, enabled: can) {
+        // One short line, so the plank hides as little of the pile as possible on a small phone.
+        let title = !open ? "\(L("hoard_grow")) · \(L("level_short", Hall.hoardFromLevel))"
+            : n.map { "\(L("hoard_grow")) \($0.rank) · \(fmt($0.cost))" } ?? "\(L("hoard_grow")) \(Hall.hoardMax)"
+        return ArtButton(art: "btn_wood", title: title, icon: "ico_gold",
+                         width: min(width - 32, 280), height: 40, enabled: can) {
             guard let r = player.growHoard(), let c = n?.cost else { return }
             Track.spend("coins", c, on: "hoard_\(r)")
             Haptic.win()
