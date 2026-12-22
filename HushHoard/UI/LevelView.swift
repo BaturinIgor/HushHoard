@@ -136,6 +136,9 @@ struct LevelView: View {
     @State private var hoardShown = 0
     @State private var pileBump = false
     @State private var gulp = false
+    /// A short answer to the last move on the dragon's face: "content" after a triple, "wary" after a noisy move.
+    /// Both pictures are the sleeping pose with another face, so the cross-fade does not move the body.
+    @State private var mood: (name: String, id: Int)?
     @State private var rings: [Ring] = []
     @ObservedObject private var ads = Ads.shared
 
@@ -244,7 +247,7 @@ struct LevelView: View {
             started = Date()
             hoardShown = session.totalItems - session.itemsLeft
             Art.warm(["spk_dust", "spk_orb", "spk_ring", "spk_star4", "spk_star6", "spk_streak", "spk_twinkle",
-                      "keeper_happy", "keeper_stir", "keeper_wake_1", "keeper_awake", "fx_ice_1", "fx_ice_2",
+                      "keeper_happy", "keeper_stir", "keeper_wake_1", "keeper_awake", "keeper_wary", "keeper_content", "fx_ice_1", "fx_ice_2",
                       "glow_cell", "glow_coins", "fx_hoard_pile_1", "fx_hoard_pile_2", "fx_hoard_pile_3",
                       "fx_combo_1", "fx_combo_2", "fx_combo_3"],
                      tints: Self.kinds(on: session.shelves))
@@ -406,7 +409,7 @@ struct LevelView: View {
             : session.state == .woke ? "keeper_awake"
             : session.state == .playing && session.maxNoise >= 5 && session.noise >= session.maxNoise - 1 ? "keeper_wake_1"   // one more sound and he is up
             : f >= 0.6 ? "keeper_stir"
-            : "keeper_sleep"
+            : mood?.name ?? (f >= 0.4 ? "keeper_wary" : "keeper_sleep")
         return ZStack {
             Sprite(name)
                 .frame(width: geo.keeper.width, height: geo.keeper.height)
@@ -439,6 +442,13 @@ struct LevelView: View {
         return CGPoint(x: geo.keeper.minX + w * 0.45, y: geo.keeper.maxY - geo.keeper.height * 0.2 - w * 0.4)
     }
 
+    private func showMood(_ name: String, for seconds: Double) {
+        guard !Juice.muted else { return }
+        let n = (mood?.id ?? 0) + 1
+        mood = (name, n)
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { if mood?.id == n { mood = nil } }
+    }
+
     /// The flying items reach the hoard: the pile takes them in (and may grow a stage), the dragon gulps, a ring pops.
     private func hoardArrive() {
         let done = session.totalItems - session.itemsLeft
@@ -454,6 +464,7 @@ struct LevelView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { rings.removeAll { $0.id == ring.id } }
         Sound.shared.play(.coin, volume: 0.35)
         Haptic.soft()
+        showMood("keeper_content", for: 1.1)
     }
 
     /// Pile of treasure next to the dragon grows as the level is cleared.
@@ -696,6 +707,7 @@ struct LevelView: View {
             let d = session.noise - noiseBefore
             let n = (noiseFloat?.id ?? 0) + 1
             withAnimation(.easeOut(duration: 0.2)) { noiseFloat = (d > 0 ? "+\(d)" : (d < 0 ? "−\(-d)" : "0"), n) }
+            if d > 0, r.matchShelf == nil { showMood("keeper_wary", for: 0.9) }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                 if noiseFloat?.id == n { withAnimation(.easeIn(duration: 0.25)) { noiseFloat = nil } }
             }
@@ -1265,9 +1277,9 @@ enum Intro {
     }
 
     static func art(_ m: String) -> [String] {
-        if m.hasPrefix("dream_"), let c = Chapters.all.first(where: { $0.id == String(m.dropFirst(6)) }) { return ["keeper_sleep", c.kinds[0]] }
+        if m.hasPrefix("dream_") { return [m] }      // Igor's dream card of that chapter
         switch m {
-        case "story": return ["keeper_sleep"]
+        case "story": return ["story_intro"]
         case "noise": return ["meter_icon_sleep", "meter_icon_awake"]
         case "boss": return ["keeper_stir"]
         case "ice": return ["blocker_ice"]
@@ -1291,9 +1303,14 @@ struct IntroCard: View {
     var body: some View {
         Popup(width: width) {
             GameText(Intro.title(mechanic), size: 26, title: true)
-            HStack(spacing: 14) {
-                ForEach(Intro.art(mechanic), id: \.self) { a in
-                    Sprite(a).frame(width: width * 0.3, height: width * 0.3).bob(4, period: 1.8)
+            if Intro.story.contains(mechanic), let a = Intro.art(mechanic).first {
+                // Story cards show one finished picture, larger and still (the rule cards bob small icons).
+                Sprite(a).frame(width: width * 0.5, height: width * (mechanic == "story" ? 0.66 : 0.5))
+            } else {
+                HStack(spacing: 14) {
+                    ForEach(Intro.art(mechanic), id: \.self) { a in
+                        Sprite(a).frame(width: width * 0.3, height: width * 0.3).bob(4, period: 1.8)
+                    }
                 }
             }
             Text(L("intro_\(mechanic)"))

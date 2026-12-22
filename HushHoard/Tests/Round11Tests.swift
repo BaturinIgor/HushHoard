@@ -182,6 +182,7 @@ final class StoryTests: XCTestCase {
             XCTAssertFalse(Intro.title(m).hasPrefix("intro_") || Intro.title(m).hasPrefix("chapter_"), m)
             XCTAssertNotEqual(L("intro_\(m)"), "intro_\(m)", m)
             XCTAssertFalse(Intro.art(m).isEmpty)
+            for a in Intro.art(m) { XCTAssertNotNil(Art.image(a), a) }
         }
         XCTAssertEqual(Intro.first(for: LevelGen.level(1), seen: []), "story")
         XCTAssertNil(Intro.first(for: LevelGen.level(1), seen: ["story"]))
