@@ -209,4 +209,19 @@ final class HoardPileTests: XCTestCase {
             }
         }
     }
+
+final class MergeCoinsTests: XCTestCase {
+    /// Two devices: one bought hoard ranks, the other earned coins. Neither the ranks nor the coins may be lost,
+    /// and the rank coins must not come back.
+    func testHoardMergeKeepsCoinsOfBothDevices() {
+        var a = PlayerSave(); a.level = 30; a.hoardRank = 2; a.coins = 100
+        var b = PlayerSave(); b.level = 30; b.hoardRank = 0; b.coins = 5000
+        let owed = Hall.hoardCost(rank: 1) + Hall.hoardCost(rank: 2)
+        for m in [CloudSave.merge(a, into: b), CloudSave.merge(b, into: a)] {
+            XCTAssertEqual(m.hoardRank, 2)
+            XCTAssertEqual(m.coins, max(100, 5000 - owed))
+        }
+        var c = b; c.coins = 50   // the poorer side can't pay: the wallet of the higher rank stands
+        XCTAssertEqual(CloudSave.merge(c, into: a).coins, 100)
+    }
 }

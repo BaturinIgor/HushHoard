@@ -109,7 +109,7 @@ enum Loc {
         "restore_none": ("Покупок для восстановления нет", "No purchases to restore"),
         "vibration": ("Вибрация", "Vibration"),
         "lbl_event": ("Событие", "Event"),
-        "pause": ("Пауза", "Paused"),
+        "pause": ("Пауза", "Pause"),
         "resume": ("Продолжить", "Resume"),
         "pause_streak": ("Если выйти, серия из %d побед уменьшится вдвое", "Leaving halves your %d-win streak"),
         "support": ("Написать нам", "Contact us"),

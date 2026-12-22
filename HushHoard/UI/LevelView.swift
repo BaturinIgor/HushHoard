@@ -728,7 +728,9 @@ struct LevelView: View {
             let d = session.noise - noiseBefore
             let n = (noiseFloat?.id ?? 0) + 1
             withAnimation(.easeOut(duration: 0.2)) { noiseFloat = (d > 0 ? "+\(d)" : (d < 0 ? "−\(-d)" : "0"), n) }
-            if d > 0, r.matchShelf == nil { showMood("keeper_startled", for: 0.9) }
+            // Momo flinches only at a real scare: a bang, or the noise crossing a quarter of the meter.
+            let q = { (n: Int) in n * 4 / max(1, session.maxNoise) }
+            if r.matchShelf == nil, d >= 2 || (d > 0 && q(session.noise) > q(noiseBefore)) { showMood("keeper_startled", for: 0.9) }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                 if noiseFloat?.id == n { withAnimation(.easeIn(duration: 0.25)) { noiseFloat = nil } }
             }

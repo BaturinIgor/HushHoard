@@ -29,7 +29,7 @@ struct AlbumPopup: View {
                 ForEach([L("odds_1"), L("odds_2"), L("odds_3", Album.newestShare, 100 - Album.newestShare), L("odds_4", Album.dupeCoins)], id: \.self) { t in
                     GameText(t, size: 14, color: Theme.ink, outline: Theme.cream, lines: 4).frame(width: w)
                 }
-                ArtButton(art: "btn_green", title: L("great"), width: min(220, w), height: 60) {
+                ArtButton(art: "btn_green", title: L("got_it"), width: min(220, w), height: 60) {
                     withAnimation(.easeInOut(duration: 0.2)) { odds = false }
                 }
             }

@@ -132,8 +132,13 @@ enum CloudSave {
         if local.dailyLast > cloud.dailyLast { m.dailyLast = local.dailyLast; m.dailyDay = local.dailyDay }
         m.seenIntros = Array(Set(cloud.seenIntros + local.seenIntros)).sorted()
         m.hoardRank = max(cloud.hoardRank, local.hoardRank)
-        // Coins spent on the hoard must not come back from the other device: the side with more ranks spent them later.
-        if cloud.hoardRank != local.hoardRank { m.coins = cloud.hoardRank > local.hoardRank ? cloud.coins : local.coins }
+        // Coins spent on the hoard must not come back from the other device, and coins earned or bought there must
+        // not vanish: the side with fewer ranks pays for the missing ranks, then the richer wallet wins.
+        if cloud.hoardRank != local.hoardRank {
+            let (hi, lo) = cloud.hoardRank > local.hoardRank ? (cloud, local) : (local, cloud)
+            let owed = (lo.hoardRank + 1...hi.hoardRank).reduce(0) { $0 + Hall.hoardCost(rank: $1) }
+            m.coins = max(hi.coins, lo.coins - owed)
+        }
         // Live events: keep the side further along in the current expedition; golden path and skins are never lost.
         let lc = cloud.live, ll = local.live
         if ll.expId > lc.expId || (ll.expId == lc.expId && (ll.expStep, ll.expPearls) > (lc.expStep, lc.expPearls)) { m.live = ll }

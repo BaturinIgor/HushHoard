@@ -5,131 +5,131 @@
  "purpose": "APPROPRIATE_FOR_ALL_USERS",
  "priority": "NORMAL",
  "purchase": "NO_COST_ASSOCIATED",
- "publish_start": "2026-12-25T00:00:00Z",
- "event_start": "2026-12-26T00:00:00Z",
+ "publish_start": "2026-12-27T00:00:00Z",
+ "event_start": "2026-12-28T00:00:00Z",
  "event_end": "2027-01-08T21:00:00Z",
  "card": "store/event/card.png",
  "details": "store/event/details.png",
  "locales": {
   "en-US": {
    "name": "Winter feast",
-   "short": "Win stars, earn a winter vault look",
-   "long": "Momo naps in a festive hat. Win stars in any level to fill the track and unlock a winter background you can't buy."
+   "short": "Win stars, earn a winter background",
+   "long": "From level 8: win stars in any level to fill the track and unlock a winter background you can't buy."
   },
   "en-GB": {
    "name": "Winter feast",
-   "short": "Win stars, earn a winter vault look",
-   "long": "Momo naps in a festive hat. Win stars in any level to fill the track and unlock a winter background you can't buy."
+   "short": "Win stars, earn a winter background",
+   "long": "From level 8: win stars in any level to fill the track and unlock a winter background you can't buy."
   },
   "ru": {
    "name": "Зимний праздник",
    "short": "Собирай звёзды и получи зимний фон",
-   "long": "Момо спит в праздничном колпаке. Звёзды за любые уровни заполняют шкалу и открывают зимний фон, который не купить."
+   "long": "С 8 уровня: звёзды за любые уровни заполняют шкалу и открывают зимний фон, который не купить."
   },
   "de-DE": {
    "name": "Winterfest",
    "short": "Sammle Sterne für den Winter-Look",
-   "long": "Momo schläft mit Festmütze. Sterne aus jedem Level füllen die Leiste und schalten einen Winter-Hintergrund frei."
+   "long": "Ab Level 8: Sterne aus jedem Level füllen die Leiste und schalten einen Winter-Hintergrund frei."
   },
   "fr-FR": {
    "name": "Fête d'hiver",
    "short": "Gagne des étoiles, décor d'hiver offert",
-   "long": "Momo dort en bonnet de fête. Les étoiles de chaque niveau remplissent la jauge et débloquent un décor d'hiver exclusif."
+   "long": "Dès le niveau 8 : les étoiles de chaque niveau remplissent la jauge et débloquent un décor d'hiver exclusif."
   },
   "es-ES": {
    "name": "Fiesta de invierno",
    "short": "Gana estrellas y un fondo de invierno",
-   "long": "Momo duerme con gorro festivo. Las estrellas de cualquier nivel llenan la barra y desbloquean un fondo de invierno."
+   "long": "Desde el nivel 8: las estrellas de cualquier nivel llenan la barra y desbloquean un fondo de invierno."
   },
   "es-MX": {
    "name": "Fiesta de invierno",
    "short": "Gana estrellas y un fondo de invierno",
-   "long": "Momo duerme con gorro festivo. Las estrellas de cualquier nivel llenan la barra y desbloquean un fondo de invierno."
+   "long": "Desde el nivel 8: las estrellas de cualquier nivel llenan la barra y desbloquean un fondo de invierno."
   },
   "pt-BR": {
    "name": "Festa de inverno",
    "short": "Ganhe estrelas e um fundo de inverno",
-   "long": "Momo dorme de gorro festivo. As estrelas de qualquer nível enchem a barra e liberam um fundo de inverno exclusivo."
+   "long": "A partir do nível 8: as estrelas de qualquer nível enchem a barra e liberam um fundo de inverno exclusivo."
   },
   "it": {
    "name": "Festa d'inverno",
    "short": "Vinci stelle, sblocca lo sfondo invernale",
-   "long": "Momo dorme col berretto di festa. Le stelle di ogni livello riempiono la barra e sbloccano uno sfondo invernale."
+   "long": "Dal livello 8: le stelle di ogni livello riempiono la barra e sbloccano uno sfondo invernale."
   },
   "nl-NL": {
    "name": "Winterfeest",
-   "short": "Win sterren voor een winterse kluis",
-   "long": "Momo slaapt met een feestmuts. Sterren uit elk level vullen de balk en ontgrendelen een winterachtergrond."
+   "short": "Win sterren voor een winterachtergrond",
+   "long": "Vanaf level 8: sterren uit elk level vullen de balk en ontgrendelen een winterachtergrond."
   },
   "pl": {
    "name": "Zimowa uczta",
    "short": "Zdobywaj gwiazdki i zimowe tło",
-   "long": "Momo śpi w świątecznej czapce. Gwiazdki z każdego poziomu wypełniają pasek i odblokowują zimowe tło."
+   "long": "Od poziomu 8: gwiazdki z każdego poziomu wypełniają pasek i odblokowują zimowe tło."
   },
   "tr": {
    "name": "Kış şöleni",
    "short": "Yıldız kazan, kış arka planını aç",
-   "long": "Momo bayram şapkasıyla uyuyor. Her seviyedeki yıldızlar çubuğu doldurur ve satın alınamayan kış arka planını açar."
+   "long": "8. seviyeden itibaren: her seviyedeki yıldızlar çubuğu doldurur ve satın alınamayan kış arka planını açar."
   },
   "sv": {
    "name": "Vinterfest",
    "short": "Vinn stjärnor och få en vinterbakgrund",
-   "long": "Momo sover i festmössa. Stjärnor från alla nivåer fyller mätaren och låser upp en vinterbakgrund som inte går att köpa."
+   "long": "Från nivå 8: stjärnor från alla nivåer fyller mätaren och låser upp en vinterbakgrund som inte går att köpa."
   },
   "uk": {
    "name": "Зимове свято",
    "short": "Збирай зірки та отримай зимове тло",
-   "long": "Момо спить у святковому ковпаку. Зірки за будь-які рівні заповнюють шкалу й відкривають зимове тло, яке не купити."
+   "long": "З 8 рівня: зірки за будь-які рівні заповнюють шкалу й відкривають зимове тло, яке не купити."
   },
   "ja": {
    "name": "冬の宴",
    "short": "星を集めて冬の背景を手に入れよう",
-   "long": "モモはお祝いの帽子でお昼寝中。どのレベルでも星を集めてゲージをため、非売品の冬の背景を手に入れよう。"
+   "long": "レベル8から。どのレベルでも星を集めてゲージをため、非売品の冬の背景を手に入れよう。"
   },
   "ko": {
    "name": "겨울 잔치",
    "short": "별을 모아 겨울 배경을 받으세요",
-   "long": "모모가 축제 모자를 쓰고 자고 있어요. 어느 레벨에서든 별을 모아 게이지를 채우고 살 수 없는 겨울 배경을 받으세요."
+   "long": "레벨 8부터: 어느 레벨에서든 별을 모아 게이지를 채우고 살 수 없는 겨울 배경을 받으세요."
   },
   "zh-Hans": {
    "name": "冬日盛宴",
    "short": "赢取星星，解锁冬日背景",
-   "long": "莫莫戴着节日帽打盹。任意关卡赢得的星星都会填满进度条，解锁无法购买的冬日背景。"
+   "long": "第8关起：任意关卡赢得的星星都会填满进度条，解锁无法购买的冬日背景。"
   },
   "zh-Hant": {
    "name": "冬日盛宴",
    "short": "贏取星星，解鎖冬日背景",
-   "long": "莫莫戴著節日帽打盹。任意關卡贏得的星星都會填滿進度條，解鎖無法購買的冬日背景。"
+   "long": "第8關起：任意關卡贏得的星星都會填滿進度條，解鎖無法購買的冬日背景。"
   },
   "th": {
    "name": "งานฉลองฤดูหนาว",
    "short": "เก็บดาว รับพื้นหลังฤดูหนาว",
-   "long": "โมโมะหลับในหมวกเทศกาล เก็บดาวจากด่านใดก็ได้เพื่อเติมแถบและปลดล็อกพื้นหลังฤดูหนาวที่ซื้อไม่ได้"
+   "long": "ตั้งแต่ด่าน 8: เก็บดาวจากด่านใดก็ได้เพื่อเติมแถบและปลดล็อกพื้นหลังฤดูหนาวที่ซื้อไม่ได้"
   },
   "id": {
    "name": "Pesta musim dingin",
    "short": "Raih bintang, buka latar musim dingin",
-   "long": "Momo tidur bertopi pesta. Bintang dari level mana pun mengisi bilah dan membuka latar musim dingin eksklusif."
+   "long": "Mulai level 8: bintang dari level mana pun mengisi bilah dan membuka latar musim dingin eksklusif."
   },
   "vi": {
    "name": "Lễ hội mùa đông",
    "short": "Giành sao, mở khóa nền mùa đông",
-   "long": "Momo ngủ với chiếc mũ lễ hội. Sao từ mọi màn chơi lấp đầy thanh và mở khóa nền mùa đông không thể mua."
+   "long": "Từ màn 8: sao từ mọi màn chơi lấp đầy thanh và mở khóa nền mùa đông không thể mua."
   },
   "da": {
    "name": "Vinterfest",
    "short": "Vind stjerner og få en vinterbaggrund",
-   "long": "Momo sover med festhue. Stjerner fra alle baner fylder måleren og låser op for en vinterbaggrund, der ikke kan købes."
+   "long": "Fra bane 8: stjerner fra alle baner fylder måleren og låser op for en vinterbaggrund, der ikke kan købes."
   },
   "no": {
    "name": "Vinterfest",
    "short": "Vinn stjerner og få en vinterbakgrunn",
-   "long": "Momo sover med festlue. Stjerner fra alle brett fyller måleren og låser opp en vinterbakgrunn som ikke kan kjøpes."
+   "long": "Fra brett 8: stjerner fra alle brett fyller måleren og låser opp en vinterbakgrunn som ikke kan kjøpes."
   },
   "fi": {
    "name": "Talvijuhla",
    "short": "Voita tähtiä ja saat talvitaustan",
-   "long": "Momo nukkuu juhlahattu päässä. Tähdet mistä tahansa tasosta täyttävät mittarin ja avaavat talvitaustan."
+   "long": "Tasosta 8 alkaen: tähdet mistä tahansa tasosta täyttävät mittarin ja avaavat talvitaustan."
   }
  }
 }

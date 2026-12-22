@@ -196,6 +196,7 @@ struct HallView: View {
         if !Services.isTesting { CloudSave.applyPending() }
         _ = player.settleLive()
         if player.settled != nil { Sound.shared.play(.coin); return }
+        Router.shared.takeDeepLink()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             guard Router.shared.popup == nil, Router.shared.screen == .hall, !Services.isTesting else { return }
             if player.dailyReady && player.save.level >= 3 { Router.shared.show(.daily) }

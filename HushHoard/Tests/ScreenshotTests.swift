@@ -112,6 +112,7 @@ final class ScreenshotTests: XCTestCase {
         defer { Loc.lang = savedLang }
         var written = 0
         var tooWide: [String] = []
+        var black: [String] = []
         for device in (sizeNames.isEmpty ? ["phone", "se", "promax", "ipad"] : sizeNames) {
             let spec = Self.devices[device]!
             Self.device = device; Self.size = spec.0; Self.insets = (spec.1, spec.2)
@@ -128,26 +129,42 @@ final class ScreenshotTests: XCTestCase {
             for lang in langs {
                 Loc.lang = lang
                 for (name, view) in screens() where names.isEmpty || names.contains(name) {
-                    let host = UIHostingController(rootView: view)
-                    if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
-                    let width = host.sizeThatFits(in: Self.size).width
-                    if width > Self.size.width + 0.5 {
-                        tooWide.append("\(name) [\(lang) \(device)]: \(Int(width)) > \(Int(Self.size.width))")
+                    // One pool per screen: a long run (7 languages × 4 sizes) otherwise keeps every hosting
+                    // controller and bitmap alive and the later frames come out black.
+                    try autoreleasepool {
+                        let host = UIHostingController(rootView: view)
+                        if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
+                        let width = host.sizeThatFits(in: Self.size).width
+                        if width > Self.size.width + 0.5 {
+                            tooWide.append("\(name) [\(lang) \(device)]: \(Int(width)) > \(Int(Self.size.width))")
+                        }
+                        guard let img = snapshot(view, settle: name == "win" || name == "chest" ? 3.2 : 2.2),
+                              let data = device == "store" ? img.pngData() : img.jpegData(compressionQuality: 0.75) else { return }
+                        if Self.isBlack(img) { black.append("\(name) [\(lang) \(device)]") }
+                        let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang)__\(device)." + (device == "store" ? "png" : "jpg"))
+                        try data.write(to: url)
+                        written += 1
                     }
-                    guard let img = snapshot(view, settle: name == "win" || name == "chest" ? 3.2 : 2.2),
-                          let data = device == "store" ? img.pngData() : img.jpegData(compressionQuality: 0.75) else { continue }
-                    let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang)__\(device)." + (device == "store" ? "png" : "jpg"))
-                    try data.write(to: url)
-                    written += 1
                 }
             }
         }
+        XCTAssertTrue(black.isEmpty, "Black frames (capture failed, do not trust this run): " + black.prefix(12).joined(separator: ", "))
         XCTAssertGreaterThan(written, 0)
         if !tooWide.isEmpty {
             let report = tooWide.joined(separator: "\n")
             try? report.write(to: URL(fileURLWithPath: dir).appendingPathComponent("_too_wide.txt"), atomically: true, encoding: .utf8)
             XCTFail("Content wider than the window:\n" + report)
         }
+    }
+
+    /// A capture that failed is one flat black picture: sample it at 8×8 and look for any light.
+    private static func isBlack(_ img: UIImage) -> Bool {
+        var px = [UInt8](repeating: 0, count: 8 * 8 * 4)
+        guard let cg = img.cgImage,
+              let ctx = CGContext(data: &px, width: 8, height: 8, bitsPerComponent: 8, bytesPerRow: 32,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: 8, height: 8))
+        return !stride(from: 0, to: px.count, by: 4).contains { Int(px[$0]) + Int(px[$0 + 1]) + Int(px[$0 + 2]) > 24 }
     }
 
     private static var warm = false

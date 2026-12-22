@@ -24,11 +24,11 @@ struct HushHoardApp: App {
         WindowGroup {
             RootView()
                 .preferredColorScheme(.dark)
-                // The App Store event card opens "hushhoard://event": show the event from the hall, never mid-level.
+                // The App Store event card opens "hushhoard://event": the event popup, shown as soon as the hall is on screen.
                 .onOpenURL { url in
-                    guard url.scheme == "hushhoard", url.host == "event", Player.shared.eventOn else { return }
+                    guard url.scheme == "hushhoard", url.host == "event" else { return }
                     Track.log("deeplink_event", [:])
-                    if case .hall = Router.shared.screen, Router.shared.popup == nil { Router.shared.show(.event) }
+                    Router.shared.openEvent()
                 }
                 .task {
                     Track.log("app_open", ["level": Player.shared.save.level])
@@ -73,6 +73,15 @@ final class Router: ObservableObject {
     func replay(_ n: Int) {
         Track.log("level_retry", ["level": n])
         withAnimation(.easeInOut(duration: 0.35)) { round += 1; screen = .level(n) }
+    }
+
+    /// A deep link waiting for the hall (first launch and mid-level: it opens when the player gets there).
+    var pendingEvent = false
+    func openEvent() { pendingEvent = true; takeDeepLink() }
+    func takeDeepLink() {
+        guard pendingEvent, screen == .hall else { return }
+        pendingEvent = false
+        show(.event)   // the popup itself says "opens at level 8" to a new player
     }
 
     func show(_ s: Sheet?) {
@@ -192,7 +201,7 @@ struct Toast: View {
     var body: some View {
         ZStack {
             Stretch("plate", cap: 0.3)
-            GameText(text, size: 18).padding(.horizontal, 24)
+            GameText(text, size: 16, lines: 2).frame(width: 250)
         }
         .frame(width: 290, height: 58)
     }
