@@ -5,7 +5,7 @@ REAL=$(command -v adb); adb(){ timeout 100 "$REAL" "$@"; }; PS4='+$(date +%T) ';
 mkdir -p shots; P=com.dawnwell.hushhoard.calm
 shot(){ adb exec-out screencap -p > shots/$1.png; }
 saved(){ adb shell "su 0 cat /data/data/$P/shared_prefs/calm.xml" 2>/dev/null || true; }
-trap 'echo "failed at line $LINENO"; shot fail; adb logcat -d > shots/logcat.txt; saved | head -c 1500; grep -E "chromium|AndroidRuntime|dawnwell" shots/logcat.txt | tail -30' ERR
+trap 'echo "failed at line $LINENO"; shot fail; adb logcat -d > shots/logcat.txt; saved | head -c 1500; grep -iE "chromium|AndroidRuntime|dawnwell|webview" shots/logcat.txt | tail -90' ERR
 adb root || true; sleep 3; adb wait-for-device
 adb shell svc wifi disable; adb shell svc data disable
 adb logcat -c || true; adb install --no-streaming v1.apk || adb install v1.apk
