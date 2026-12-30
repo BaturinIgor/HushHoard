@@ -1,13 +1,13 @@
 #!/bin/bash
 # On a running emulator: install, play level 1, close, update to v2, check that progress stayed.
-set -eu
+set -euE
 mkdir -p shots; P=com.dawnwell.hushhoard.calm
 shot(){ adb exec-out screencap -p > shots/$1.png; }
 saved(){ adb shell "su 0 cat /data/data/$P/shared_prefs/calm.xml" 2>/dev/null || true; }
-trap 'shot fail; adb logcat -d > shots/logcat.txt; saved > shots/save.txt' ERR
+trap 'echo "failed at line $LINENO"; shot fail; adb logcat -d > shots/logcat.txt; saved | head -c 1500; grep -E "chromium|AndroidRuntime|dawnwell" shots/logcat.txt | tail -30' ERR
 adb root || true; sleep 3; adb wait-for-device
 adb shell svc wifi disable; adb shell svc data disable
-adb logcat -c; adb install v1.apk
+adb logcat -c || true; adb install v1.apk
 adb shell am start -W -n $P/.MainActivity; sleep 12; shot 1_start
 saved | tee shots/save1.txt | grep -q 'lvl&quot;:1'
 python3 android-calm/tools/emulator_play.py; sleep 4; shot 2_win

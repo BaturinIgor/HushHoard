@@ -40,6 +40,17 @@ jobs:
           profile: pixel_4
           disable-animations: false
           script: bash android-calm/tools/emulator_test.sh
+      - name: Small screenshots in the log
+        if: always()
+        run: |
+          pip install -q pillow --break-system-packages
+          python3 - <<'P'
+          import glob,base64,io
+          from PIL import Image
+          for f in sorted(glob.glob('shots/*.png')):
+              i=Image.open(f).convert('RGB'); i.thumbnail((400,900)); b=io.BytesIO(); i.save(b,'JPEG',quality=70)
+              print('SHOT',f[6:-4],base64.b64encode(b.getvalue()).decode())
+          P
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "shots-${{ matrix.api }}", path: shots}
