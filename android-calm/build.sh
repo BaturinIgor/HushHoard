@@ -4,8 +4,8 @@
 # Usage: KEYSTORE=file KEYPASS=password ./build.sh out.apk [versionCode] [versionName]
 # The real key is NOT in this public repo. Updates install over the old game only with the same key.
 set -euo pipefail
-cd "$(dirname "$0")"
-OUT=$(realpath -m "${1:?out.apk}"); CODE=${2:-1}; NAME=${3:-1.0}
+OUT=$(realpath -m "${1:?out.apk}"); cd "$(dirname "$0")"
+CODE=${2:-1}; NAME=${3:-1.0}
 JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; mkdir -p "$W/gen" "$W/cls"
 aapt package -f -m -M AndroidManifest.xml -S res -A web -I $JAR -J "$W/gen" -F "$W/a.apk" -0 ogg -0 arsc -0 png -0 jpg \
