@@ -1,7 +1,7 @@
 """Plays level 1 with real touches: the board comes from the save, the geometry is the same formula as app.js layout()."""
 import html, json, re, subprocess, time
 P = "com.dawnwell.hushhoard.calm"
-sh = lambda c: subprocess.run(["adb", "shell", c], capture_output=True, text=True).stdout
+sh = lambda c: subprocess.run(["adb", "shell", c], capture_output=True, text=True, timeout=60).stdout
 def board():
     x = sh(f"su 0 cat /data/data/{P}/shared_prefs/calm.xml")
     return json.loads(html.unescape(re.search(r'name="save">(.*?)</string>', x, re.S).group(1)))
