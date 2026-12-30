@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Дракоша</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg"></div>
+<div id="stage">
+  <div id="lvl" class="wood"></div>
+  <button id="bSet" class="wood" aria-label="Настройки"><img src="a/act_settings.png" alt=""></button>
+  <div id="keeper"><img class="on" data-k="sleep" src="a/keeper_sleep.png" alt="Спящий дракон"><img data-k="content" src="a/keeper_content.png" alt=""><img data-k="yawn" src="a/keeper_yawn.png" alt=""><img data-k="cheer_1" src="a/keeper_cheer_1.png" alt=""><img data-k="cheer_2" src="a/keeper_cheer_2.png" alt=""></div>
+  <img class="z z1" src="a/fx_z_big.png" alt=""><img class="z z2" src="a/fx_z_big.png" alt="">
+  <div id="grid"></div>
+  <img id="glow" src="a/glow_cell.png" alt="">
+  <img id="hand" src="a/fx_hint_1.png" alt="">
+  <div id="guide" class="wood"></div>
+  <div id="bar">
+    <button id="bUndo" class="wood"><img src="a/act_undo.png" alt=""><span>Отменить</span></button>
+    <button id="bHint" class="wood"><img src="a/fx_hint_1.png" alt=""><span>Подсказка</span></button>
+  </div>
+</div>
+<div id="pop"><div id="card"></div></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

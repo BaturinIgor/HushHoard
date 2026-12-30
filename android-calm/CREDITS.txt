@@ -1,0 +1,11 @@
+Hush Hoard: audio credits
+MUSIC: "Indie Meditations FREE Music Pack" by Yanni Ziangos (YannZ), CC BY 4.0
+  https://opengameart.org/content/indie-meditations-free-music-pack
+  music_main = "lvl 2 - The Village", music_golden = "lvl 1 - The Royal Palace", music_hard = "lvl 9 - The Volcanic Ascent"
+  (converted to AAC 64 kbps, loudness-normalised)
+SFX: sfx_win, sfx_dig_reveal: "Level Up!" by bart, CC BY 3.0 (opengameart.org/content/level-up-sound-effects)
+  sfx_fanfare: "Won!" by spuispuin, CC BY 4.0 (opengameart.org/content/won-orchestral-winning-jingle)
+  sfx_click, sfx_tick, sfx_fail, sfx_sparkle, sfx_thud: Kenney "Interface Sounds", CC0
+  sfx_card_flip, sfx_pack_open: Kenney "Casino Audio", CC0
+  sfx_coin, sfx_stamp: Kenney "RPG Audio", CC0
+  sfx_dig_crumble, sfx_merge_pop: "100 CC0 SFX" by rubberduck, CC0

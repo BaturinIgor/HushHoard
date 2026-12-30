@@ -1,0 +1,45 @@
+name: android-calm
+# Builds the calm Android version with a throwaway key and really plays it on emulators.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["android-calm/**", ".github/workflows/android-calm.yml"]
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {api: 26, target: default, arch: x86}
+          - {api: 30, target: google_apis, arch: x86}
+          - {api: 35, target: google_apis, arch: x86_64}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build two versions with one key
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq aapt apksigner zipalign libandroid-23-java dalvik-exchange >/dev/null
+          export KEYPASS=testtest KEYSTORE=$RUNNER_TEMP/t.keystore
+          keytool -genkeypair -keystore $KEYSTORE -storetype PKCS12 -storepass $KEYPASS -alias t -keyalg RSA -validity 100 -dname CN=test
+          export PATH=/usr/bin:$PATH
+          android-calm/build.sh v1.apk 1 1.0 && android-calm/build.sh v2.apk 2 1.1
+          node android-calm/tools/check_levels.js
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: pixel_4
+          disable-animations: false
+          script: bash android-calm/tools/emulator_test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "shots-${{ matrix.api }}", path: shots}
